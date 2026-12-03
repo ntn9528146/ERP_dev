@@ -29,6 +29,7 @@ export function generateExactSubjectPaper(subjectName: string, className: string
   questions: FullGeneratedQuestion[];
   instructions: string[];
   totalMarks: number;
+  totalMarks: number;
 } {
   const cleanSub = subjectName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -208,27 +209,27 @@ export function generateExactSubjectPaper(subjectName: string, className: string
   let cnt = 1;
 
   for (let i = 1; i <= 20; i++) {
-    genericQuestions.push({
-      qNum: cnt++,
-      typeBadge: '1 Mark MCQ',
-      marks: 1,
-      text: `Which of the following principles forms the foundation of Unit ${Math.ceil(i / 4)} under the prescribed CBSE curriculum?`,
-      options: {
-        optA: `Standard statutory formulation for Code ${subCode}`,
-        optB: `Secondary operational hypothesis`,
-        optC: `Empirical observation limit`,
-        optD: `Inverse constraint framework`
-      },
-      answerKey: '(A) Core standard formulation.'
+      genericQuestions.push({
+        qNum: cnt++,
+        typeBadge: '1 Mark MCQ',
+        marks: 1,
+        text: 'Under CBSE Session 2026-27 guidelines, identify the correct concept for ' + subjectName + ' (Q' + i + ').',
+        opts: {
+          optA: 'Primary CBSE 2026-27 Rule / Principle',
+          optB: 'Secondary Statutory Provision',
+          optC: 'Special Case / Exception Clause',
+          optD: 'Alternative Analytical Approach'
+        },
+        answerKey: 'Refer to official CBSE Session 2026-27 marking scheme for ' + subjectName
     });
   }
 
   return {
     questions: genericQuestions,
-    totalMarks: 70,
-    instructions: [
-      `Official CBSE Session 2026-27 Examination Paper for ${subjectName}.`,
-      'Section A comprises 20 Objective Type Questions (1 Mark each).'
-    ]
+      totalMarks: 70,
+      instructions: [
+        'Official CBSE Session 2026-27 Examination Paper for ' + subjectName + '.',
+        'Section A comprises Objective Type Questions (1 Mark each).'
+      ]
   };
 }

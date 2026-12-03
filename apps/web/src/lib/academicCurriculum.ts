@@ -1,14 +1,13 @@
-export interface PracticalExperiment {
+export interface ExperimentItem {
   expId: string;
   title: string;
-  unitRef: string;
-  vivaQueries: { q: string; a: string }[];
+  marks: number;
 }
 
-export interface SyllabusTopic {
+export interface SyllabusUnit {
   unitTitle: string;
   subTopics: string[];
-  experiments?: PracticalExperiment[];
+  experiments?: ExperimentItem[];
 }
 
 export interface SubjectCurriculum {
@@ -16,7 +15,7 @@ export interface SubjectCurriculum {
   code: string;
   theoryMarks: number;
   practicalMarks: number;
-  units: SyllabusTopic[];
+  units: SyllabusUnit[];
 }
 
 export interface AcademicClass {
@@ -25,25 +24,41 @@ export interface AcademicClass {
   availableSubjects: string[];
 }
 
-const SENIOR_SECONDARY_ALL_SUBJECTS = [
-  'Accountancy (Code 055)',
-  'Business Studies (Code 054)',
-  'Economics (Code 030)',
-  'Chemistry (Code 043)',
+const SENIOR_SECONDARY_COMMON_ELECTIVES = [
+  'Computer Science (Code 083)',
+  'Informatics Practices (Code 065)',
+  'Physical Education (Code 048)',
+  'Yoga (Code 841)',
+  'English Core (Code 301)',
+  'Hindi Core (Code 302)',
+  'Hindi Elective (Code 002)',
+];
+
+const SENIOR_SECONDARY_SCIENCE_SUBJECTS = [
   'Physics (Code 042)',
+  'Chemistry (Code 043)',
   'Biology (Code 044)',
   'Mathematics (Code 041)',
   'Applied Mathematics (Code 241)',
-  'Physical Education (Code 048)',
-  'Yoga (Code 841)',
-  'Computer Science (Code 083)',
-  'Informatics Practices (Code 065)',
-  'Political Science (Code 028)',
+  ...SENIOR_SECONDARY_COMMON_ELECTIVES,
+];
+
+const SENIOR_SECONDARY_COMMERCE_SUBJECTS = [
+  'Accountancy (Code 055)',
+  'Business Studies (Code 054)',
+  'Economics (Code 030)',
+  'Mathematics (Code 041)',
+  'Applied Mathematics (Code 241)',
+  ...SENIOR_SECONDARY_COMMON_ELECTIVES,
+];
+
+const SENIOR_SECONDARY_HUMANITIES_SUBJECTS = [
   'History (Code 027)',
+  'Political Science (Code 028)',
   'Geography (Code 029)',
-  'Hindi Core (Code 302)',
-  'Hindi Elective (Code 002)',
-  'English Core (Code 301)'
+  'Economics (Code 030)',
+  'Applied Mathematics (Code 241)',
+  ...SENIOR_SECONDARY_COMMON_ELECTIVES,
 ];
 
 export const ALL_CBSE_CLASSES: AcademicClass[] = [
@@ -60,18 +75,459 @@ export const ALL_CBSE_CLASSES: AcademicClass[] = [
   { id: 'c8', name: 'Class 8', availableSubjects: ['English Core', 'Mathematics', 'Hindi Course A', 'General Science', 'Social Science', 'Sanskrit', 'AI & Robotics'] },
   { id: 'c9', name: 'Class 9', availableSubjects: ['English Language & Literature (184)', 'Mathematics Standard (041)', 'Science (086)', 'Social Science (087)', 'Hindi Course A (002)', 'Information Technology (402)', 'Artificial Intelligence (417)'] },
   { id: 'c10', name: 'Class 10', availableSubjects: ['Information Technology (402)', 'Artificial Intelligence (417)', 'English Language & Literature (184)', 'Mathematics Standard (041)', 'Mathematics Basic (241)', 'Science (086)', 'Social Science (087)', 'Hindi Course A (002)'] },
-  { id: 'c11-sci', name: 'Class 11 (Science)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS },
-  { id: 'c11-comm', name: 'Class 11 (Commerce)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS },
-  { id: 'c11-hum', name: 'Class 11 (Humanities)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS },
-  { id: 'c12-sci', name: 'Class 12 (Science)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS },
-  { id: 'c12-comm', name: 'Class 12 (Commerce)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS },
-  { id: 'c12-hum', name: 'Class 12 (Humanities)', availableSubjects: SENIOR_SECONDARY_ALL_SUBJECTS }
+  { id: 'c11-sci', name: 'Class 11 (Science)', availableSubjects: SENIOR_SECONDARY_SCIENCE_SUBJECTS },
+  { id: 'c11-comm', name: 'Class 11 (Commerce)', availableSubjects: SENIOR_SECONDARY_COMMERCE_SUBJECTS },
+  { id: 'c11-hum', name: 'Class 11 (Humanities)', availableSubjects: SENIOR_SECONDARY_HUMANITIES_SUBJECTS },
+  { id: 'c12-sci', name: 'Class 12 (Science)', availableSubjects: SENIOR_SECONDARY_SCIENCE_SUBJECTS },
+  { id: 'c12-comm', name: 'Class 12 (Commerce)', availableSubjects: SENIOR_SECONDARY_COMMERCE_SUBJECTS },
+  { id: 'c12-hum', name: 'Class 12 (Humanities)', availableSubjects: SENIOR_SECONDARY_HUMANITIES_SUBJECTS },
 ];
 
-export const ACADEMIC_CLASSES = ALL_CBSE_CLASSES;
-
 export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
-  // 1. CHEMISTRY (CODE 043) - 70 MARKS
+  // ================= CLASS 11 SUBJECTS =================
+  'Class 11 - Computer Science (Code 083)': {
+    name: 'Computer Science (Class 11)',
+    code: '083',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Computer Systems and Organisation',
+        subTopics: [
+          'Basic Computer Organisation: CPU, Memory, I/O Units, System Bus',
+          'Primary/Secondary Memory, Cache & Number Systems (Binary, Octal, Decimal, Hex)',
+          'Boolean Logic (NOT, AND, OR, NAND, NOR, XOR, XNOR) & Encoding Schemes (ASCII, ISCII, UTF-8)',
+        ],
+      },
+      {
+        unitTitle: 'Unit 2: Computational Thinking and Programming - 1',
+        subTopics: [
+          'Problem Solving: Algorithms, Flowcharts & Pseudocode',
+          'Python Basics, Operators, Expressions, Conditional Statements & Loops',
+          'Strings, Lists, Tuples & Dictionaries: Indexing, Slicing, Traversing & Built-in Methods',
+        ],
+      },
+      {
+        unitTitle: 'Unit 3: Society, Law and Ethics',
+        subTopics: [
+          'Digital Footprints, Netiquettes, Data Protection & Cyber Crime/Safety',
+          'IPR, Copyright, Patent, Trademark, Plagiarism & FOSS Licensing',
+          'E-Waste Management & Health Concerns Related to Technology Usage',
+        ],
+      },
+    ],
+  },
+  'Class 11 - Informatics Practices (Code 065)': {
+    name: 'Informatics Practices (Class 11)',
+    code: '065',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Introduction to Computer System',
+        subTopics: ['Hardware, Software, Memory Units & Types of Software', 'Number System Conversions & Boolean Logic Basics'],
+      },
+      {
+        unitTitle: 'Unit 2: Introduction to Python',
+        subTopics: ['Python Basics, Variables, Operators, Conditionals & Iterative Loops', 'Lists & Dictionaries Operations in Python'],
+      },
+      {
+        unitTitle: 'Unit 3: Database Concepts and SQL',
+        subTopics: ['Relational Database Concepts, Keys, Table Creation & Basic SQL Queries (SELECT, INSERT, UPDATE, DELETE)'],
+      },
+      {
+        unitTitle: 'Unit 4: Emerging Trends & Societal Impacts',
+        subTopics: ['AI, Machine Learning, IoT, Cloud Computing, Grid & Blockchain', 'Digital Society, Cyber Safety, E-Waste & Health Impacts'],
+      },
+    ],
+  },
+  'Class 11 - Physics (Code 042)': {
+    name: 'Physics (Class 11)',
+    code: '042',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Units, Measurements & Kinematics',
+        subTopics: ['Units, Dimensions & Significant Figures', 'Motion in a Straight Line & Motion in a Plane (Vectors & Projectile)'],
+      },
+      {
+        unitTitle: 'Unit 2: Laws of Motion, Work, Energy & Rotational Motion',
+        subTopics: ['Newton Laws of Motion, Friction & Circular Motion', 'Work, Energy Theorem, Conservation of Energy & Collisions', 'System of Particles, Centre of Mass, Torque & Moment of Inertia'],
+      },
+      {
+        unitTitle: 'Unit 3: Gravitation, Properties of Matter & Thermodynamics',
+        subTopics: ['Kepler Laws, Universal Gravitation, Orbital & Escape Velocity', 'Elasticity, Fluid Mechanics, Thermal Properties, Thermodynamics & Kinetic Theory'],
+      },
+      {
+        unitTitle: 'Unit 4: Oscillations & Waves',
+        subTopics: ['Simple Harmonic Motion (SHM) & Pendulum', 'Wave Motion, Principle of Superposition & Standing Waves'],
+      },
+    ],
+  },
+  'Class 11 - Chemistry (Code 043)': {
+    name: 'Chemistry (Class 11)',
+    code: '043',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Some Basic Concepts of Chemistry & Structure of Atom',
+        subTopics: ['Laws of Chemical Combination, Mole Concept, Molar Mass & Stoichiometry', 'Atomic Models (Bohr), Quantum Numbers, Orbitals & Electronic Configuration'],
+      },
+      {
+        unitTitle: 'Unit 2: Classification of Elements & Chemical Bonding',
+        subTopics: ['Modern Periodic Table & Periodic Trends (Atomic Radius, Ionisation Enthalpy, Electronegativity)', 'Ionic & Covalent Bonding, VSEPR Theory, Hybridisation & Molecular Orbital Theory'],
+      },
+      {
+        unitTitle: 'Unit 3: Chemical Thermodynamics & Equilibrium',
+        subTopics: ['System, Surroundings, First Law, Enthalpy, Hess Law & Entropy/Gibbs Energy', 'Dynamic Equilibrium, Law of Mass Action, Le Chatelier Principle, Ionic Equilibrium & pH'],
+      },
+      {
+        unitTitle: 'Unit 4: Redox Reactions & Organic Chemistry Basics',
+        subTopics: ['Oxidation Number, Redox Balancing & Electrode Concepts', 'IUPAC Nomenclature, Isomerism, Electronic Effects (Inductive, Resonance, Hyperconjugation) & Hydrocarbons'],
+      },
+    ],
+  },
+  'Class 11 - Biology (Code 044)': {
+    name: 'Biology (Class 11)',
+    code: '044',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Diversity of Living Organisms & Structural Organisation',
+        subTopics: ['The Living World, Biological Classification, Plant Kingdom & Animal Kingdom', 'Morphology & Anatomy of Flowering Plants and Structural Organisation in Animals'],
+      },
+      {
+        unitTitle: 'Unit 2: Cell Structure, Function & Plant Physiology',
+        subTopics: ['Cell: The Unit of Life, Biomolecules & Cell Cycle/Division', 'Photosynthesis in Higher Plants, Respiration in Plants & Plant Growth and Development'],
+      },
+      {
+        unitTitle: 'Unit 3: Human Physiology',
+        subTopics: ['Breathing & Exchange of Gases, Body Fluids & Circulation, Excretory Products', 'Locomotion & Movement, Neural Control & Chemical Coordination'],
+      },
+    ],
+  },
+  'Class 11 - Mathematics (Code 041)': {
+    name: 'Mathematics (Class 11)',
+    code: '041',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Unit 1: Sets, Relations & Functions and Trigonometric Functions',
+        subTopics: ['Sets, Subsets, Venn Diagrams & Operations on Sets', 'Relations, Functions, Domain, Range & Graphs', 'Trigonometric Functions, Identities & Equations'],
+      },
+      {
+        unitTitle: 'Unit 2: Algebra, Sequences & Conic Sections',
+        subTopics: ['Complex Numbers & Quadratic Equations, Linear Inequalities', 'Permutations & Combinations, Binomial Theorem', 'Sequences & Series (AP, GP), Straight Lines & Conic Sections (Circle, Parabola, Ellipse, Hyperbola)'],
+      },
+      {
+        unitTitle: 'Unit 3: Limits, Derivatives, Statistics & Probability',
+        subTopics: ['Introduction to 3D Geometry, Limits & Derivatives', 'Measures of Dispersion (Variance & Standard Deviation) & Probability'],
+      },
+    ],
+  },
+  'Class 11 - Applied Mathematics (Code 241)': {
+    name: 'Applied Mathematics (Class 11)',
+    code: '241',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Unit 1: Numbers, Quantification & Numerical Applications',
+        subTopics: ['Binary Numbers, Indices, Logarithms & Mensuration', 'Average, Calendar, Clock, Speed-Time-Distance & Seating Arrangement'],
+      },
+      {
+        unitTitle: 'Unit 2: Algebra, Functions & Calculus Basics',
+        subTopics: ['Sets, Relations, Sequences & Series, Permutations & Combinations', 'Functions, Limits & Continuity, Differentiation Basics'],
+      },
+      {
+        unitTitle: 'Unit 3: Financial Mathematics, Coordinate Geometry & Probability',
+        subTopics: ['Interest, Annuities, Taxation, Bills & Straight Lines/Circles', 'Descriptive Statistics, Correlation & Probability Basics'],
+      },
+    ],
+  },
+  'Class 11 - Accountancy (Code 055)': {
+    name: 'Accountancy (Class 11)',
+    code: '055',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part A-1: Theoretical Framework',
+        subTopics: ['Introduction to Accounting: Objectives, Users & Qualitative Characteristics', 'Basic Accounting Terms & Theory Base of Accounting (GAAP, AS, Ind-AS, Cash/Accrual Basis)'],
+      },
+      {
+        unitTitle: 'Part A-2: Accounting Process',
+        subTopics: ['Source Documents, Vouchers, Accounting Equation & Rules of Debit and Credit', 'Journal, Ledger, Special Purpose Books (Cash Book & Subsidiary Books), Trial Balance & BRS', 'Depreciation, Provisions & Reserves, Bill of Exchange & Rectification of Errors'],
+      },
+      {
+        unitTitle: 'Part B: Financial Statements of Sole Proprietorship',
+        subTopics: ['Trading Account, Profit & Loss Account & Balance Sheet', 'Financial Statements with Adjustments (Closing Stock, Outstanding/Prepaid, Depreciation, Bad Debts, Provision)'],
+      },
+    ],
+  },
+  'Class 11 - Business Studies (Code 054)': {
+    name: 'Business Studies (Class 11)',
+    code: '054',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part A: Foundations of Business',
+        subTopics: ['Nature and Purpose of Business, Classification of Business Activities & Risk', 'Forms of Business Organisations: Sole Proprietorship, Partnership, HUF, Cooperative & Company', 'Public, Private and Global Enterprises & Business Services (Banking, Insurance, Telecom, Warehousing)'],
+      },
+      {
+        unitTitle: 'Part B: Finance and Trade',
+        subTopics: ['Emerging Modes of Business & Social Responsibility of Business and Business Ethics', 'Sources of Business Finance (Owned & Borrowed Funds)', 'Small Business and Entrepreneurship & Internal Trade (Wholesale, Retail, GST)'],
+      },
+    ],
+  },
+  'Class 11 - Economics (Code 030)': {
+    name: 'Economics (Class 11)',
+    code: '030',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part A: Statistics for Economics',
+        subTopics: ['Introduction, Collection, Organisation & Presentation of Data', 'Measures of Central Tendency (Mean, Median, Mode), Dispersion & Correlation', 'Introduction to Index Numbers'],
+      },
+      {
+        unitTitle: 'Part B: Introductory Microeconomics',
+        subTopics: ['Introduction to Microeconomics, Central Problems & PPC', 'Consumer Equilibrium (Utility & Indifference Curve) & Demand / Elasticity of Demand', 'Production Function, Cost, Revenue, Supply & Forms of Market (Perfect Competition)'],
+      },
+    ],
+  },
+  'Class 11 - History (Code 027)': {
+    name: 'History (Class 11)',
+    code: '027',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Section I–II: Writing & City Life and An Empire Across Three Continents',
+        subTopics: ['Writing and City Life (Mesopotamia)', 'An Empire Across Three Continents (Roman Empire) & Nomadic Empires'],
+      },
+      {
+        unitTitle: 'Section III–IV: Changing Cultural Traditions & Paths to Modernisation',
+        subTopics: ['The Three Orders & Changing Cultural Traditions', 'Displacing Indigenous Peoples & Paths to Modernisation'],
+      },
+    ],
+  },
+  'Class 11 - Political Science (Code 028)': {
+    name: 'Political Science (Class 11)',
+    code: '028',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part A: Indian Constitution at Work',
+        subTopics: ['Constitution: Why and How, Rights in the Indian Constitution', 'Election and Representation, Executive, Legislature & Judiciary', 'Federalism, Local Governments & Constitution as a Living Document'],
+      },
+      {
+        unitTitle: 'Part B: Political Theory',
+        subTopics: ['Political Theory: An Introduction, Liberty & Equality', 'Social Justice, Rights, Citizenship, Nationalism & Secularism'],
+      },
+    ],
+  },
+  'Class 11 - Geography (Code 029)': {
+    name: 'Geography (Class 11)',
+    code: '029',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Part A: Fundamentals of Physical Geography',
+        subTopics: ['Geography as a Discipline, Interior of the Earth & Distribution of Oceans and Continents', 'Landforms and their Evolution, Composition & Structure of Atmosphere, Solar Radiation & Winds', 'Water in the Oceans & Biodiversity and Conservation'],
+      },
+      {
+        unitTitle: 'Part B: India — Physical Environment',
+        subTopics: ['India Location, Structure and Physiography', 'Drainage System, Climate, Natural Vegetation & Soils'],
+      },
+    ],
+  },
+  'Class 11 - Physical Education (Code 048)': {
+    name: 'Physical Education (Class 11)',
+    code: '048',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1–3: Changing Trends, Olympism & Yoga',
+        subTopics: ['Changing Trends & Career in Physical Education & Khelo India / Fit India', 'Olympic Value Education, Ancient & Modern Olympics', 'Yoga: Meaning, Importance, Kriyas, Pranayama & Meditation'],
+      },
+      {
+        unitTitle: 'Unit 4–6: CWSN, Physical Fitness & Test, Measurement & Evaluation',
+        subTopics: ['Physical Education & Sports for CWSN (Divyang)', 'Physical Fitness, Wellness & Lifestyle', 'Test, Measurement & Evaluation (BMI, Waist-Hip Ratio, Fitness Tests)'],
+      },
+      {
+        unitTitle: 'Unit 7–10: Anatomy, Biomechanics, Psychology & Training',
+        subTopics: ['Fundamentals of Anatomy, Physiology & Kinesiology in Sports', 'Fundamentals of Biomechanics & Sports Psychology', 'Training and Doping in Sports'],
+      },
+    ],
+  },
+  'Class 11 - Yoga (Code 841)': {
+    name: 'Yoga (Class 11)',
+    code: '841',
+    theoryMarks: 50,
+    practicalMarks: 50,
+    units: [
+      {
+        unitTitle: 'Unit 1: Introduction to Yoga & Yogic Practices',
+        subTopics: ['History, Etymology & Definitions of Yoga', 'Ashtanga Yoga, Shatkarma, Asanas, Pranayama & Mudras'],
+      },
+      {
+        unitTitle: 'Unit 2: Yoga for Health Promotion & Lifestyle',
+        subTopics: ['Yogic Diet, Stress Management & Preventive Health through Yoga'],
+      },
+    ],
+  },
+  'Class 11 - English Core (Code 301)': {
+    name: 'English Core (Class 11)',
+    code: '301',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Section A & B: Reading and Grammar / Writing Skills',
+        subTopics: ['Unseen Factual & Discursive Passages, Note Making & Summarisation', 'Tenses, Clauses, Re-ordering of Sentences, Poster, Classified Ads, Speech & Debate'],
+      },
+      {
+        unitTitle: 'Section C: Literature (Hornbill & Snapshots)',
+        subTopics: ['Hornbill Prose & Poetry: The Portrait of a Lady, We are Not Afraid to Die, Discovering Tut, A Photograph, The Laburnum Top, The Voice of the Rain, Childhood', 'Snapshots: The Summer of the Beautiful White Horse, The Address, Mother Day, Birth, The Tale of Melon City'],
+      },
+    ],
+  },
+  'Class 11 - Hindi Core (Code 302)': {
+    name: 'Hindi Core (Class 11)',
+    code: '302',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'खंड क व ख: अपठित बोध और अभिव्यक्ति व माध्यम',
+        subTopics: ['अपठित गद्यांश एवं काव्यांश', 'जनसंचार माध्यम, डायरी लेखन, कथा/पटकथा लेखन, कार्यालयी लेखन व पत्र'],
+      },
+      {
+        unitTitle: 'खंड ग: आरोह भाग-1 एवं वितान भाग-1',
+        subTopics: ['आरोह काव्य व गद्य खंड: कबीर, मीरा, घर की याद, चंपा काले अक्षर नहीं चीन्हती, नमक का दरोगा, मियाँ नसीरुद्दीन, अपू के साथ ढाई साल, विदाई संभाषण', 'वितान भाग-1: भारतीय गायिकाओं में बेजोड़ - लता मंगेशकर, राजस्थान की रजत बूंदें, आलो आँधारि'],
+      },
+    ],
+  },
+  'Class 11 - Hindi Elective (Code 002)': {
+    name: 'Hindi Elective (Class 11)',
+    code: '002',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'खंड क व ख: अपठित बोध और अभिव्यक्ति व माध्यम',
+        subTopics: ['अपठित गद्यांश एवं काव्यांश', 'जनसंचार माध्यम, पत्रकारिता, रचनात्मक एवं कार्यालयी लेखन'],
+      },
+      {
+        unitTitle: 'खंड ग: अंतरा भाग-1 एवं अंतराल भाग-1',
+        subTopics: ['अंतरा काव्य व गद्य खंड: कबीर, सूरदास, देव, पद्माकर, सुमित्रानंदन पंत, महादेवी वर्मा, ईदगाह, दोपहर का भोजन, टॉर्च बेचनेवाले, गूँगे', 'अंतराल भाग-1: अंडे के छिलके, हुसैन की कहानी अपनी ज़बानी, आवारा मसीहा'],
+      },
+    ],
+  },
+
+  // ================= CLASS 12 SUBJECTS =================
+  'Computer Science (Code 083)': {
+    name: 'Computer Science',
+    code: '083',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Computational Thinking and Programming - 2',
+        subTopics: [
+          'Revision of Python Basics, Lists, Tuples, Dictionaries & Strings',
+          'Functions: Built-in, Module & User-Defined, Positional/Default/Keyword Arguments, Return Values',
+          'Scope of Variables: Global vs Local Scope & Exception Handling (try, except, else, finally)',
+          'Text File Handling (open, read, readline, readlines, write, writelines, seek, tell)',
+          'Binary File Handling using pickle Module (dump, load)',
+          'CSV File Handling using csv Module (reader, writer, delimiter, lineterminator)',
+          'Data Structure: Stack using Python List (Push and Pop operations)',
+        ],
+      },
+      {
+        unitTitle: 'Unit 2: Computer Networks',
+        subTopics: [
+          'Evolution of Networking: ARPANET, Internet, Interspace & Data Communication Terminologies',
+          'Transmission Media (Wired & Wireless) & Network Devices (Modem, Ethernet Card, RJ45, Repeater, Hub, Switch, Router, Gateway)',
+          'Network Topologies & Types (PAN, LAN, MAN, WAN; Bus, Star, Tree) & Network Protocols (HTTP, FTP, PPP, SMTP, TCP/IP, POP3, HTTPS, Telnet)',
+          'Introduction to Web Services: WWW, HTML, XML, Domain Names, URL, Website, Web Browser, Web Server, Web Hosting',
+        ],
+      },
+      {
+        unitTitle: 'Unit 3: Database Management',
+        subTopics: [
+          'Database Concepts & Relational Data Model (Relation, Tuple, Attribute, Domain, Degree, Cardinality, Keys)',
+          'Structured Query Language (SQL): DDL, DML, WHERE, BETWEEN, IN, LIKE, IS NULL, ORDER BY, DISTINCT',
+          'Aggregate Functions (MAX, MIN, AVG, SUM, COUNT), GROUP BY, HAVING & Joins',
+          'Interface of Python with SQLite / MySQL (mysql.connector: connect, cursor, execute, fetchone, fetchall, rowcount, commit)',
+        ],
+      },
+    ],
+  },
+  'Informatics Practices (Code 065)': {
+    name: 'Informatics Practices',
+    code: '065',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Data Handling using Pandas & Data Visualisation',
+        subTopics: [
+          'Python Pandas: Series & DataFrame Creation, Indexing, Slicing & Filtering',
+          'DataFrame Operations: Adding/Deleting Columns/Rows, Boolean Indexing & Iteration',
+          'Matplotlib Plotting: Line Plot, Bar Chart & Histogram with Labels, Title & Legend',
+        ],
+      },
+      {
+        unitTitle: 'Unit 2: Database Query using SQL',
+        subTopics: [
+          'Math, String & Date Functions in SQL',
+          'Aggregate Functions (COUNT, MAX, MIN, AVG, SUM), GROUP BY, ORDER BY & HAVING',
+          'Equi-Join on Two Tables',
+        ],
+      },
+      {
+        unitTitle: 'Unit 3: Introduction to Computer Networks & Societal Impacts',
+        subTopics: [
+          'Network Types (PAN, LAN, MAN, WAN), Topologies, Devices & Networking Protocols',
+          'Digital Footprint, Cyber Crime, Cyber Safety, IPR, E-Waste & Health Hazards',
+        ],
+      },
+    ],
+  },
+  'Physics (Code 042)': {
+    name: 'Physics',
+    code: '042',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Electrostatics & Current Electricity',
+        subTopics: ['Electric Charges, Coulomb Law, Electric Field, Dipole & Gauss Law', 'Electrostatic Potential, Capacitors, Current Electricity, Kirchhoff Rules & Wheatstone Bridge'],
+      },
+      {
+        unitTitle: 'Unit 2: Magnetic Effects of Current, Magnetism & EMI/AC',
+        subTopics: ['Biot-Savart Law, Ampere Law, Moving Coil Galvanometer & Magnetic Properties', 'Faraday & Lenz Laws, Eddy Currents, Self/Mutual Inductance, AC Circuits, LCR Resonance & Transformer'],
+      },
+      {
+        unitTitle: 'Unit 3: Optics (Ray & Wave Optics)',
+        subTopics: ['Reflection, Refraction, Lenses, Prisms & Optical Instruments', 'Huygens Principle, Interference (YDSE) & Diffraction'],
+      },
+      {
+        unitTitle: 'Unit 4: Modern Physics & Electronic Devices',
+        subTopics: ['Dual Nature of Radiation & Matter, Atoms & Nuclei', 'Semiconductor Electronics: p-n Junction Diode, Rectifier & Characteristics'],
+      },
+    ],
+  },
   'Chemistry (Code 043)': {
     name: 'Chemistry',
     code: '043',
@@ -79,81 +535,91 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 30,
     units: [
       {
-        unitTitle: 'Unit I: Solutions (07 Marks)',
-        subTopics: [
-          'Types of Solutions, Expression of Concentration of Solutions',
-          'Solubility of Gases in Liquids (Henry’s Law) and Liquids in Liquids',
-          'Raoult’s Law, Ideal and Non-ideal Solutions, Vapour Pressure Variations',
-          'Colligative Properties: Relative Lowering of Vapour Pressure, Elevation of Boiling Point',
-          'Depression of Freezing Point, Osmotic Pressure and Reverse Osmosis',
-          'Abnormal Molecular Mass and Van’t Hoff Factor (i)'
-        ]
+        unitTitle: 'Unit 1: Solutions, Electrochemistry & Chemical Kinetics',
+        subTopics: ['Types of Solutions, Raoult Law, Colligative Properties & Van Hoff Factor', 'Conductance, Galvanic Cells, Nernst Equation, Gibbs Energy & Batteries', 'Rate of Reaction, Order, Molecularity, Integrated Rate Equations & Arrhenius Equation'],
       },
       {
-        unitTitle: 'Unit II: Electrochemistry (09 Marks)',
-        subTopics: [
-          'Redox Reactions, Conductance in Electrolytic Solutions, Specific and Molar Conductivity',
-          'Kohlrausch’s Law and its Applications',
-          'Galvanic Cells, EMF of a Cell, Standard Electrode Potential',
-          'Nernst Equation and its Application to Chemical Cells',
-          'Relation between Gibbs Energy Change and EMF of a Cell',
-          'Batteries: Primary and Secondary Cells, Fuel Cells and Corrosion'
-        ]
+        unitTitle: 'Unit 2: d- and f-Block Elements & Coordination Compounds',
+        subTopics: ['Transition Elements, Lanthanoids, Actinoids & Potassium Permanganate/Dichromate', 'Werner Theory, IUPAC Naming, Isomerism, VBT & Crystal Field Theory (CFT)'],
       },
       {
-        unitTitle: 'Unit III: Chemical Kinetics (07 Marks)',
-        subTopics: [
-          'Rate of a Reaction (Average and Instantaneous), Factors Affecting Reaction Rates',
-          'Order and Molecularity of a Reaction, Rate Law and Specific Rate Constant',
-          'Integrated Rate Equations and Half-Life Period for Zero and First Order Reactions',
-          'Concept of Collision Theory (Elementary Treatment), Activation Energy and Arrhenius Equation'
-        ]
+        unitTitle: 'Unit 3: Organic Chemistry (Haloalkanes to Biomolecules)',
+        subTopics: ['Haloalkanes & Haloarenes (SN1, SN2 Mechanisms) & Alcohols, Phenols, Ethers', 'Aldehydes, Ketones, Carboxylic Acids & Amines (Diazonium Salts)', 'Biomolecules: Carbohydrates, Proteins, Enzymes, Vitamins & Nucleic Acids'],
       },
-      {
-        unitTitle: 'Unit IV: d- and f-Block Elements (07 Marks)',
-        subTopics: [
-          'General Characteristics of Transition Metals: Electronic Configuration, Metallic Properties',
-          'Ionization Enthalpies, Variable Oxidation States, Colour, Catalytic Properties',
-          'Preparation, Properties and Oxidizing Action of K2Cr2O7 and KMnO4',
-          'Lanthanoids: Electronic Configuration, Oxidation States and Lanthanoid Contraction',
-          'Actinoids: Electronic Configuration and Comparison with Lanthanoids'
-        ]
-      },
-      {
-        unitTitle: 'Unit V: Coordination Compounds (07 Marks)',
-        subTopics: [
-          'Introduction, Ligands, Coordination Number, Colour, Magnetic Properties',
-          'IUPAC Nomenclature of Mononuclear Coordination Compounds',
-          'Isomerism (Structural and Stereo) in Coordination Compounds',
-          'Valence Bond Theory (VBT) and Crystal Field Theory (CFT)',
-          'Importance of Coordination Compounds in Extraction of Metals and Biological Systems'
-        ]
-      },
-      {
-        unitTitle: 'Unit VI & VII: Haloalkanes, Haloarenes, Alcohols, Phenols & Ethers (14 Marks)',
-        subTopics: [
-          'Haloalkanes and Haloarenes: Nomenclature, Nature of C-X Bond, SN1 and SN2 Mechanisms',
-          'Optical Rotation, Mechanism of Nucleophilic Substitution',
-          'Alcohols: Preparation, Properties, Identification of Primary, Secondary and Tertiary Alcohols',
-          'Phenols: Preparation from Cumene, Acidic Nature, Kolbe’s Reaction, Reimer-Tiemann Reaction',
-          'Ethers: Nomenclature, Williamson’s Synthesis, Cleavage of C-O Bond'
-        ]
-      },
-      {
-        unitTitle: 'Unit VIII, IX & X: Aldehydes, Ketones, Carboxylic Acids, Amines & Biomolecules (19 Marks)',
-        subTopics: [
-          'Aldehydes and Ketones: Nucleophilic Addition, Aldol Condensation, Cannizzaro Reaction',
-          'Carboxylic Acids: Acidic Strength, Hell-Volhard-Zelinsky (HVZ) Reaction',
-          'Amines: Gabriel Phthalimide Synthesis, Hoffmann Bromamide Reaction, Carbylamine Test',
-          'Carbohydrates: Classification (Aldoses and Ketoses), Monosaccharides (Glucose and Fructose)',
-          'Proteins: Amino acids, Peptide Bond, Polypeptides, Denaturation of Proteins',
-          'Nucleic Acids: DNA and RNA Structure and Biological Functions'
-        ]
-      }
-    ]
+    ],
   },
-
-  // 2. ACCOUNTANCY (CODE 055) - 80 MARKS
+  'Biology (Code 044)': {
+    name: 'Biology',
+    code: '044',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Unit 1: Reproduction',
+        subTopics: ['Sexual Reproduction in Flowering Plants', 'Human Reproduction, Gametogenesis, Menstrual Cycle, Fertilisation & Embryonic Development', 'Reproductive Health, Contraception & Assisted Reproductive Technologies (ART)'],
+      },
+      {
+        unitTitle: 'Unit 2: Genetics and Evolution',
+        subTopics: ['Principles of Inheritance, Sex Determination & Genetic Disorders', 'Molecular Basis of Inheritance: DNA Replication, Transcription, Translation & Lac Operon', 'Evolution, Darwinism, Hardy-Weinberg Principle & Human Evolution'],
+      },
+      {
+        unitTitle: 'Unit 3: Biology in Human Welfare & Biotechnology',
+        subTopics: ['Human Health & Diseases, Immunity, Pathogens & Microbes in Human Welfare', 'Biotechnology: Principles, Processes (PCR, rDNA) & Applications in Agriculture/Medicine'],
+      },
+      {
+        unitTitle: 'Unit 4: Ecology',
+        subTopics: ['Organisms and Populations & Ecosystem (Energy Flow, Productivity, Pyramids)', 'Biodiversity and Conservation'],
+      },
+    ],
+  },
+  'Mathematics (Code 041)': {
+    name: 'Mathematics',
+    code: '041',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Unit 1: Relations, Functions & Inverse Trigonometric Functions',
+        subTopics: ['Reflexive, Symmetric, Transitive & Equivalence Relations; One-One, Onto & Composition', 'Inverse Trigonometric Functions: Domain, Range & Principal Value Branch'],
+      },
+      {
+        unitTitle: 'Unit 2: Algebra (Matrices & Determinants)',
+        subTopics: ['Matrices: Types, Operations, Transpose, Symmetric & Skew-Symmetric', 'Determinants, Adjoint, Inverse & System of Linear Equations using Matrix Method'],
+      },
+      {
+        unitTitle: 'Unit 3: Calculus (Differential & Integral Calculus)',
+        subTopics: ['Continuity, Differentiability & Applications of Derivatives (Monotonicity, Maxima & Minima)', 'Indefinite/Definite Integrals, Application of Integrals & Differential Equations'],
+      },
+      {
+        unitTitle: 'Unit 4: Vectors, 3D Geometry, LPP & Probability',
+        subTopics: ['Vectors & Three Dimensional Geometry (Lines & Angles)', 'Linear Programming (Graphical LPP) & Probability (Conditional, Multiplication, Bayes Theorem)'],
+      },
+    ],
+  },
+  'Applied Mathematics (Code 241)': {
+    name: 'Applied Mathematics',
+    code: '241',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Unit 1: Numbers, Quantification & Numerical Applications',
+        subTopics: ['Modulo Arithmetic, Congruence Modulo & Mixture/Allegation Problems', 'Boats & Streams, Pipes & Cisterns, Races & Games'],
+      },
+      {
+        unitTitle: 'Unit 2: Algebra & Calculus',
+        subTopics: ['Matrices & Determinants Applications', 'Differentiation, Marginal Cost/Revenue, Maxima/Minima, Integration & Area Under Curves'],
+      },
+      {
+        unitTitle: 'Unit 3: Probability Distributions & Inferential Statistics',
+        subTopics: ['Random Variables, Probability Distribution, Binomial, Poisson & Normal Distribution', 't-Test, Hypothesis Testing & Sampling'],
+      },
+      {
+        unitTitle: 'Unit 4: Index Numbers, Time Series & Financial Mathematics',
+        subTopics: ['Index Numbers (Laspeyres, Paasche, Cost of Living) & Time Series (Moving Average, Least Squares)', 'Perpetuity, Sinking Funds, EMI, CAGR & Bonds'],
+      },
+    ],
+  },
   'Accountancy (Code 055)': {
     name: 'Accountancy',
     code: '055',
@@ -161,60 +627,19 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 20,
     units: [
       {
-        unitTitle: 'Part A - Unit 1: Accounting for Partnership Firms - Fundamentals',
-        subTopics: [
-          'Partnership: Features, Partnership Deed and Provisions in Absence of Deed',
-          'Fixed vs Fluctuating Capital Accounts of Partners',
-          'Preparation of Profit and Loss Appropriation Account',
-          'Division of Profit among Partners, Interest on Capital & Drawings',
-          'Past Adjustments (Omissions and Errors in Interest/Profits)',
-          'Guarantee of Minimum Profits to a Partner'
-        ]
+        unitTitle: 'Part A-1: Accounting for Partnership Firms',
+        subTopics: ['Fundamentals: Partnership Deed, P&L Appropriation, Fixed vs Fluctuating Capital & Past Adjustments', 'Goodwill Valuation & Change in Profit Sharing Ratio', 'Admission, Retirement, Death of a Partner & Dissolution of Partnership Firm'],
       },
       {
-        unitTitle: 'Part A - Unit 2: Goodwill & Reconstitution of Partnership Firm',
-        subTopics: [
-          'Goodwill: Meaning, Factors affecting Goodwill, Valuation Methods (Average, Super, Capitalization)',
-          'Change in Profit Sharing Ratio: Sacrificing and Gaining Ratio, Treatment of Reserves',
-          'Revaluation of Assets and Reassessment of Liabilities',
-          'Admission of a Partner: Effect on PSR, Goodwill Treatment (AS-26), Capital Adjustments',
-          'Retirement and Death of a Partner: Gaining Ratio, Goodwill Treatment, Deceased Partner Profit'
-        ]
+        unitTitle: 'Part A-2: Accounting for Companies',
+        subTopics: ['Accounting for Share Capital: Issue, Forfeiture & Reissue of Shares', 'Accounting for Debentures: Issue, Collateral Security & Redemption Terms'],
       },
       {
-        unitTitle: 'Part A - Unit 3: Dissolution of a Partnership Firm',
-        subTopics: [
-          'Dissolution of Partnership vs Dissolution of Firm',
-          'Settlement of Accounts on Dissolution (Section 48)',
-          'Preparation of Realisation Account and Realisation Expenses',
-          'Treatment of Unrecorded Assets, Liabilities, and Partners Loans'
-        ]
+        unitTitle: 'Part B: Financial Statement Analysis & Cash Flow Statement',
+        subTopics: ['Comparative & Common Size Statements and Accounting Ratios (Liquidity, Solvency, Activity, Profitability)', 'Cash Flow Statement (Operating, Investing & Financing Activities)'],
       },
-      {
-        unitTitle: 'Part A - Unit 4: Accounting for Companies - Shares & Debentures',
-        subTopics: [
-          'Share Capital: Authorized, Issued, Subscribed, Called-up, Paid-up',
-          'Issue of Shares: At Par, At Premium, Calls in Arrears and Advance',
-          'Over-subscription of Shares and Pro-rata Allotment Calculations',
-          'Forfeiture of Shares and Reissue of Forfeited Shares (Capital Reserve)',
-          'Issue of Debentures: As Collateral Security, Consideration other than Cash'
-        ]
-      },
-      {
-        unitTitle: 'Part B: Financial Statement Analysis',
-        subTopics: [
-          'Financial Statements of a Company: Balance Sheet & Statement of P&L (Schedule III)',
-          'Accounting Ratios: Liquidity Ratios (Current Ratio, Quick Ratio)',
-          'Solvency Ratios: Debt to Equity, Total Assets to Debt, Proprietary, Interest Coverage',
-          'Activity Ratios: Inventory Turnover, Trade Receivables/Payables Turnover',
-          'Profitability Ratios: Gross Profit, Operating, Net Profit, Return on Investment (ROI)',
-          'Cash Flow Statement: Operating, Investing, and Financing Activities (AS-3 Revised)'
-        ]
-      }
-    ]
+    ],
   },
-
-  // 3. BUSINESS STUDIES (CODE 054) - 80 MARKS
   'Business Studies (Code 054)': {
     name: 'Business Studies',
     code: '054',
@@ -222,52 +647,15 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 20,
     units: [
       {
-        unitTitle: 'Part A - Unit 1 & 2: Nature & Principles of Management',
-        subTopics: [
-          'Management: Concept, Objectives, Importance, Management as Science/Art/Profession',
-          'Levels of Management (Top, Middle, Operational) and Coordination',
-          'Principles of Management: Fayol’s 14 Principles of General Management',
-          'Taylor’s Scientific Management: Principles and Scientific Techniques'
-        ]
+        unitTitle: 'Part A: Principles and Functions of Management',
+        subTopics: ['Nature & Significance of Management, Principles of Management (Fayol & Taylor) & Business Environment', 'Planning, Organising, Staffing, Directing & Controlling'],
       },
       {
-        unitTitle: 'Part A - Unit 3, 4 & 5: Business Environment, Planning & Organizing',
-        subTopics: [
-          'Business Environment: Dimensions (Economic, Social, Technological, Political, Legal)',
-          'Planning: Importance, Limitations, Planning Process, Types of Plans',
-          'Organizing: Process, Formal vs Informal Structure (Functional vs Divisional)',
-          'Delegation: Authority, Responsibility, Accountability vs Decentralization'
-        ]
+        unitTitle: 'Part B: Business Finance and Marketing',
+        subTopics: ['Financial Management (Capital Structure, Working Capital) & Financial Markets (SEBI, Stock Exchange)', 'Marketing Management (4 Ps: Product, Price, Place, Promotion) & Consumer Protection'],
       },
-      {
-        unitTitle: 'Part A - Unit 6, 7 & 8: Staffing, Directing & Controlling',
-        subTopics: [
-          'Staffing: Recruitment Sources (Internal vs External), Selection Process',
-          'Directing: Principles, Supervision, Motivation (Maslow’s Hierarchy), Leadership Styles',
-          'Controlling: Importance, Controlling Process, Management by Exception (MBE)'
-        ]
-      },
-      {
-        unitTitle: 'Part B - Unit 9 & 10: Financial Management & Markets',
-        subTopics: [
-          'Financial Management: Decisions (Investment, Financing, Dividend)',
-          'Capital Structure: Trading on Equity, Factors Affecting Working Capital',
-          'Financial Markets: Money Market Instruments, Primary vs Secondary Capital Market',
-          'Securities and Exchange Board of India (SEBI): Objectives and Functions'
-        ]
-      },
-      {
-        unitTitle: 'Part B - Unit 11 & 12: Marketing Management & Consumer Protection',
-        subTopics: [
-          'Marketing Mix: 4 Ps (Product, Price, Place, Promotion)',
-          'Advertising, Personal Selling, Sales Promotion and Public Relations',
-          'Consumer Protection Act 2019: Rights, Responsibilities and Redressal Machinery'
-        ]
-      }
-    ]
+    ],
   },
-
-  // 4. ECONOMICS (CODE 030) - 80 MARKS
   'Economics (Code 030)': {
     name: 'Economics',
     code: '030',
@@ -275,54 +663,63 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 20,
     units: [
       {
-        unitTitle: 'Part A - Unit 1: National Income and Related Aggregates (10 Marks)',
-        subTopics: [
-          'Circular Flow of Income (Two-Sector Model)',
-          'Gross & Net Investment, Depreciation, Net Indirect Taxes, NFIA',
-          'Aggregates: GDP, NDP, GNP, NNP at Market Price & Factor Cost',
-          'Measurement of National Income: Value Added, Income, and Expenditure Methods',
-          'Real GDP vs Nominal GDP and GDP Deflator Index'
-        ]
+        unitTitle: 'Part A: Introductory Macroeconomics',
+        subTopics: ['National Income and Related Aggregates (GDP, GNP, NNP, Methods of Calculation)', 'Money and Banking (Central Bank, Credit Creation) & Determination of Income and Employment (AD-AS, Multiplier)', 'Government Budget and the Economy & Balance of Payments / Foreign Exchange Rate'],
       },
       {
-        unitTitle: 'Part A - Unit 2: Money and Banking (06 Marks)',
-        subTopics: [
-          'Money Supply: M1 Currency with Public and Demand Deposits',
-          'Credit Creation / Money Multiplier Process by Commercial Banks',
-          'Central Bank (RBI) Functions: Repo Rate, Reverse Repo, CRR, SLR, OMO'
-        ]
+        unitTitle: 'Part B: Indian Economic Development',
+        subTopics: ['Development Experience (1947–90) & Economic Reforms since 1991 (LPG)', 'Current Challenges: Human Capital Formation, Rural Development, Employment & Sustainable Development', 'Comparative Development Experiences of India and its Neighbours (China, Pakistan)'],
       },
-      {
-        unitTitle: 'Part A - Unit 3: Determination of Income and Employment (12 Marks)',
-        subTopics: [
-          'Aggregate Demand and Aggregate Supply Components',
-          'Propensity to Consume and Save (APC, MPC, APS, MPS)',
-          'Investment Multiplier (k = 1/MPS) and Mechanism',
-          'Excess Demand (Inflationary Gap) and Deficient Demand (Deflationary Gap)'
-        ]
-      },
-      {
-        unitTitle: 'Part A - Unit 4 & 5: Government Budget & BoP (12 Marks)',
-        subTopics: [
-          'Government Budget: Revenue vs Capital Receipts and Expenditures',
-          'Fiscal Deficit, Revenue Deficit, Primary Deficit Implications',
-          'Balance of Payments: Current vs Capital Account, Autonomous vs Accommodating'
-        ]
-      },
-      {
-        unitTitle: 'Part B - Unit 6, 7 & 8: Indian Economic Development (40 Marks)',
-        subTopics: [
-          'Indian Economy (1947-90): Five Year Plans, Agrarian Reforms, Green Revolution',
-          'Economic Reforms 1991: Liberalisation, Privatisation, Globalisation (LPG)',
-          'Human Capital Formation, Rural Development (Credit & SHGs)',
-          'Employment & Sustainable Development',
-          'Comparative Development: India, Pakistan and China'
-        ]
-      }
-    ]
+    ],
   },
-
-  // 5. PHYSICAL EDUCATION (CODE 048) - 70 MARKS
+  'History (Code 027)': {
+    name: 'History',
+    code: '027',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part I: Themes in Indian History (Bricks, Beads & Bones to Bhakti-Sufi)',
+        subTopics: ['Harappan Civilization, Early States & Economies (c. 600 BCE–600 CE)', 'Kinship, Caste & Class; Cultural Developments (c. 600 BCE–600 CE)', 'Agrarian Relations (Ain-i-Akbari) & Bhakti-Sufi Traditions'],
+      },
+      {
+        unitTitle: 'Part II & III: An Imperial Capital Vijayanagara to Framing the Constitution',
+        subTopics: ['Vijayanagara Empire & Peasants, Zamindars and the State', 'Colonialism and the Countryside, Rebels and the Raj (1857)', 'Mahatma Gandhi & Nationalist Movement, Framing the Constitution'],
+      },
+    ],
+  },
+  'Political Science (Code 028)': {
+    name: 'Political Science',
+    code: '028',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Part A: Contemporary World Politics',
+        subTopics: ['The End of Bipolarity & Contemporary Centres of Power', 'Contemporary South Asia, International Organisations & Security in Contemporary World', 'Environment and Natural Resources & Globalisation'],
+      },
+      {
+        unitTitle: 'Part B: Politics in India Since Independence',
+        subTopics: ['Challenges of Nation-Building, Era of One-Party Dominance & Planned Development', 'India External Relations, Challenges to Congress System & Crisis of Democratic Order', 'Regional Aspirations & Recent Developments in Indian Politics'],
+      },
+    ],
+  },
+  'Geography (Code 029)': {
+    name: 'Geography',
+    code: '029',
+    theoryMarks: 70,
+    practicalMarks: 30,
+    units: [
+      {
+        unitTitle: 'Part A: Fundamentals of Human Geography',
+        subTopics: ['Human Geography: Nature and Scope', 'People: Population Distribution, Density, Growth, Composition & Human Development', 'Human Activities (Primary, Secondary, Tertiary, Quaternary) & Transport, Communication, Trade'],
+      },
+      {
+        unitTitle: 'Part B: India — People and Economy',
+        subTopics: ['Population & Migration Types, Human Settlements', 'Land Resources, Agriculture, Water Resources, Mineral & Energy Resources', 'Planning, Sustainable Development, Transport, Communication & International Trade'],
+      },
+    ],
+  },
   'Physical Education (Code 048)': {
     name: 'Physical Education',
     code: '048',
@@ -330,52 +727,15 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 30,
     units: [
       {
-        unitTitle: 'Unit I & II: Event Management & Children in Sports',
-        subTopics: [
-          'Sports Event Management: Planning, Organizing, Committees and Fixtures',
-          'Knock-Out Fixtures (Byes & Seeding) and League Fixtures',
-          'Common Postural Deformities: Knock Knees, Flat Foot, Kyphosis, Lordosis, Scoliosis',
-          'Female Athlete Triad: Osteoporosis, Amenorrhea, Eating Disorders'
-        ]
+        unitTitle: 'Unit 1–5: Management, Children/Women, Yoga, CWSN & Nutrition',
+        subTopics: ['Management of Sporting Events (Fixtures, Committees) & Children and Women in Sports', 'Yoga as Preventive Measure for Lifestyle Disease & Physical Education for CWSN', 'Sports and Nutrition (Macro/Micro Nutrients, Balanced Diet)'],
       },
       {
-        unitTitle: 'Unit III & IV: Yoga & CWSN Divyang Sports',
-        subTopics: [
-          'Asanas as Preventive Measures for Obesity, Diabetes, Asthma, Hypertension',
-          'Disability Sports: Special Olympics, Paralympics, Deaflympics',
-          'Inclusion in Sports: Implementation and Strategies'
-        ]
+        unitTitle: 'Unit 6–10: Test & Measurement, Physiology, Biomechanics, Psychology & Training',
+        subTopics: ['Test and Measurement in Sports (SAI Khelo India Fitness Test, Rikli & Jones)', 'Physiology & Injuries in Sports and Biomechanics & Sports (Newton Laws, Friction, Projectiles)', 'Psychology & Sports and Training in Sports (Strength, Endurance, Speed, Flexibility, Coordinative Abilities)'],
       },
-      {
-        unitTitle: 'Unit V & VI: Nutrition, Test & Measurement',
-        subTopics: [
-          'Balanced Diet, Nutritive & Non-Nutritive Components',
-          'Harvard Step Test: Computing Physical Fitness Index (PFI)',
-          'SAI Khelo India Fitness Test Protocol',
-          'Rikli & Jones Senior Citizen Fitness Test'
-        ]
-      },
-      {
-        unitTitle: 'Unit VII & VIII: Physiology, Injuries & Biomechanics',
-        subTopics: [
-          'Effect of Exercise on Muscular and Cardiorespiratory Systems',
-          'Sports Injuries: Sprain, Strain, Fractures and PRICER Procedure',
-          'Newton’s Laws of Motion in Sports, Types of Levers'
-        ]
-      },
-      {
-        unitTitle: 'Unit IX & X: Psychology & Training in Sports',
-        subTopics: [
-          'Personality Types (Jung and Big Five) and Motivation',
-          'Sports Training Cycles: Micro, Meso, Macro Cycles',
-          'Methods for Developing Strength, Endurance, Speed, Flexibility',
-          'Circuit Training Routine Design'
-        ]
-      }
-    ]
+    ],
   },
-
-  // 6. YOGA (CODE 841) - 50 MARKS
   'Yoga (Code 841)': {
     name: 'Yoga',
     code: '841',
@@ -383,31 +743,73 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 50,
     units: [
       {
-        unitTitle: 'Unit 1: Introduction to Yoga and Yogic Practices – II',
-        subTopics: [
-          'Shatkarma: Dhauti, Basti, Neti, Trataka, Nauli and Kapalabhati Cleansing',
-          'Yogasana: Principles, Physical Alignment, Counter-poses and Benefits',
-          'Standing, Sitting, Prone-lying and Supine-lying Postures',
-          'Pranayama Practices: Anulom-Vilom, Bhastrika, Sheetali, Bhramari',
-          'Surya Namaskara: 12 Steps Sequence and Breathing Coordination'
-        ]
+        unitTitle: 'Unit 1: Introduction to Yoga and Yogic Practices - II',
+        subTopics: ['Shatkarma (Dhauti, Neti, Trataka, Kapalabhati), Yogic Sukshma Vyayama & Surya Namaskar', 'Asanas, Pranayama, Bandhas & Mudras'],
       },
       {
-        unitTitle: 'Unit 2: Introduction to Yoga Texts & Mental Well-being',
-        subTopics: [
-          'Concepts of Mitahara (Diet) in Hatha Yoga Pradipika',
-          'Patanjali Ashtanga Yoga: Yama, Niyama, Asana, Pranayama, Pratyahara, Dharana, Dhyana, Samadhi',
-          'Yogic Stress Management Frameworks: Adhi-Vyadhi Concept'
-        ]
+        unitTitle: 'Unit 2: Introduction to Yoga Texts & Yoga for Health Promotion',
+        subTopics: ['Patanjali Yoga Sutras, Bhagavad Gita & Hatha Yoga Pradipika Concepts', 'Yogic Management of Common Lifestyle Disorders & Stress'],
+      },
+    ],
+  },
+  'English Core (Code 301)': {
+    name: 'English Core',
+    code: '301',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'Section A: Reading Skills (Unseen Passages)',
+        subTopics: ['Unseen Discursive Passage (Factual, Inference, Vocabulary)', 'Unseen Case-Based Factual Passage with Statistical / Tabular Data'],
       },
       {
-        unitTitle: 'Unit 3: Yoga for Health Promotion – II',
-        subTopics: [
-          'First Aid Principles and Sports Safety in Yogic Training',
-          'Yogic Management of Chronic Lifestyle Disorders (Hypertension, Diabetes)',
-          'Pancha Kosha Theory (Annamaya to Anandamaya)'
-        ]
-      }
-    ]
-  }
+        unitTitle: 'Section B: Creative Writing Skills',
+        subTopics: ['Notice Writing (Formal School / Event Notice)', 'Formal & Informal Invitation Replies and Card/Letter Invitations', 'Letter to the Editor / Job Application with Bio-Data', 'Article Writing & Report Writing'],
+      },
+      {
+        unitTitle: 'Section C: Literature (Flamingo & Vistas)',
+        subTopics: ['Flamingo Prose: The Last Lesson, Lost Spring, Deep Water, The Rattrap, Indigo, Poets and Pancakes, The Interview, Going Places', 'Flamingo Poetry: My Mother at Sixty-Six, Keeping Quiet, A Thing of Beauty, A Roadside Stand, Aunt Jennifer Tigers', 'Vistas: The Third Level, The Tiger King, Journey to the End of the Earth, The Enemy, On the Face of It, Memories of Childhood'],
+      },
+    ],
+  },
+  'Hindi Core (Code 302)': {
+    name: 'Hindi Core',
+    code: '302',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'खंड क: अपठित बोध',
+        subTopics: ['अपठित गद्यांश (बोध, विश्लेषण एवं शीर्षक)', 'अपठित काव्यांश (भावार्थ, शिल्प एवं काव्यात्मक प्रश्न)'],
+      },
+      {
+        unitTitle: 'खंड ख: अभिव्यक्ति और माध्यम (रचनात्मक लेखन)',
+        subTopics: ['विभिन्न माध्यमों के लिए लेखन (पत्रकारिता, समाचार, फीचर व आलेख)', 'कहानी, नाटक, कविता लेखन व संवाद/विज्ञापन', 'औपचारिक पत्र, अप्रत्याशित विषयों पर लेखन'],
+      },
+      {
+        unitTitle: 'खंड ग: पाठ्यपुस्तक (आरोह भाग-2 एवं वितान भाग-2)',
+        subTopics: ['आरोह काव्य खंड: आत्मपरिचय, दिन जल्दी-जल्दी ढलता है, पतंग, कविता के बहाने, कैमरे में बंद अपाहिज, उषा, बादल राग, कवितावली, रुबाइयाँ, छोटा मेरा खेत', 'आरोह गद्य खंड: भक्तिन, बाज़ार दर्शन, काले मेघा पानी दे, पहलवान की ढोलक, चार्ली चैप्लिन, नमक, शिरीष के फूल, श्रम विभाजन और जाति प्रथा', 'वितान भाग-2: सिल्वर वैडिंग, जूझ, अतीत में दबे पाँव'],
+      },
+    ],
+  },
+  'Hindi Elective (Code 002)': {
+    name: 'Hindi Elective',
+    code: '002',
+    theoryMarks: 80,
+    practicalMarks: 20,
+    units: [
+      {
+        unitTitle: 'खंड क: अपठित गद्यांश एवं काव्यांश',
+        subTopics: ['अपठित गद्यांश पर आधारित बहुविकल्पीय एवं वर्णनात्मक प्रश्न', 'अपठित काव्यांश पर आधारित विश्लेषण एवं सौंदर्यबोध'],
+      },
+      {
+        unitTitle: 'खंड ख: अभिव्यक्ति और माध्यम',
+        subTopics: ['जनसंचार माध्यम और पत्रकारिता के विविध आयाम', 'विविध क्षेत्रों में पत्रकारिता, लेखन प्रक्रिया व रचनात्मक लेखन'],
+      },
+      {
+        unitTitle: 'खंड ग: अंतरा भाग-2 एवं अंतराल भाग-2',
+        subTopics: ['अंतरा काव्य खंड: देवसेना का गीत, कार्नेलिया का गीत, गीत गाने दो मुझे, सरोज-स्मृति, यह दीप अकेला, मैंने देखा एक बूंद, बनारस, दिशा, भरत-राम का प्रेम, तुलसीदास', 'अंतरा गद्य खंड: प्रेमचंद (सूरदास की झोंपड़ी), सुमिरिनी के मनके, कच्चा चिट्ठा, संवदिया, गांधी, नेहरू, शमशेर बहादुर सिंह, जहाँ कोई वापसी नहीं, दूसरी', 'अंतराल भाग-2: सूरदास की झोंपड़ी (पूरक), आरोहण, बिस्कोहर की माटी, अपना मालवा - खाऊ-उजाड़ू सभ्यता में'],
+      },
+    ],
+  },
 };
