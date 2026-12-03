@@ -1,8 +1,29 @@
+import { DETAILED_SYLLABUS_2026_27, type SubjectCurriculum } from "@/lib/academicCurriculum";
 "use client";
 
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../../context/TenantContext';
 import { getSubjectsByClass } from '../../../data/curriculum';
+
+
+const resolveFacultyCurriculum = (subj: string, className: string): SubjectCurriculum | undefined => {
+  const isClass11 = /\b11\b/.test(className || "");
+  if (isClass11 && DETAILED_SYLLABUS_2026_27[`Class 11 - ${subj}`]) {
+    return DETAILED_SYLLABUS_2026_27[`Class 11 - ${subj}`];
+  }
+  if (DETAILED_SYLLABUS_2026_27[subj]) {
+    return DETAILED_SYLLABUS_2026_27[subj];
+  }
+  const targetClean = (subj || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const matchedKey = Object.keys(DETAILED_SYLLABUS_2026_27).find((k) => {
+    const kIs11 = k.toLowerCase().includes("class 11");
+    if (isClass11 && !kIs11) return false;
+    if (!isClass11 && kIs11) return false;
+    const kClean = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return kClean === targetClean || (targetClean.length > 5 && (kClean.includes(targetClean) || targetClean.includes(kClean)));
+  });
+  return matchedKey ? DETAILED_SYLLABUS_2026_27[matchedKey] : undefined;
+};
 
 export default function FacultyStudioPage() {
   const { activeSchool, user } = useTenant();
@@ -32,7 +53,8 @@ export default function FacultyStudioPage() {
 
   const [selectedClass, setSelectedClass] = useState('Class 12');
   const [availableSubjects, setAvailableSubjects] = useState<{ code: string; name: string }[]>([]);
-  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('');  const [facultySelectedTopics, setFacultySelectedTopics] = useState<Record<string, boolean>>({});
+
   const [selectedExamPattern, setSelectedExamPattern] = useState(examPatterns[0]);
   const [selectedDifficulty, setSelectedDifficulty] = useState(difficultyLevels[0]);
 
@@ -184,6 +206,73 @@ export default function FacultyStudioPage() {
                 ))}
               </select>
             </div>
+
+      {/* Syllabus Units & Sub-Topics Checkboxes */}
+      {(() => {
+        const activeCurr = resolveFacultyCurriculum(selectedSubject, selectedClass);
+        if (!activeCurr || !Array.isArray(activeCurr.units) || activeCurr.units.length === 0) return null;
+        const isUnitTest1 = String(selectedExamPattern || "").includes("Unit Test 1") || String(selectedExamPattern || "").includes("Periodic Assessment Test - 1");
+        return (
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-cyan-300">
+                Syllabus Units & Sub-Topics for {activeCurr.name} {activeCurr.code ? `(Code ${activeCurr.code})` : ""}
+              </h3>
+              <span className="text-[11px] font-mono text-gray-400">
+                Theory: {activeCurr.theoryMarks}M {activeCurr.practicalMarks ? `| Practical: ${activeCurr.practicalMarks}M` : ""}
+              </span>
+            </div>
+            {activeCurr.units.map((unit, uIdx) => {
+              const defaultActive = !isUnitTest1 || uIdx === 0;
+              const allChecked = unit.subTopics.every((st) => (facultySelectedTopics[st] !== undefined ? facultySelectedTopics[st] : defaultActive));
+              return (
+                <div key={uIdx} className="rounded-2xl border border-gray-800 bg-[#050811] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="flex items-center gap-2.5 text-sm font-semibold text-white cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allChecked}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFacultySelectedTopics((prev) => {
+                            const next = { ...prev };
+                            unit.subTopics.forEach((st) => { next[st] = checked; });
+                            return next;
+                          });
+                        }}
+                        className="h-4 w-4 rounded border-gray-600 accent-cyan-400"
+                      />
+                      <span>{unit.unitTitle}</span>
+                    </label>
+                    <span className="text-xs font-mono text-cyan-400">
+                      {unit.subTopics.filter((st) => (facultySelectedTopics[st] !== undefined ? facultySelectedTopics[st] : defaultActive)).length}/{unit.subTopics.length} Active
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-6">
+                    {unit.subTopics.map((st, sIdx) => {
+                      const isChecked = facultySelectedTopics[st] !== undefined ? facultySelectedTopics[st] : defaultActive;
+                      return (
+                        <label key={sIdx} className="flex items-start gap-2 text-xs text-gray-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setFacultySelectedTopics((prev) => ({ ...prev, [st]: checked }));
+                            }}
+                            className="mt-0.5 h-3.5 w-3.5 rounded border-gray-600 accent-cyan-400"
+                          />
+                          <span>{st}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
 
           </div>
 
