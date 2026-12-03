@@ -2,7 +2,11 @@ export interface ExperimentItem {
   expId: string;
   title: string;
   marks: number;
+  vivaQueries?: string[];
 }
+
+export type PracticalExperiment = ExperimentItem;
+export type SyllabusTopic = SyllabusUnit;
 
 export interface SyllabusUnit {
   unitTitle: string;

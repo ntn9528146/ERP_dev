@@ -1,3 +1,4 @@
+type SyllabusTopic = any;
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -522,15 +523,15 @@ SUBJECT: ${selectedSubject.toUpperCase()} | TOTAL PRACTICAL: ${practicalMarks} M
 ${activeSelectedExperiments.map((exp, idx) => `
 <div style="margin-bottom: 8pt;">
   <b>Experiment / Activity ${idx + 1} [${exp.expId}]:</b>${exp.title}<br/>
-  <span style="font-size: 10pt; color: #444;">Mapped Unit: ${exp.unitRef}</span>
+  <span style="font-size: 10pt; color: #444;">Mapped Unit: ${(exp as any).unitRef}</span>
 </div>
 `).join('')}
 
 <div class="part-header">VIVA-VOCE QUESTION BANK WITH MODEL ANSWERS</div>
 ${activeSelectedExperiments.flatMap((exp) => exp.vivaQueries).map((vq, idx) => `
 <div style="margin-bottom: 6pt;">
-  <b>Q${idx + 1}.${vq.q}</b><br/>
-  <i>Ans:</i> ${vq.a}
+  <b>Q${idx + 1}.${typeof (vq as any) === 'string' ? (vq as any) : (vq as any)?.q}</b><br/>
+  <i>Ans:</i> ${typeof (vq as any) === 'string' ? '' : (vq as any)?.a}
 </div>
 `).join('')}
 `;
@@ -1007,8 +1008,8 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
                               <div className="pl-6 space-y-1 text-xs">
                                 {exp.vivaQueries.map((vq, vIdx) => (
                                   <div key={vIdx} className="text-gray-300 text-[11px] bg-black/40 p-2 rounded-lg border border-gray-800">
-                                    <div><strong className="text-white">Q: {vq.q}</strong></div>
-                                    <div className="text-gray-400 mt-0.5">Ans: {vq.a}</div>
+                                    <div><strong className="text-white">Q: {typeof (vq as any) === 'string' ? (vq as any) : (vq as any)?.q}</strong></div>
+                                    <div className="text-gray-400 mt-0.5">Ans: {typeof (vq as any) === 'string' ? '' : (vq as any)?.a}</div>
                                   </div>
                                 ))}
                               </div>

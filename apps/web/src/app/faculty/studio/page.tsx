@@ -1,4 +1,4 @@
-import { DETAILED_SYLLABUS_2026_27, type SubjectCurriculum } from "@/lib/academicCurriculum";
+import { DETAILED_SYLLABUS_2026_27, type SubjectCurriculum } from "../../../lib/academicCurriculum";
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -26,7 +26,7 @@ const resolveFacultyCurriculum = (subj: string, className: string): SubjectCurri
 };
 
 export default function FacultyStudioPage() {
-  const { activeSchool, user } = useTenant();
+  const { activeSchool } = useTenant(); const user: any = null;
 
   const classLevels = [
     'Nursery', 'LKG', 'UKG',

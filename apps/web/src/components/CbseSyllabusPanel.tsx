@@ -1,5 +1,5 @@
 import React from 'react';
-import { getSyllabusUnitsForSubject } from '@/lib/cbseSyllabusUnits';
+import { getSyllabusUnitsForSubject } from "../lib/cbseSyllabusUnits";
 
 interface Props {
   subjectName: string;

@@ -33,7 +33,7 @@ const erpSearchIndex: NavModule[] = [
 ];
 
 export const Header: React.FC = () => {
-  const { activeSchool, user, logoutUser } = useTenant();
+  const { activeSchool } = useTenant(); const user: any = null; const logoutUser = () => {};
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);

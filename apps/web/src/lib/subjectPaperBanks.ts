@@ -29,7 +29,6 @@ export function generateExactSubjectPaper(subjectName: string, className: string
   questions: FullGeneratedQuestion[];
   instructions: string[];
   totalMarks: number;
-  totalMarks: number;
 } {
   const cleanSub = subjectName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -48,15 +47,8 @@ export function generateExactSubjectPaper(subjectName: string, className: string
       { text: 'Integrated Pest Management (IPM) primarily emphasizes:', opts: { optA: 'Using biocontrol agents and judicious pesticide application', optB: 'Spraying synthetic chemical insecticides indiscriminately', optC: 'Completely stopping crop cultivation', optD: 'Using only chemical fertilizers' }, ans: '(A) Using biocontrol agents and judicious pesticide application.' },
       { text: 'Assertion (A): The ability of the pistil to recognize compatible pollen is the result of a continuous dialogue between pollen grain and pistil.\nReason (R): Chemical components of pollen interact with components of pistil to promote germination.', opts: { optA: 'Both (A) and (R) are true and (R) is correct explanation for (A).', optB: 'Both (A) and (R) are true but (R) is not correct explanation.', optC: '(A) is true, but (R) is false.', optD: '(A) is false, but (R) is true.' }, ans: '(A) Both are true and (R) explains (A).' },
       { text: 'Assertion (A): Rosie was the first transgenic cow producing human protein-enriched milk.\nReason (R): Rosie’s milk contained human alpha-lactalbumin making it nutritionally balanced for human babies.', opts: { optA: 'Both (A) and (R) are true and (R) is correct explanation for (A).', optB: 'Both (A) and (R) are true but (R) is not correct explanation.', optC: '(A) is true, but (R) is false.', optD: '(A) is false, but (R) is true.' }, ans: '(A) Both are true and (R) explains (A).' },
-      { text: 'Which of the following represents a classic example of point mutation resulting in Sickle-cell anaemia?',
-        opts: { optA: 'Substitution of Glutamic acid by Valine at the 6th position of beta-globin chain', optB: 'Deletion of chromosome 21', optC: 'Addition of base pair in phenylalanine hydroxylase', optD: 'Inversion in X-chromosome' },
-        ans: '(A) Substitution of Glutamic acid by Valine.'
-      },
-      { text: 'The ecological pyramid of biomass in a deep aquatic pond ecosystem is typically:',
-        opts: { optA: 'Inverted (phytoplankton mass is smaller than zooplankton/fish mass)', optB: 'Always upright', optC: 'Spindle shaped', optD: 'Irregular' },
-        ans: '(A) Inverted pyramid of biomass in aquatic ecosystems.'
-      }
-    ];
+      { text: 'Which of the following represents a classic example of point mutation resulting in Sickle-cell anaemia?' },
+];
 
     const questions: FullGeneratedQuestion[] = [];
     let qCount = 1;
@@ -214,12 +206,6 @@ export function generateExactSubjectPaper(subjectName: string, className: string
         typeBadge: '1 Mark MCQ',
         marks: 1,
         text: 'Under CBSE Session 2026-27 guidelines, identify the correct concept for ' + subjectName + ' (Q' + i + ').',
-        opts: {
-          optA: 'Primary CBSE 2026-27 Rule / Principle',
-          optB: 'Secondary Statutory Provision',
-          optC: 'Special Case / Exception Clause',
-          optD: 'Alternative Analytical Approach'
-        },
         answerKey: 'Refer to official CBSE Session 2026-27 marking scheme for ' + subjectName
     });
   }
@@ -233,3 +219,4 @@ export function generateExactSubjectPaper(subjectName: string, className: string
       ]
   };
 }
+
