@@ -1,6 +1,7 @@
 import * as PrismaPkg from '@prisma/client';
 
-type PrismaClientLike = Record<string, unknown>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PrismaClientLike = Record<string, any>;
 
 const PrismaClientCtor = (
   PrismaPkg as unknown as { PrismaClient?: new (opts?: unknown) => PrismaClientLike }
@@ -22,7 +23,7 @@ function createPrismaClient(): PrismaClientLike {
   );
 }
 
-export const prisma = globalForPrisma.prisma || createPrismaClient();
+export const prisma: PrismaClientLike = globalForPrisma.prisma || createPrismaClient();
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;

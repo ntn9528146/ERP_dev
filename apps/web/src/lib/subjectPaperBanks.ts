@@ -1,3 +1,61 @@
+
+const EXTRA_PHE_2M = [
+  { text: "Define 'Bye' and write the formula to calculate the number of byes in a knock-out tournament of 13 teams.", answer: "Bye is a privilege given to a team to skip the first round. For 13 teams, next power of 2 = 16; Byes = 16 - 13 = 3." },
+  { text: "Differentiate between Osteoporosis and Amenorrhea in the context of Female Athlete Triad.", answer: "Osteoporosis is decreased bone mineral density increasing fracture risk; Amenorrhea is the absence of menstrual periods for 3 or more consecutive months." },
+  { text: "List any four contraindications of Bhujangasana.", answer: "1. Pregnancy, 2. Recent abdominal surgery, 3. Severe spinal/back injury or hernia, 4. Peptic ulcer." },
+  { text: "What is the purpose and procedure of the Plate Tapping Test in SAI Khelo India Fitness Assessment?", answer: "Measures speed and coordination of limb movement (ages 5–8 yrs). Subject taps two yellow discs 60 cm apart alternately 25 full cycles (50 taps) as fast as possible." },
+  { text: "Explain the role of roughage (dietary fibre) and water in a balanced sports diet.", answer: "Roughage aids bowel movement and prevents constipation; water regulates body temperature via sweating and transports nutrients." },
+  { text: "State Newton's Second Law of Motion (Law of Acceleration) with one sporting example.", answer: "Acceleration of an object is directly proportional to net force applied and inversely proportional to its mass (F = ma). Example: A shot-putter applies greater force to throw a heavier shot farther." },
+  { text: "Distinguish between Intrinsic and Extrinsic Motivation in sports.", answer: "Intrinsic motivation comes from internal satisfaction and enjoyment of playing; extrinsic motivation comes from external rewards like medals, trophies, or cash prizes." },
+  { text: "What is Ballistic Method of flexibility training? Mention one precaution.", answer: "Performing stretching exercises with rhythmic swinging/bouncing momentum. Precaution: Must be preceded by thorough warm-up to avoid muscle strain." }
+];
+
+const EXTRA_PHE_3M = [
+  { text: "Explain the responsibilities of any three pre-tournament committees in organizing a CBSE Cluster Athletic Meet.", answer: "1. Organising Committee (overall planning & permissions), 2. Ground & Equipment Committee (track marking & apparatus), 3. Publicity Committee (media coverage & circulars)." },
+  { text: "Suggest three corrective exercises each for Kyphosis and Flat Foot.", answer: "Kyphosis: Dhanurasana, Bhujangasana, Chakrasana. Flat Foot: Walking on heels/toes, picking marbles with toes, Tadasana." },
+  { text: "Describe the procedure and benefits of Ardha Matsyendrasana for managing Diabetes.", answer: "Sit with legs extended, bend left knee under right hip, place right foot outside left knee, twist torso right. Compresses pancreas, improving insulin secretion and spinal flexibility." },
+  { text: "Explain the classification of Disabilities (Physical, Intellectual, and Cognitive) with examples.", answer: "Physical disability affects mobility/dexterity (e.g., amputation); Intellectual disability involves limitations in IQ and adaptive behaviour (e.g., Down syndrome); Cognitive disability affects memory/attention (e.g., dyslexia)." },
+  { text: "Compare Water-Soluble Vitamins (B-Complex & C) and Fat-Soluble Vitamins (A, D, E, K) on three parameters.", answer: "1. Solubility & Storage (Fat-soluble stored in liver/adipose; water-soluble excreted in urine), 2. Daily requirement (water-soluble needed daily), 3. Toxicity risk (higher in excess fat-soluble vitamins)." },
+  { text: "Explain the Rikli & Jones Senior Citizen Fitness Test items for upper-body strength and aerobic endurance.", answer: "1. Arm Curl Test (30 sec bicep curls with 5 lb women / 8 lb men dumbbell for upper-body strength); 2. 6-Minute Walk Test (distance walked in 6 min for aerobic endurance)." },
+  { text: "Discuss three physiological factors determining Strength.", answer: "1. Muscle cross-sectional area (hypertrophy), 2. Composition of fast-twitch (white) vs slow-twitch (red) muscle fibres, 3. Nerve impulse intensity and motor unit recruitment." },
+  { text: "Define Friction. Explain how friction is both advantageous and disadvantageous in sports with examples.", answer: "Friction opposes relative motion between surfaces. Advantageous: Spikes in sprinting provide grip. Disadvantageous: Rolling friction slows down a hockey ball on grass." }
+];
+
+const EXTRA_PHE_4M = [
+  {
+    text: "Case Study (Sports Management & Fixtures):\nDuring the Inter-House Basketball Championship at Jai Arihant International School, 19 teams registered for the knock-out tournament. The Physical Education department formed dedicated committees to ensure smooth conduct without scheduling clashes.\nAnswer the following questions [1+1+2]:\n(i) How many total matches will be played in this knock-out tournament?\n(ii) How many teams will be placed in the Upper Half and Lower Half respectively?\n(iii) Calculate the total number of byes and specify how many byes will be allotted to the Upper Half and Lower Half.",
+    answer: "(i) Total matches = N - 1 = 19 - 1 = 18 matches. (ii) Upper Half = (19 + 1)/2 = 10 teams; Lower Half = (19 - 1)/2 = 9 teams. (iii) Total Byes = 32 - 19 = 13 byes; Upper Half Byes = (13 - 1)/2 = 6 byes; Lower Half Byes = (13 + 1)/2 = 7 byes."
+  },
+  {
+    text: "Case Study (Physiology & Injuries in Sports):\nRohan, a 400m sprinter, skipped his warm-up before a time-trial and felt a sudden sharp pain in the back of his thigh, followed by swelling and inability to flex his knee properly. The team physiotherapist immediately applied the PRICE protocol.\nAnswer the following questions [1+1+2]:\n(i) Identify the soft-tissue injury sustained by Rohan.\n(ii) Which muscle group is most commonly affected in this injury?\n(iii) Expand PRICE and explain any two steps of its immediate management.",
+    answer: "(i) Muscle Strain (Hamstring pull). (ii) Hamstring muscle group (posterior thigh). (iii) Protection, Rest, Ice, Compression, Elevation. Ice (cryotherapy for 15–20 min) reduces internal bleeding and pain; Compression with elastic bandage controls swelling."
+  },
+  {
+    text: "Case Study (Psychology & Aggression in Sports):\nIn a high-stakes football final, a defender deliberately trips an opposing striker away from the ball out of frustration to injure him, whereas another midfielder uses legitimate shoulder-to-shoulder body contact to win possession cleanly.\nAnswer the following questions [1+1+2]:\n(i) Identify the type of aggression shown by the defender.\n(ii) Identify the type of behaviour shown by the midfielder.\n(iii) Differentiate between Hostile Aggression and Instrumental Aggression in sports.",
+    answer: "(i) Hostile Aggression. (ii) Assertive Behaviour. (iii) Hostile aggression aims primarily to inflict physical/psychological harm out of anger, whereas instrumental aggression uses forceful tactics as a means to achieve a competitive goal without personal malice."
+  }
+];
+
+const EXTRA_PHE_5M = [
+  {
+    text: "Define Endurance. Explain Continuous Training Method, Interval Training Method, and Fartlek Training Method in detail.",
+    answer: "Endurance is the ability to sustain physical activity under conditions of fatigue. 1. Continuous Method: Low-to-moderate intensity activity for long duration without break (slow/fast continuous). 2. Interval Method: High-intensity bouts alternated with incomplete recovery periods based on heart rate (180 bpm work -> 120 bpm recovery). 3. Fartlek ('Speed Play'): Unstructured variation of pace across natural terrain combining aerobic and anaerobic workloads."
+  },
+  {
+    text: "Explain the meaning of Equilibrium (Static and Dynamic) and Centre of Gravity. Discuss four principles of stability applied in sports with examples.",
+    answer: "Equilibrium is a state of zero net force/torque (Static: handstand; Dynamic: running). Centre of Gravity (CG) is the point where total body weight acts. Principles: 1. Broader base of support increases stability (wrestling stance), 2. Lower CG increases stability (crouching in fielding), 3. Line of gravity must fall within base of support, 4. Greater body mass increases stability (sumo wrestling)."
+  },
+  {
+    text: "What are the types of Personality according to Carl Jung and Big Five Theory? Explain how regular participation in sports shapes personality traits.",
+    answer: "Carl Jung: Introverts, Extroverts, Ambiverts. Big Five (OCEAN): Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism. Sports develop emotional stability, leadership, discipline (conscientiousness), teamwork (agreeableness), and stress resilience."
+  },
+  {
+    text: "Explain the immediate and long-term physiological effects of regular aerobic exercise on the Cardiovascular and Respiratory systems.",
+    answer: "Cardiovascular: Increased stroke volume and cardiac output, cardiac hypertrophy, lower resting heart rate (bradycardia), faster recovery rate, increased capillarisation. Respiratory: Increased tidal volume, vital capacity, VO2 max, stronger diaphragm/intercostal muscles, and delayed onset of lactic acid threshold."
+  }
+];
+
+import { ACCOUNTANCY_055_BANK } from './accountancy055Bank';
 export interface FullGeneratedQuestion {
   qNum: number;
   partTitle?: string;
@@ -586,7 +644,7 @@ export function generateExactSubjectPaper(subjectName: string, className: string
         ans: "Lever (2M): Rigid bar (bone) rotating about a fulcrum (joint) under effort (muscle) against resistance. Sports Applications (3M): Class 1 (fulcrum in middle, e.g., head nodding/triceps), Class 2 (resistance in middle, e.g., calf raise/take-off), Class 3 (effort in middle, e.g., bicep curl/batting). [5M]"
       },
       {
-        text: "Explain the functions of Sports Event Management (Planning, Organizing, Staffing, Directing, Controlling) and draw a league fixture for 5 teams using the Cyclic or Staircase method. [2.5+2.5]",
+        text: "Explain the functions of Sports Event Management (Planning, Organizing, Staffing, Directing, Controlling) and draw a league fixture for 5 teams using the Cyclic method.\nOR\nDraw a league fixture for 6 teams using the Staircase method.",
         ans: "Functions (2.5M): Planning, Organizing, Staffing, Directing, and Controlling in sports events. League Fixture for 5 Teams (2.5M): Total matches = 5(5-1)/2 = 10 matches shown cleanly via Cyclic or Staircase table. [5M]"
       },
       {
