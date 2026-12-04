@@ -1,6 +1,6 @@
-import { DETAILED_SYLLABUS_2026_27, type SubjectCurriculum } from "../../../lib/academicCurriculum";
 "use client";
 
+import { DETAILED_SYLLABUS_2026_27, type SubjectCurriculum } from "../../../lib/academicCurriculum";
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../../context/TenantContext';
 import { getSubjectsByClass } from '../../../data/curriculum';
