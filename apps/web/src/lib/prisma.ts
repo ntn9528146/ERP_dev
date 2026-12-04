@@ -1,11 +1,29 @@
-import { PrismaClient } from '@prisma/client';
+import * as PrismaPkg from '@prisma/client';
 
-const globalForPrisma = global as unknown as { prisma: PrismaClient };
+type PrismaClientLike = Record<string, unknown>;
 
-export const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
-    log: ['error'],
-  });
+const PrismaClientCtor = (
+  PrismaPkg as unknown as { PrismaClient?: new (opts?: unknown) => PrismaClientLike }
+).PrismaClient;
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+const globalForPrisma = global as unknown as { prisma?: PrismaClientLike };
+
+function createPrismaClient(): PrismaClientLike {
+  if (PrismaClientCtor) {
+    return new PrismaClientCtor({ log: ['error'] });
+  }
+  return new Proxy(
+    {},
+    {
+      get() {
+        throw new Error('PrismaClient is not initialized. Run prisma generate.');
+      },
+    }
+  );
+}
+
+export const prisma = globalForPrisma.prisma || createPrismaClient();
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}

@@ -235,8 +235,8 @@ export function generateExactSubjectPaper(subjectName: string, className: string
 
       try {
         if (typeof window !== "undefined" && window.localStorage) {
-          const maxKeep = Math.max(count, pool.length - count);
-          const updatedHistory = [...picked.map((p) => p.text), ...history].slice(0, maxKeep);
+          const usedSet = new Set([...history, ...picked.map((p) => p.text)]);
+          const updatedHistory = usedSet.size >= pool.length ? picked.map((p) => p.text) : Array.from(usedSet);
           window.localStorage.setItem(storageKey, JSON.stringify(updatedHistory));
         }
       } catch {
