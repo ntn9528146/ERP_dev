@@ -731,14 +731,46 @@ export const DETAILED_SYLLABUS_2026_27: Record<string, SubjectCurriculum> = {
     practicalMarks: 30,
     units: [
       {
-        unitTitle: 'Unit 1–5: Management, Children/Women, Yoga, CWSN & Nutrition',
-        subTopics: ['Management of Sporting Events (Fixtures, Committees) & Children and Women in Sports', 'Yoga as Preventive Measure for Lifestyle Disease & Physical Education for CWSN', 'Sports and Nutrition (Macro/Micro Nutrients, Balanced Diet)'],
+        unitTitle: 'Unit 1: Management of Sporting Events',
+        subTopics: ['Functions of Sports Events Management', 'Fixtures (Knock-out, League/Round-Robin, Seeding & Byes)', 'Intramural & Extramural Tournaments & Community Sports']
       },
       {
-        unitTitle: 'Unit 6–10: Test & Measurement, Physiology, Biomechanics, Psychology & Training',
-        subTopics: ['Test and Measurement in Sports (SAI Khelo India Fitness Test, Rikli & Jones)', 'Physiology & Injuries in Sports and Biomechanics & Sports (Newton Laws, Friction, Projectiles)', 'Psychology & Sports and Training in Sports (Strength, Endurance, Speed, Flexibility, Coordinative Abilities)'],
+        unitTitle: 'Unit 2: Children and Women in Sports',
+        subTopics: ['Exercise Guidelines for Different Age Groups', 'Common Postural Deformities (Knock Knees, Bow Legs, Flat Foot, Kyphosis, Lordosis, Scoliosis)', 'Special Consideration (Menarche, Menstrual Dysfunction) & Female Athlete Triad']
       },
-    ],
+      {
+        unitTitle: 'Unit 3: Yoga as Preventive Measure for Lifestyle Disease',
+        subTopics: ['Obesity (Vajrasana, Hastasana, Trikonasana)', 'Diabetes (Bhujangasana, Paschimottanasana, Pawanmuktasana, Ardha Matsyendrasana)', 'Asthma, Hypertension & Back Pain (Procedure, Benefits & Contraindications)']
+      },
+      {
+        unitTitle: 'Unit 4: Physical Education and Sports for CWSN',
+        subTopics: ['Organizations Promoting Disability Sports (Special Olympics, Paralympics, Deaflympics)', 'Concept of Classification & Divisioning in Sports', 'Concept of Inclusion in Sports & Strategies to Make Physical Activities Accessible']
+      },
+      {
+        unitTitle: 'Unit 5: Sports and Nutrition',
+        subTopics: ['Concept of Balanced Diet & Nutrition', 'Macro & Micro Nutrients (Carbohydrates, Proteins, Fats, Vitamins & Minerals)', 'Nutritive & Non-Nutritive Components of Diet & Eating for Weight Control']
+      },
+      {
+        unitTitle: 'Unit 6: Test and Measurement in Sports',
+        subTopics: ['SAI Khelo India Fitness Test (Age Group 5–8 & 9–18 Years)', 'Computing Basal Metabolic Rate (BMR)', 'Rikli & Jones Senior Citizen Fitness Test']
+      },
+      {
+        unitTitle: 'Unit 7: Physiology and Injuries in Sports',
+        subTopics: ['Physiological Factors Determining Components of Physical Fitness', 'Effect of Exercise on Muscular & Cardio-Respiratory System', 'Sports Injuries: Classification (Soft Tissue, Bone & Joint) & First Aid']
+      },
+      {
+        unitTitle: 'Unit 8: Biomechanics and Sports',
+        subTopics: ['Newton’s Laws of Motion & Their Application in Sports', 'Types of Levers & Their Application in Sports', 'Equilibrium (Static & Dynamic), Friction & Projectile in Sports']
+      },
+      {
+        unitTitle: 'Unit 9: Psychology and Sports',
+        subTopics: ['Personality: Definitions & Types (Jung Classification & Big Five Theory)', 'Motivation: Types & Techniques', 'Exercise Adherence, Strategies for Enhancing Adherence, Aggression & Psychological Attributes']
+      },
+      {
+        unitTitle: 'Unit 10: Training in Sports',
+        subTopics: ['Concept of Talent Identification & Talent Development in Sports', 'Introduction to Sports Training Cycle (Micro, Meso, Macro Cycle)', 'Types & Methods to Develop Strength, Endurance, Speed, Flexibility & Coordinative Abilities']
+      }
+    ]
   },
   'Yoga (Code 841)': {
     name: 'Yoga',

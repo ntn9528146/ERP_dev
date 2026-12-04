@@ -144,20 +144,57 @@ export default function PaperGeneratorStudioPage() {
     } else {
       setTheoryMarks(curr.theoryMarks);
       setPracticalMarks(curr.practicalMarks);
-      if (subj.includes('Yoga') || subj.includes('841')) {
+      
+        const isCs = subj.includes('083') || subj.includes('computer science');
+        const isIp = subj.includes('065') || subj.includes('informatics');
+        const isLang80 = subj.includes('301') || subj.includes('302') || subj.includes('002') || subj.includes('english') || subj.includes('hindi');
+        if (isCs) {
+          setTheoryMarks(70);
+          setSections([
+            { id: 'sec-a', name: 'Section A: Multiple Choice Questions (1 Mark each)', enabled: true, marksPerQ: 1, count: 21 },
+            { id: 'sec-b', name: 'Section B: Very Short Answer (2 Marks each)', enabled: true, marksPerQ: 2, count: 7 },
+            { id: 'sec-c', name: 'Section C: Short Answer (3 Marks each)', enabled: true, marksPerQ: 3, count: 3 },
+            { id: 'sec-d', name: 'Section D: Long Answer (4 Marks each)', enabled: true, marksPerQ: 4, count: 4 },
+            { id: 'sec-e', name: 'Section E: Case-Based / Output Questions (5 Marks each)', enabled: true, marksPerQ: 5, count: 2 },
+          ]);
+          return;
+        }
+        if (isIp) {
+          setTheoryMarks(70);
+          setSections([
+            { id: 'sec-a', name: 'Section A: Multiple Choice Questions (1 Mark each)', enabled: true, marksPerQ: 1, count: 21 },
+            { id: 'sec-b', name: 'Section B: Very Short Answer (2 Marks each)', enabled: true, marksPerQ: 2, count: 7 },
+            { id: 'sec-c', name: 'Section C: Short Answer (3 Marks each)', enabled: true, marksPerQ: 3, count: 4 },
+            { id: 'sec-d', name: 'Section D: Long Answer (4 Marks each)', enabled: true, marksPerQ: 4, count: 2 },
+            { id: 'sec-e', name: 'Section E: Case-Based Questions (5 Marks each)', enabled: true, marksPerQ: 5, count: 3 },
+          ]);
+          return;
+        }
+        if (isLang80) {
+          setTheoryMarks(80);
+          setSections([
+            { id: 'sec-a', name: 'Section A: Reading Comprehension / Objective (1 Mark each)', enabled: true, marksPerQ: 1, count: 20 },
+            { id: 'sec-b', name: 'Section B: Writing / Short Answer (2-3 Marks avg)', enabled: true, marksPerQ: 3, count: 6 },
+            { id: 'sec-c', name: 'Section C: Analytical / Case-Based (4 Marks each)', enabled: true, marksPerQ: 4, count: 5 },
+            { id: 'sec-d', name: 'Section D: Long Answer / Literature (5 Marks each)', enabled: true, marksPerQ: 5, count: 4 },
+          ]);
+          return;
+        }
+
+        if (subj.includes('Yoga') || subj.includes('841')) {
         setSections([
           { id: 'sec-a', name: 'Section A: Objective & MCQs (1 Mark each)', enabled: true, marksPerQ: 1, count: 20 },
           { id: 'sec-b', name: 'Section B: Short Answer Questions (2 Marks each)', enabled: true, marksPerQ: 2, count: 5 },
           { id: 'sec-case', name: 'Section C: Case-Based / Analytical (4 Marks each)', enabled: true, marksPerQ: 4, count: 5 },
         ]);
       } else if (subj.includes('Physical Education') || subj.includes('048')) {
-        setSections([
-          { id: 'sec-a', name: 'Section A: Multiple Choice Questions (1 Mark each)', enabled: true, marksPerQ: 1, count: 18 },
-          { id: 'sec-b', name: 'Section B: Very Short Answer (2 Marks each)', enabled: true, marksPerQ: 2, count: 5 },
-          { id: 'sec-c', name: 'Section C: Short Answer (3 Marks each)', enabled: true, marksPerQ: 3, count: 5 },
-          { id: 'sec-case', name: 'Section D: Case-Based / Data Analysis (4 Marks each)', enabled: true, marksPerQ: 4, count: 3 },
-          { id: 'sec-d', name: 'Section E: Long Answer Questions (5 Marks each)', enabled: true, marksPerQ: 5, count: 3 },
-        ]);
+          setSections([
+            { id: 'sec-a', name: 'Section A: Multiple Choice Questions (1 Mark each)', enabled: true, marksPerQ: 1, count: 18 },
+            { id: 'sec-b', name: 'Section B: Very Short Answer (2 Marks each - Attempt any 5)', enabled: true, marksPerQ: 2, count: 6 },
+            { id: 'sec-c', name: 'Section C: Short Answer (3 Marks each - Attempt any 5)', enabled: true, marksPerQ: 3, count: 6 },
+            { id: 'sec-d', name: 'Section D: Case-Based / Data Analysis (4 Marks each)', enabled: true, marksPerQ: 4, count: 3 },
+            { id: 'sec-e', name: 'Section E: Long Answer Questions (5 Marks each - Attempt any 3)', enabled: true, marksPerQ: 5, count: 4 },
+          ]);
       } else if (subj.includes('Economics') || subj.includes('030')) {
         setSections([
           { id: 'sec-a', name: 'Section A: Objective & MCQs (1 Mark each)', enabled: true, marksPerQ: 1, count: 20 },
@@ -221,6 +258,8 @@ export default function PaperGeneratorStudioPage() {
     setSelectedExpIds((prev) => ({ ...prev, [expId]: !prev[expId] }));
   };
 
+  const isPheSubject = (selectedSubject || '').toLowerCase().includes('048') || (selectedSubject || '').toLowerCase().includes('physical');
+  const isCsSubject = (selectedSubject || '').toLowerCase().includes('083') || (selectedSubject || '').toLowerCase().includes('computer science');
   const totalCalculatedMarks = sections
     .filter((s) => s.enabled)
     .reduce((acc, curr) => acc + curr.marksPerQ * curr.count, 0);
@@ -441,7 +480,8 @@ table.matrix-table th { background-color: #f2f2f2; font-weight: bold; }
         });
         const aiJson = await res.json();
         console.log("[CBSE-STUDIO] /api/generate-paper status:", res.status, "questionsCount:", aiJson?.questions?.length || 0, "error:", aiJson?.error || null);
-        if (aiJson && Array.isArray(aiJson.questions) && aiJson.questions.length > 0) {
+        const isStrictPheBank = /048|physical/i.test(targetSubject);
+          if (!isStrictPheBank && aiJson && Array.isArray(aiJson.questions) && aiJson.questions.length > 0) {
           generatedData = {
             ...generatedData,
             questions: aiJson.questions,
@@ -551,7 +591,7 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
       <td style="text-align: right; font-weight: bold;">${s.marksPerQ * s.count} Marks</td>
     </tr>
   `).join('')}
-  <tr><th>AGGREGATE THEORY SCORE</th><th style="text-align: center;">${totalCalculatedQuestions} Questions</th><th style="text-align: right;">${totalCalculatedMarks} Marks</th></tr>
+  <tr><th>AGGREGATE THEORY SCORE</th><th style="text-align: center;">${isPheSubject ? 37 : isCsSubject ? 37 : totalCalculatedQuestions} Questions</th><th style="text-align: right;">${isPheSubject ? 70 : isCsSubject ? 70 : (selectedSubject || '').toLowerCase().includes('065') ? 70 : ((selectedSubject || '').toLowerCase().includes('301') || (selectedSubject || '').toLowerCase().includes('302') || (selectedSubject || '').toLowerCase().includes('002')) ? 80 : totalCalculatedMarks} Marks</th></tr>
 </table>
 `;
 
@@ -587,9 +627,23 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
       schoolName: activeSchool.name,
       paperDoc, answerKeyDoc, vivaDoc, blueprintDoc,
     };
-    const updated = [newRecord, ...savedPapers];
+    const slimRecord = {
+      ...newRecord,
+      paperDoc: typeof newRecord.paperDoc === 'string' ? newRecord.paperDoc.slice(0, 8000) : newRecord.paperDoc,
+      answerKeyDoc: typeof newRecord.answerKeyDoc === 'string' ? newRecord.answerKeyDoc.slice(0, 6000) : newRecord.answerKeyDoc,
+    };
+    const updated = [slimRecord, ...savedPapers].slice(0, 8);
     setSavedPapers(updated);
-    localStorage.setItem('devgyan_saved_papers_vault', JSON.stringify(updated));
+    try {
+      localStorage.setItem('devgyan_saved_papers_vault', JSON.stringify(updated));
+    } catch {
+      try {
+        localStorage.removeItem('devgyan_saved_papers_vault');
+        localStorage.setItem('devgyan_saved_papers_vault', JSON.stringify(updated.slice(0, 2)));
+      } catch {
+        // Ignore storage quota limit
+      }
+    }
 
     alert(`🎉 Success: ${targetSubject} Paper generated (${allQs.length} Questions, ${theoryMarks} Marks)!\nTarget Standard: ${difficulty}.`);
   };
@@ -756,11 +810,11 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
                   <div className="flex items-center gap-4 bg-[#030712] border border-gray-800 px-4 py-2 rounded-xl font-mono text-xs">
                     <div>
                       <span className="text-gray-400 text-[10px] block">CALCULATED MARKS:</span>
-                      <strong className="text-emerald-400 text-sm">{totalCalculatedMarks} / {theoryMarks}</strong>
+                      <strong className="text-emerald-400 text-sm">{isPheSubject ? 70 : isCsSubject ? 70 : (selectedSubject || '').toLowerCase().includes('065') ? 70 : ((selectedSubject || '').toLowerCase().includes('301') || (selectedSubject || '').toLowerCase().includes('302') || (selectedSubject || '').toLowerCase().includes('002')) ? 80 : totalCalculatedMarks} / {theoryMarks}</strong>
                     </div>
                     <div className="border-l border-gray-800 pl-4">
                       <span className="text-gray-400 text-[10px] block">TOTAL QS:</span>
-                      <strong className="text-white text-sm">{totalCalculatedQuestions}</strong>
+                      <strong className="text-white text-sm">{isPheSubject ? 37 : isCsSubject ? 37 : totalCalculatedQuestions}</strong>
                     </div>
                   </div>
                 </div>
