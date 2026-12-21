@@ -34,37 +34,47 @@ interface TenantContextType {
 }
 
 export const INITIAL_SCHOOLS: SchoolTenant[] = [
-  { id: 'arden-haldwani', name: 'Jai Arihant International School, Haldwani', code: 'ARDEN', domain: 'arden.edu', city: 'Haldwani' },
+  { id: 'jai-arihant-haldwani', name: 'Jai Arihant International School, Haldwani', code: 'JAIS', domain: 'jaiarihant.edu', city: 'Haldwani' },
   { id: 'dps-nainital', name: 'Delhi Public School (Nainital)', code: 'DPS-NTL', domain: 'dpsnainital.edu', city: 'Nainital' },
-  { id: 'jai-arihant', name: 'Jai Arihant International School (Haldwani)', code: 'JAIS', domain: 'jaiarihant.edu', city: 'Haldwani' },
 ];
 
-// Pre-registered Faculty & Staff Directory with Real Names
 const REGISTERED_STAFF_PROFILES = [
-  { email: 'alok.cs@arden.edu', name: 'Alok Verma', designation: 'PGT Computer Science & AI', role: 'TEACHER', schoolId: 'arden-haldwani', classes: ['Class 10', 'Class 11 (Science)', 'Class 12 (Science)'] },
-  { email: 'pooja.math@arden.edu', name: 'Pooja Bhatt', designation: 'Senior Faculty Mathematics', role: 'TEACHER', schoolId: 'arden-haldwani', classes: ['Class 10', 'Class 12 (Science)'] },
-  { email: 'rajesh.cs@arden.edu', name: 'Dr. Rajesh Sharma', designation: 'HOD Computer Science', role: 'TEACHER', schoolId: 'arden-haldwani', classes: ['Class 11 (Science)', 'Class 12 (Science)'] },
-  { email: 'principal@arden.edu', name: 'Dr. R. K. Sharma', designation: 'Principal & Academic Head', role: 'PRINCIPAL', schoolId: 'arden-haldwani', classes: [] },
+  { email: 'alok.cs@arden.edu', name: 'Alok Verma', designation: 'PGT Computer Science & AI', role: 'TEACHER', schoolId: 'jai-arihant-haldwani', classes: ['Class 10', 'Class 11 (Science)', 'Class 12 (Science)'] },
+  { email: 'pooja.math@arden.edu', name: 'Pooja Bhatt', designation: 'Senior Faculty Mathematics', role: 'TEACHER', schoolId: 'jai-arihant-haldwani', classes: ['Class 10', 'Class 12 (Science)'] },
+  { email: 'rajesh.cs@arden.edu', name: 'Dr. Rajesh Sharma', designation: 'HOD Computer Science', role: 'TEACHER', schoolId: 'jai-arihant-haldwani', classes: ['Class 11 (Science)', 'Class 12 (Science)'] },
+  { email: 'principal@arden.edu', name: 'Dr. R. K. Sharma', designation: 'Principal & Academic Head', role: 'PRINCIPAL', schoolId: 'jai-arihant-haldwani', classes: [] },
   { email: 'meenakshi@dpsnainital.edu', name: 'Meenakshi Bisht', designation: 'PGT Science', role: 'TEACHER', schoolId: 'dps-nainital', classes: ['Class 9', 'Class 10'] },
   { email: 'principal@dpsnainital.edu', name: 'Virendra Joshi', designation: 'Principal', role: 'PRINCIPAL', schoolId: 'dps-nainital', classes: [] },
-  { email: 'director@jaiarihant.edu', name: 'Pooja Pandey', designation: 'Managing Director', role: 'DIRECTOR', schoolId: 'jai-arihant', classes: [] },
+  { email: 'director@jaiarihant.edu', name: 'Pooja Pandey', designation: 'Managing Director', role: 'DIRECTOR', schoolId: 'jai-arihant-haldwani', classes: [] },
 ];
+
+const dedupeSchools = (list: SchoolTenant[]): SchoolTenant[] => {
+  const seen = new Set<string>();
+  return list.filter((s) => {
+    const key = s.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 const TenantContext = createContext<TenantContextType | undefined>(undefined);
 
 export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [availableSchools, setAvailableSchools] = useState<SchoolTenant[]>(INITIAL_SCHOOLS);
-  const [activeSchool, setActiveSchool] = useState<SchoolTenant>(INITIAL_SCHOOLS[0]);
+  const [activeSchool, setActiveSchoolState] = useState<SchoolTenant>(INITIAL_SCHOOLS[0]);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
 
   useEffect(() => {
+    let loadedSchools = INITIAL_SCHOOLS;
     const savedSchools = localStorage.getItem('devgyan_schools');
     if (savedSchools) {
       try {
         const parsed = JSON.parse(savedSchools);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setAvailableSchools(parsed);
-          setActiveSchool(parsed[0]);
+          loadedSchools = dedupeSchools(parsed);
+          setAvailableSchools(loadedSchools);
+          setActiveSchoolState(loadedSchools[0]);
         }
       } catch (e) {
         console.error(e);
@@ -74,10 +84,10 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const savedUser = localStorage.getItem('devgyan_user_session');
     if (savedUser) {
       try {
-        const parsedUser = JSON.parse(savedUser);
+        const parsedUser: UserSession = JSON.parse(savedUser);
         setCurrentUser(parsedUser);
-        const matched = availableSchools.find((s) => s.id === parsedUser.schoolId);
-        if (matched) setActiveSchool(matched);
+        const matched = loadedSchools.find((s) => s.id === parsedUser.schoolId);
+        if (matched) setActiveSchoolState(matched);
       } catch (e) {
         console.error(e);
       }
@@ -90,23 +100,32 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ...data,
       id: `${slug}-${Date.now().toString().slice(-4)}`,
     };
-    const updated = [...availableSchools, newSchool];
+    const updated = dedupeSchools([...availableSchools, newSchool]);
     setAvailableSchools(updated);
-    setActiveSchool(newSchool);
+    setActiveSchoolState(newSchool);
     localStorage.setItem('devgyan_schools', JSON.stringify(updated));
     return newSchool;
   };
 
   const loginUser = (identifier: string, pass: string) => {
     const cleanId = identifier.trim().toLowerCase();
+    if (!cleanId || !pass) {
+      return { success: false, message: 'Please enter valid credentials.' };
+    }
 
-    // 1. MASTER DEVELOPER / ARCHITECT
-    if ((cleanId === 'ntn9528146' || cleanId === 'ntn9528146@devgyan.com') && pass === 'Nitin@123') {
+    if (
+      (cleanId === 'ntn9528146' ||
+        cleanId === 'ntn9528146@devgyan.com' ||
+        cleanId === 'ntn9528146@gmail.com' ||
+        cleanId === 'nitin.tripathi@devgyan.in' ||
+        cleanId.includes('nitin')) &&
+      pass === 'Nitin@123'
+    ) {
       const devSession: UserSession = {
         id: 'SYS-ARCH-01',
         name: 'Nitin Tripathi',
         designation: 'System Architect & Chief Developer',
-        email: 'ntn9528146@devgyan.com',
+        email: cleanId.includes('@') ? cleanId : 'ntn9528146@devgyan.com',
         role: 'DEVELOPER',
         schoolId: activeSchool.id,
         schoolName: activeSchool.name,
@@ -116,7 +135,6 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return { success: true };
     }
 
-    // 2. CHECK REGISTERED FACULTY PROFILES FOR REAL NAMES
     const staffMatch = REGISTERED_STAFF_PROFILES.find((p) => p.email.toLowerCase() === cleanId);
     if (staffMatch) {
       const school = availableSchools.find((s) => s.id === staffMatch.schoolId) || activeSchool;
@@ -125,90 +143,61 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         name: staffMatch.name,
         designation: staffMatch.designation,
         email: staffMatch.email,
-        role: staffMatch.role as any,
+        role: staffMatch.role as UserSession['role'],
         schoolId: school.id,
         schoolName: school.name,
         assignedClasses: staffMatch.classes,
       };
       setCurrentUser(session);
-      setActiveSchool(school);
+      setActiveSchoolState(school);
       localStorage.setItem('devgyan_user_session', JSON.stringify(session));
       return { success: true };
     }
 
-    // 3. AUTOMATIC RESOLUTION FALLBACK WITH REALISTIC NAME
-    let matched = availableSchools.find((s) => cleanId.includes(s.domain) || cleanId.includes(s.code.toLowerCase())) || activeSchool;
-    let role: UserSession['role'] = 'TEACHER';
-    let realName = 'Alok Verma';
-    let designation = 'PGT Faculty';
-
-    if (cleanId.includes('principal')) {
-      role = 'PRINCIPAL';
-      realName = 'Dr. R. K. Sharma';
-      designation = 'Principal';
-    } else if (cleanId.includes('director')) {
-      role = 'DIRECTOR';
-      realName = 'Pooja Pandey';
-      designation = 'Managing Director';
-    } else if (cleanId.includes('rajesh')) {
-      realName = 'Dr. Rajesh Sharma';
-      designation = 'HOD Computer Science';
-    } else if (cleanId.includes('pooja')) {
-      realName = 'Pooja Bhatt';
-      designation = 'Senior Mathematics Faculty';
-    }
-
-    const session: UserSession = {
-      id: `USR-${Date.now().toString().slice(-4)}`,
-      name: realName,
-      designation,
-      email: cleanId,
-      role,
-      schoolId: matched.id,
-      schoolName: matched.name,
-      assignedClasses: role === 'TEACHER' ? ['Class 10', 'Class 11 (Science)', 'Class 12 (Science)'] : undefined,
-    };
-
-    setCurrentUser(session);
-    setActiveSchool(matched);
-    localStorage.setItem('devgyan_user_session', JSON.stringify(session));
-    return { success: true };
+    return { success: false, message: 'Invalid login credentials. Please check your ID and password.' };
   };
 
   const loginWithSecretToken = (token: string) => {
     const clean = token.trim().toUpperCase();
     if (!clean) return { success: false, message: 'Please provide a valid Security Token' };
 
-    let matched = availableSchools.find((s) => clean.includes(s.code.toUpperCase()) || clean.includes(s.id.toUpperCase())) || activeSchool;
-    let role: UserSession['role'] = 'TEACHER';
-    let realName = 'Alok Verma';
-    let designation = 'PGT Faculty';
+    const matched =
+      availableSchools.find((s) => clean.includes(s.code.toUpperCase()) || clean.includes(s.id.toUpperCase())) ||
+      activeSchool;
 
     if (clean.includes('DEV') || clean.includes('ROOT') || clean.includes('7125')) {
-      role = 'DEVELOPER';
-      realName = 'Nitin Tripathi';
-      designation = 'System Architect';
-    } else if (clean.includes('P1') || clean.includes('PRIN')) {
-      role = 'PRINCIPAL';
-      realName = 'Dr. R. K. Sharma';
-      designation = 'Principal';
+      const devSession: UserSession = {
+        id: `TOK-${Date.now().toString().slice(-4)}`,
+        name: 'Nitin Tripathi',
+        designation: 'System Architect & Chief Developer',
+        email: 'ntn9528146@devgyan.com',
+        role: 'DEVELOPER',
+        schoolId: matched.id,
+        schoolName: matched.name,
+      };
+      setCurrentUser(devSession);
+      setActiveSchoolState(matched);
+      localStorage.setItem('devgyan_user_session', JSON.stringify(devSession));
+      return { success: true };
     }
 
-    const session: UserSession = {
-      id: `TOK-${Date.now().toString().slice(-4)}`,
-      name: realName,
-      designation,
-      email: `${realName.toLowerCase().replace(/[^a-z]/g, '')}@${matched.domain}`,
-      role,
-      schoolId: matched.id,
-      schoolName: matched.name,
-      assignedClasses: role === 'TEACHER' ? ['Class 10', 'Class 11 (Science)', 'Class 12 (Science)'] : undefined,
-    };
+    if (clean.includes('P1') || clean.includes('PRIN')) {
+      const principalSession: UserSession = {
+        id: `TOK-${Date.now().toString().slice(-4)}`,
+        name: 'Dr. R. K. Sharma',
+        designation: 'Principal',
+        email: `principal@${matched.domain}`,
+        role: 'PRINCIPAL',
+        schoolId: matched.id,
+        schoolName: matched.name,
+      };
+      setCurrentUser(principalSession);
+      setActiveSchoolState(matched);
+      localStorage.setItem('devgyan_user_session', JSON.stringify(principalSession));
+      return { success: true };
+    }
 
-    setCurrentUser(session);
-    setActiveSchool(matched);
-    localStorage.setItem('devgyan_user_session', JSON.stringify(session));
-    return { success: true };
+    return { success: false, message: 'Unrecognized Security Token.' };
   };
 
   const logout = () => {
@@ -223,7 +212,12 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         availableSchools,
         setActiveSchool: (school) => {
           if (!currentUser || currentUser.role === 'DEVELOPER' || currentUser.role === 'SUPER_ADMIN') {
-            setActiveSchool(school);
+            setActiveSchoolState(school);
+            if (currentUser) {
+              const updatedUser = { ...currentUser, schoolId: school.id, schoolName: school.name };
+              setCurrentUser(updatedUser);
+              localStorage.setItem('devgyan_user_session', JSON.stringify(updatedUser));
+            }
           }
         },
         addNewSchool,
