@@ -1,4 +1,5 @@
 "use client";
+import FeeReceiptModal, { type FeeReceiptItem } from "../../components/FeeReceiptModal";
 
 import React, { useState } from 'react';
 import { useTenant } from '../../context/TenantContext';
@@ -125,6 +126,8 @@ const initialFeeRecords: StudentFeeRecord[] = [
 ];
 
 export default function FeeManagementPage() {
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [receiptItems, setReceiptItems] = useState<FeeReceiptItem[]>([]);
   const { activeSchool } = useTenant();
 
   const [records, setRecords] = useState<StudentFeeRecord[]>(initialFeeRecords);
@@ -228,6 +231,7 @@ export default function FeeManagementPage() {
             >
               <span>📲</span> Broadcast Defaulter Alerts
             </button>
+            <button id="header-collect-fee-btn" type="button" onClick={() => setReceiptModalOpen(true)} className="px-4 py-2 rounded-xl bg-emerald-500 text-black font-extrabold text-xs hover:bg-emerald-400">+ Collect Fee &amp; Receipt</button>
           </div>
         </div>
 
@@ -732,6 +736,52 @@ export default function FeeManagementPage() {
         )}
 
       </div>
+
+      <div id="fee-receipts-ledger" className="max-w-7xl mx-auto px-6 pb-8">
+        <div className="rounded-2xl border border-gray-800 bg-[#0B1120] overflow-hidden">
+          <div className="px-5 py-3 border-b border-gray-800 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-cyan-300">Fee Receipts Ledger (Month, Head, Pending &amp; Mode)</h3>
+            <button type="button" onClick={() => setReceiptModalOpen(true)} className="px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-extrabold text-xs">+ Collect Fee &amp; Receipt</button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#030712] text-gray-400 font-mono uppercase text-[11px] border-b border-gray-800">
+                <tr>
+                  <th className="py-2.5 px-4">Receipt No</th><th className="py-2.5 px-4">Student</th>
+                  <th className="py-2.5 px-4">Month</th><th className="py-2.5 px-4">Head</th>
+                  <th className="py-2.5 px-4">Paid</th><th className="py-2.5 px-4">Pending</th>
+                  <th className="py-2.5 px-4">Mode / Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-800/60">
+                {receiptItems.length === 0 ? (
+                  <tr><td colSpan={7} className="py-5 text-center text-gray-500 font-mono">No receipts issued yet.</td></tr>
+                ) : receiptItems.map((r) => (
+                  <tr key={r.id}>
+                    <td className="py-2.5 px-4 font-mono text-cyan-400 font-bold">{r.receiptNo}</td>
+                    <td className="py-2.5 px-4 text-white">{r.studentName}</td>
+                    <td className="py-2.5 px-4 text-gray-300">{r.feeMonth}</td>
+                    <td className="py-2.5 px-4 text-amber-300">{r.feeHead}</td>
+                    <td className="py-2.5 px-4 font-mono text-emerald-400 font-bold">₹{r.paidAmount}</td>
+                    <td className="py-2.5 px-4 font-mono text-rose-400 font-bold">₹{r.pendingFee}</td>
+                    <td className="py-2.5 px-4 text-gray-300">{r.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <FeeReceiptModal
+        open={receiptModalOpen}
+        onOpen={() => setReceiptModalOpen(true)}
+        onClose={() => setReceiptModalOpen(false)}
+        records={receiptItems}
+        onSaveReceipt={(item) => setReceiptItems((prev) => [item, ...prev])}
+        showFloatingButton={true}
+      />
+
     </div>
+      
   );
 }
