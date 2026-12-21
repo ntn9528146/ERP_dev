@@ -9,8 +9,8 @@ export default function LoginPage() {
   const { loginUser, loginWithSecretToken } = useTenant();
 
   const [authMode, setAuthMode] = useState<'credentials' | 'secretToken'>('credentials');
-  const [identifier, setIdentifier] = useState('ntn9528146');
-  const [password, setPassword] = useState('Nitin@123');
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [fpStep, setFpStep] = useState<1 | 2>(1);
   const [fpEmail, setFpEmail] = useState("");
@@ -86,7 +86,6 @@ export default function LoginPage() {
     if (savedCreds) {
       try {
         const parsed = JSON.parse(savedCreds);
-        if (parsed.identifier) setIdentifier(parsed.identifier);
         if (parsed.password) setPassword(parsed.password);
         if (parsed.secretCode) setSecretCode(parsed.secretCode);
         setRememberMe(true);
@@ -231,7 +230,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs" autoComplete="off">
           {authMode === 'credentials' ? (
             <>
               <div>

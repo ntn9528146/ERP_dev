@@ -764,7 +764,7 @@ export default function StudentManagementPage() {
                       </button>
                     )}
                   </div>
-                </form>
+                  </form>
               </div>
             </div>
           )}

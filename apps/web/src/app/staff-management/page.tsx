@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
+import { StaffOnboardingDossierFields } from "../../components/StaffOnboardingDossierFields";
+import { CBSE_SCHOOL_DEPARTMENTS, SCHOOL_CLASS_SECTIONS, UploadedDocMeta } from "../../lib/schoolOnboardingConfig";
 import { useTenant } from '../../context/TenantContext';
 import ConfidentialGuard from '../../components/ConfidentialGuard';
 
@@ -20,6 +22,15 @@ interface StaffMember {
 export default function StaffManagementPage() {
   const { activeSchool, currentUser } = useTenant();
   const [searchTerm, setSearchTerm] = useState('');
+  const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
+  const [isClassTeacher, setIsClassTeacher] = useState<boolean>(false);
+  const [classTeacherOf, setClassTeacherOf] = useState<string>(SCHOOL_CLASS_SECTIONS[0]);
+  const [primaryPhone, setPrimaryPhone] = useState<string>("");
+  const [secondaryPhone, setSecondaryPhone] = useState<string>("");
+  const [photoDoc, setPhotoDoc] = useState<UploadedDocMeta | null>(null);
+  const [resumeDoc, setResumeDoc] = useState<UploadedDocMeta | null>(null);
+  const [experienceLetterDoc, setExperienceLetterDoc] = useState<UploadedDocMeta | null>(null);
+  const [identityDoc, setIdentityDoc] = useState<UploadedDocMeta | null>(null);
   const [selectedDept, setSelectedDept] = useState('All');
 
   // Permission Check: Leadership (Principal, VP, Director) and Developer (Nitin) have full Add/Edit power
@@ -146,7 +157,7 @@ export default function StaffManagementPage() {
 
           {/* Filter Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-900/40 p-3.5 rounded-xl border border-gray-800">
-            <div className="flex gap-3 w-full sm:w-auto flex-1 max-w-xl">
+            <div className="flex gap-3 w-full sm:w-auto flex-1 max-w-xl max-h-[88vh] overflow-y-auto">
               <input
                 type="text"
                 placeholder="Search staff by name, ID or email..."
@@ -234,7 +245,7 @@ export default function StaffManagementPage() {
           {/* Modal for Add / Edit Staff */}
           {showModal && (
             <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-[#0B1120] border border-gray-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+              <div className="bg-[#0B1120] border border-gray-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
                 <div className="flex justify-between items-center border-b border-gray-800 pb-3">
                   <h3 className="text-base font-bold text-white">
                     {isEditing ? `Edit Staff: ${formData.name}` : `Onboard Staff into ${activeSchool.name}`}
@@ -341,7 +352,32 @@ export default function StaffManagementPage() {
                     </div>
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-2 border-t border-gray-800">
+                  
+        <div className="col-span-full mt-2">
+          <StaffOnboardingDossierFields
+            department={dossierDept}
+            onDepartmentChange={setDossierDept}
+            isClassTeacher={isClassTeacher}
+            onIsClassTeacherChange={setIsClassTeacher}
+            classTeacherOf={classTeacherOf}
+            onClassTeacherOfChange={setClassTeacherOf}
+            primaryPhone={primaryPhone}
+            secondaryPhone={secondaryPhone}
+            onPrimaryPhoneChange={setPrimaryPhone}
+            onSecondaryPhoneChange={setSecondaryPhone}
+            photo={photoDoc}
+            onPhotoChange={setPhotoDoc}
+            resumeDoc={resumeDoc}
+            onResumeChange={setResumeDoc}
+            experienceLetterDoc={experienceLetterDoc}
+            onExperienceLetterChange={setExperienceLetterDoc}
+            identityDoc={identityDoc}
+            onIdentityDocChange={setIdentityDoc}
+            hideDuplicateDepartmentAndPrimaryPhone={true}
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2 border-t border-gray-800">
                     <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 rounded-lg bg-gray-800">
                       Cancel
                     </button>
