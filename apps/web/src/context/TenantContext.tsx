@@ -34,7 +34,7 @@ interface TenantContextType {
 }
 
 export const INITIAL_SCHOOLS: SchoolTenant[] = [
-  { id: 'arden-haldwani', name: 'Arden Progressive School (Haldwani)', code: 'ARDEN', domain: 'arden.edu', city: 'Haldwani' },
+  { id: 'arden-haldwani', name: 'Jai Arihant International School, Haldwani', code: 'ARDEN', domain: 'arden.edu', city: 'Haldwani' },
   { id: 'dps-nainital', name: 'Delhi Public School (Nainital)', code: 'DPS-NTL', domain: 'dpsnainital.edu', city: 'Nainital' },
   { id: 'jai-arihant', name: 'Jai Arihant International School (Haldwani)', code: 'JAIS', domain: 'jaiarihant.edu', city: 'Haldwani' },
 ];

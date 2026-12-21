@@ -11,6 +11,63 @@ export default function LoginPage() {
   const [authMode, setAuthMode] = useState<'credentials' | 'secretToken'>('credentials');
   const [identifier, setIdentifier] = useState('ntn9528146');
   const [password, setPassword] = useState('Nitin@123');
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [fpStep, setFpStep] = useState<1 | 2>(1);
+  const [fpEmail, setFpEmail] = useState("");
+  const [fpOtp, setFpOtp] = useState("");
+  const [fpNewPass, setFpNewPass] = useState("");
+  const [fpMsg, setFpMsg] = useState("");
+  const [fpErr, setFpErr] = useState("");
+  const [fpLoading, setFpLoading] = useState(false);
+
+  const handleForgotSendOtp = async () => {
+    setFpErr(""); setFpMsg("");
+    if (!fpEmail.trim() || !fpEmail.includes("@")) {
+      setFpErr("Please enter your valid registered email address.");
+      return;
+    }
+    setFpLoading(true);
+    try {
+      const r = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: fpEmail.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.error || "Failed to send OTP");
+      setFpMsg(d.message || "OTP sent to your registered email.");
+      setFpStep(2);
+    } catch (e: any) {
+      setFpErr(e.message || "Error sending OTP");
+    } finally {
+      setFpLoading(false);
+    }
+  };
+
+  const handleResetPass = async () => {
+    setFpErr(""); setFpMsg("");
+    if (!fpOtp.trim() || fpNewPass.length < 8) {
+      setFpErr("Enter the 6-digit OTP from your email and new password (min 8 chars).");
+      return;
+    }
+    setFpLoading(true);
+    try {
+      const r = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: fpEmail.trim(), otp: fpOtp.trim(), newPassword: fpNewPass }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.error || "Reset failed");
+      setFpMsg("Password reset successful! Ab aap naye password se login kar sakte hain.");
+      setPassword(fpNewPass);
+      setTimeout(() => { setShowForgotModal(false); setFpStep(1); }, 1600);
+    } catch (e: any) {
+      setFpErr(e.message || "Error resetting password");
+    } finally {
+      setFpLoading(false);
+    }
+  };
   const [secretCode, setSecretCode] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -201,6 +258,15 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   className="w-full bg-[#030712] border border-gray-800 rounded-xl p-3 text-white font-mono focus:border-cyan-400 focus:outline-none"
                 />
+              <div className="flex justify-end mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => { setShowForgotModal(true); setFpStep(1); setFpErr(""); setFpMsg(""); }}
+                  className="text-xs font-medium text-cyan-400 hover:text-cyan-300 underline cursor-pointer"
+                >
+                  Forgot Password?
+                </button>
+              </div>
               </div>
             </>
           ) : (
@@ -312,7 +378,7 @@ export default function LoginPage() {
                     />
                     <button
                       type="button"
-                      onClick={handleSendOtp}
+                      onClick={handleForgotSendOtp}
                       className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-bold text-[11px] text-white"
                     >
                       {otpSent ? 'Resend' : 'Send OTP'}
@@ -383,6 +449,66 @@ export default function LoginPage() {
         </div>
 
       </div>
-    </div>
+    
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-cyan-300">Reset Password (Email OTP)</h3>
+              <button type="button" onClick={() => setShowForgotModal(false)} className="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            {fpErr && <div className="rounded-lg bg-rose-900/60 border border-rose-700 p-2.5 text-xs text-rose-200">{fpErr}</div>}
+            {fpMsg && <div className="rounded-lg bg-emerald-900/60 border border-emerald-700 p-2.5 text-xs text-emerald-200">{fpMsg}</div>}
+            {fpStep === 1 ? (
+              <div className="space-y-3">
+                <label className="block text-xs text-slate-300">Registered Email ID</label>
+                <input
+                  type="email"
+                  value={fpEmail}
+                  onChange={(e) => setFpEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                />
+                <button
+                  type="button"
+                  disabled={fpLoading}
+                  onClick={handleForgotSendOtp}
+                  className="w-full rounded-lg bg-cyan-600 py-2 text-sm font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+                >
+                  {fpLoading ? "Sending OTP..." : "Send OTP to Email"}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <label className="block text-xs text-slate-300">6-Digit OTP (from Email)</label>
+                <input
+                  type="text"
+                  value={fpOtp}
+                  onChange={(e) => setFpOtp(e.target.value)}
+                  placeholder="Enter OTP"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                />
+                <label className="block text-xs text-slate-300">New Password (min 8 chars)</label>
+                <input
+                  type="password"
+                  value={fpNewPass}
+                  onChange={(e) => setFpNewPass(e.target.value)}
+                  placeholder="Enter new password"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                />
+                <button
+                  type="button"
+                  disabled={fpLoading}
+                  onClick={handleResetPass}
+                  className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                >
+                  {fpLoading ? "Verifying..." : "Verify OTP & Reset Password"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+</div>
   );
 }

@@ -4,6 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ALL_CBSE_CLASSES } from '../../lib/academicCurriculum';
 import ConfidentialGuard from '../../components/ConfidentialGuard';
+import {
+  generateRegistrationNumber,
+  getCurrentSessionYear,
+  getSessionYearOptions,
+  getLocalDateTimeValue,
+} from '../../lib/registrationNumber';
 
 interface FullStudent {
   id: string;
@@ -22,7 +28,14 @@ interface FullStudent {
   rollNo: string;
   enrolledSubjects: string[];
   fatherName: string;
+  motherName?: string;
   guardianPhone: string;
+  primaryContact?: string;
+  secondaryContact?: string;
+  sessionYear?: string;
+  registrationNumber?: string;
+  registrationFee?: number;
+  admissionDateTime?: string;
   residentialAddress: string;
   city: string;
   transportMode: string;
@@ -32,6 +45,18 @@ interface FullStudent {
 export default function StudentManagementPage() {
   const { activeSchool, currentUser } = useTenant();
   const [students, setStudents] = useState<FullStudent[]>([]);
+
+  const initialSession = getCurrentSessionYear();
+  const [sessionYear, setSessionYear] = useState<string>(initialSession);
+  const [registrationFee, setRegistrationFee] = useState<string>('500');
+  const [registrationNumber, setRegistrationNumber] = useState<string>(() =>
+    generateRegistrationNumber(initialSession, 0)
+  );
+  const [motherName, setMotherName] = useState<string>('');
+  const [primaryContact, setPrimaryContact] = useState<string>('');
+  const [secondaryContact, setSecondaryContact] = useState<string>('');
+  const [admissionDateTime, setAdmissionDateTime] = useState<string>(() => getLocalDateTimeValue());
+
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGradeFilter, setSelectedGradeFilter] = useState('All');
@@ -53,7 +78,13 @@ export default function StudentManagementPage() {
     grade: 'Class 10',
     section: 'A',
     rollNo: '1001',
-    enrolledSubjects: ['Mathematics Standard (041)', 'Science (086)', 'Social Science (087)', 'English Language & Literature (184)', 'Information Technology (402)'],
+    enrolledSubjects: [
+      'Mathematics Standard (041)',
+      'Science (086)',
+      'Social Science (087)',
+      'English Language & Literature (184)',
+      'Information Technology (402)',
+    ],
     fatherName: '',
     guardianPhone: '',
     residentialAddress: 'Haldwani',
@@ -107,9 +138,29 @@ export default function StudentManagementPage() {
     });
   };
 
+  const resetAdmissionMeta = (count = students.length) => {
+    const curSession = getCurrentSessionYear();
+    setSessionYear(curSession);
+    setRegistrationFee('500');
+    setRegistrationNumber(generateRegistrationNumber(curSession, count));
+    setAdmissionDateTime(getLocalDateTimeValue());
+    setMotherName('');
+    setPrimaryContact('');
+    setSecondaryContact('');
+  };
+
   const handleOpenEdit = (s: FullStudent) => {
     setIsEditing(true);
     setEditingId(s.id);
+    const sYear = s.sessionYear || getCurrentSessionYear();
+    setSessionYear(sYear);
+    setRegistrationNumber(s.registrationNumber || generateRegistrationNumber(sYear, 0));
+    setRegistrationFee(String(s.registrationFee ?? 500));
+    setAdmissionDateTime(s.admissionDateTime || getLocalDateTimeValue());
+    setMotherName(s.motherName || '');
+    setPrimaryContact(s.primaryContact || s.guardianPhone || '');
+    setSecondaryContact(s.secondaryContact || '');
+
     setFormData({
       fullName: s.fullName || '',
       admissionNo: s.admissionNo || s.studentCode || '',
@@ -138,7 +189,20 @@ export default function StudentManagementPage() {
     e.preventDefault();
     const url = '/api/students';
     const method = isEditing ? 'PUT' : 'POST';
-    const payload = isEditing ? { id: editingId, ...formData } : { ...formData, tenantSchool: currentSchoolName };
+    const effectivePrimary = primaryContact.trim() || formData.guardianPhone.trim();
+
+    const payload = {
+      ...(isEditing ? { id: editingId } : { tenantSchool: currentSchoolName }),
+      ...formData,
+      guardianPhone: effectivePrimary,
+      primaryContact: effectivePrimary,
+      secondaryContact: secondaryContact.trim(),
+      motherName: motherName.trim(),
+      sessionYear,
+      registrationNumber,
+      registrationFee: Number(registrationFee) || 0,
+      admissionDateTime,
+    };
 
     try {
       const res = await fetch(url, {
@@ -164,7 +228,7 @@ export default function StudentManagementPage() {
     const matchesSearch =
       (s.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (s.admissionNo || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.guardianPhone || '').includes(searchTerm);
+      (s.primaryContact || s.guardianPhone || '').includes(searchTerm);
     const matchesGrade = selectedGradeFilter === 'All' || s.grade === selectedGradeFilter;
     return matchesSearch && matchesGrade;
   });
@@ -173,20 +237,22 @@ export default function StudentManagementPage() {
     <ConfidentialGuard>
       <div className="min-h-screen bg-[#030712] text-white py-8 px-6">
         <div className="max-w-7xl mx-auto space-y-6">
-          
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-5">
             <div>
               <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/50">
                 STUDENT REPOSITORY • {activeSchool.name.toUpperCase()}
               </span>
               <h1 className="text-3xl font-extrabold tracking-tight mt-1.5">Student Information System</h1>
-              <p className="text-gray-400 text-xs mt-1">Full institutional candidate ledger and comprehensive 4-tab academic dossier repository.</p>
+              <p className="text-gray-400 text-xs mt-1">
+                Full institutional candidate ledger and comprehensive 4-tab academic dossier repository.
+              </p>
             </div>
-            
+
             <button
               onClick={() => {
                 setIsEditing(false);
                 setEditingId(null);
+                resetAdmissionMeta(students.length);
                 setFormData({
                   fullName: '',
                   admissionNo: `SR-2026-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -199,7 +265,13 @@ export default function StudentManagementPage() {
                   grade: 'Class 10',
                   section: 'A',
                   rollNo: '1001',
-                  enrolledSubjects: ['Mathematics Standard (041)', 'Science (086)', 'Social Science (087)', 'English Language & Literature (184)', 'Information Technology (402)'],
+                  enrolledSubjects: [
+                    'Mathematics Standard (041)',
+                    'Science (086)',
+                    'Social Science (087)',
+                    'English Language & Literature (184)',
+                    'Information Technology (402)',
+                  ],
                   fatherName: '',
                   guardianPhone: '',
                   residentialAddress: 'Haldwani',
@@ -216,7 +288,6 @@ export default function StudentManagementPage() {
             </button>
           </div>
 
-          {/* Filter Bar with FULL CLASS HIERARCHY */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-900/40 p-3.5 rounded-xl border border-gray-800">
             <div className="flex gap-3 w-full sm:w-auto flex-1 max-w-xl">
               <input
@@ -226,8 +297,6 @@ export default function StudentManagementPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400 flex-1"
               />
-              
-              {/* EXACT FULL CLASS DROPDOWN LIST */}
               <select
                 value={selectedGradeFilter}
                 onChange={(e) => setSelectedGradeFilter(e.target.value)}
@@ -241,18 +310,16 @@ export default function StudentManagementPage() {
                 ))}
               </select>
             </div>
-            
             <div className="text-xs text-gray-400 font-mono">
-              Enrolled Students: <strong className="text-cyan-400">{filteredStudents.length}</strong> candidates
+              Enrolled Students: <strong className="text-cyan-400">{loading ? '...' : filteredStudents.length}</strong> candidates
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-x-auto rounded-xl border border-gray-800 bg-[#0B1120]">
             <table className="w-full text-left text-xs font-sans">
               <thead className="bg-[#030712] text-gray-400 uppercase font-mono border-b border-gray-800 text-[11px]">
                 <tr>
-                  <th className="py-3 px-4">SR / Admission No</th>
+                  <th className="py-3 px-4">SR / Reg No</th>
                   <th className="py-3 px-4">Student Profile</th>
                   <th className="py-3 px-4">Class & Sec</th>
                   <th className="py-3 px-4">Roll</th>
@@ -272,22 +339,33 @@ export default function StudentManagementPage() {
                 ) : (
                   filteredStudents.map((s) => (
                     <tr key={s.id} className="hover:bg-gray-800/30">
-                      <td className="py-3 px-4 font-mono text-cyan-400 font-bold">{s.admissionNo || s.studentCode}</td>
+                      <td className="py-3 px-4 font-mono text-cyan-400 font-bold">
+                        {s.registrationNumber || s.admissionNo || s.studentCode}
+                      </td>
                       <td className="py-3 px-4">
                         <div className="text-white font-semibold">{s.fullName}</div>
-                        <div className="text-[10px] text-gray-400 font-mono">{s.gender} • Blood {s.bloodGroup || 'B+'}</div>
+                        <div className="text-[10px] text-gray-400 font-mono">
+                          {s.gender} • Blood {s.bloodGroup || 'B+'}
+                        </div>
                       </td>
-                      <td className="py-3 px-4 text-gray-200 font-semibold">{s.grade} - {s.section}</td>
+                      <td className="py-3 px-4 text-gray-200 font-semibold">
+                        {s.grade} - {s.section}
+                      </td>
                       <td className="py-3 px-4 font-mono text-gray-400">{s.rollNo}</td>
-                      <td className="py-3 px-4 font-mono text-cyan-400">{s.guardianPhone}</td>
+                      <td className="py-3 px-4 font-mono text-cyan-400">
+                        {s.primaryContact || s.guardianPhone}
+                      </td>
                       <td className="py-3 px-4 text-[11px] text-gray-300 max-w-xs truncate">
                         {s.enrolledSubjects?.join(', ') || 'Core CBSE Subjects'}
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          s.feeStatus === 'Paid' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                          'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                        }`}>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            s.feeStatus === 'Paid'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                          }`}
+                        >
                           {s.feeStatus || 'Due'}
                         </span>
                       </td>
@@ -296,7 +374,7 @@ export default function StudentManagementPage() {
                           onClick={() => handleOpenEdit(s)}
                           className="px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 text-[11px] font-semibold border border-gray-700"
                         >
-                          ✏️ Edit Dossier
+                          Edit Dossier
                         </button>
                       </td>
                     </tr>
@@ -306,16 +384,19 @@ export default function StudentManagementPage() {
             </table>
           </div>
 
-          {/* 4-Tab Dossier Modal */}
           {showModal && (
             <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-[#0B1120] border border-gray-800 rounded-3xl max-w-3xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center border-b border-gray-800 pb-3">
                   <div>
-                    <h3 className="text-lg font-bold text-white">{isEditing ? `Edit Dossier: ${formData.fullName}` : 'Register Student (Full Dossier)'}</h3>
+                    <h3 className="text-lg font-bold text-white">
+                      {isEditing ? `Edit Dossier: ${formData.fullName}` : 'Register Student (Full Dossier)'}
+                    </h3>
                     <p className="text-xs text-gray-400">Official CBSE Student Profile • PostgreSQL Synchronized</p>
                   </div>
-                  <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white text-lg font-bold">✕</button>
+                  <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white text-lg font-bold">
+                    ✕
+                  </button>
                 </div>
 
                 <div className="flex gap-2 border-b border-gray-800 pb-2 text-xs font-semibold overflow-x-auto">
@@ -360,6 +441,82 @@ export default function StudentManagementPage() {
                 <form onSubmit={handleSaveStudent} className="space-y-4 text-xs">
                   {formTab === 'academic' && (
                     <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Session Year</label>
+                          <select
+                            value={sessionYear}
+                            onChange={(e) => {
+                              const nextSession = e.target.value;
+                              setSessionYear(nextSession);
+                              setRegistrationNumber(generateRegistrationNumber(nextSession, students.length));
+                            }}
+                            className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-white"
+                          >
+                            {getSessionYearOptions(6).map((yr) => (
+                              <option key={yr} value={yr}>
+                                {yr}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Registration Number (Auto)</label>
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={registrationNumber}
+                              readOnly
+                              className="w-full rounded-lg border border-cyan-700/60 bg-slate-950 px-3 py-2 text-sm font-mono text-cyan-300"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRegistrationNumber(
+                                  generateRegistrationNumber(sessionYear, Math.floor(Math.random() * 900))
+                                )
+                              }
+                              className="rounded-lg border border-slate-600 bg-slate-800 px-2.5 text-xs text-slate-200 hover:bg-slate-700"
+                            >
+                              Regen
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Registration Fees (₹)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={registrationFee}
+                            onChange={(e) => setRegistrationFee(e.target.value)}
+                            placeholder="e.g. 500"
+                            className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-white"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Admission Date & Time</label>
+                          <div className="flex gap-1.5">
+                            <input
+                              type="datetime-local"
+                              value={admissionDateTime}
+                              onChange={(e) => setAdmissionDateTime(e.target.value)}
+                              className="w-full rounded-lg border border-slate-600 bg-slate-800 px-2 py-2 text-xs text-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setAdmissionDateTime(getLocalDateTimeValue())}
+                              className="rounded-lg border border-slate-600 bg-slate-800 px-2 text-[11px] text-cyan-300 hover:bg-slate-700"
+                              title="Reset to current date & time"
+                            >
+                              Now
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                           <label className="block text-gray-300 font-semibold mb-1">Target Class *</label>
@@ -369,7 +526,9 @@ export default function StudentManagementPage() {
                             className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white font-medium focus:border-cyan-400"
                           >
                             {ALL_CBSE_CLASSES.map((cls) => (
-                              <option key={cls.id} value={cls.name}>{cls.name}</option>
+                              <option key={cls.id} value={cls.name}>
+                                {cls.name}
+                              </option>
                             ))}
                           </select>
                         </div>
@@ -410,10 +569,17 @@ export default function StudentManagementPage() {
                                 key={subTitle}
                                 onClick={() => handleToggleSubject(subTitle)}
                                 className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer select-none text-[11px] transition-colors ${
-                                  isChecked ? 'bg-cyan-950/40 border-cyan-600 text-white font-semibold' : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:border-gray-700'
+                                  isChecked
+                                    ? 'bg-cyan-950/40 border-cyan-600 text-white font-semibold'
+                                    : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:border-gray-700'
                                 }`}
                               >
-                                <input type="checkbox" checked={isChecked} onChange={() => {}} className="rounded text-cyan-500 focus:ring-0" />
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => {}}
+                                  className="rounded text-cyan-500 focus:ring-0"
+                                />
                                 <span className="truncate">{subTitle}</span>
                               </label>
                             );
@@ -435,6 +601,7 @@ export default function StudentManagementPage() {
                           className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white text-sm font-semibold"
                         />
                       </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                           <label className="block text-gray-300 font-semibold mb-1">Date of Birth</label>
@@ -452,7 +619,9 @@ export default function StudentManagementPage() {
                             onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                             className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white"
                           >
-                            <option>Male</option><option>Female</option><option>Other</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
                           </select>
                         </div>
                         <div>
@@ -462,9 +631,43 @@ export default function StudentManagementPage() {
                             onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
                             className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white font-mono"
                           >
-                            <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
-                            <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
                           </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Primary Contact Number *</label>
+                          <input
+                            type="tel"
+                            required
+                            value={primaryContact}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setPrimaryContact(val);
+                              setFormData((prev) => ({ ...prev, guardianPhone: val }));
+                            }}
+                            placeholder="10-digit primary mobile"
+                            className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-white font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-300 mb-1">Secondary Contact Number</label>
+                          <input
+                            type="tel"
+                            value={secondaryContact}
+                            onChange={(e) => setSecondaryContact(e.target.value)}
+                            placeholder="Optional alternate mobile"
+                            className="w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-white font-mono"
+                          />
                         </div>
                       </div>
                     </div>
@@ -474,7 +677,7 @@ export default function StudentManagementPage() {
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-gray-300 font-semibold mb-1">Father's Name</label>
+                          <label className="block text-gray-300 font-semibold mb-1">Father&apos;s Name</label>
                           <input
                             type="text"
                             value={formData.fatherName}
@@ -483,13 +686,13 @@ export default function StudentManagementPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-gray-300 font-semibold mb-1">Guardian Phone *</label>
+                          <label className="block text-gray-300 font-semibold mb-1">Mother&apos;s Name</label>
                           <input
-                            type="tel"
-                            required
-                            value={formData.guardianPhone}
-                            onChange={(e) => setFormData({ ...formData, guardianPhone: e.target.value })}
-                            className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white font-mono"
+                            type="text"
+                            value={motherName}
+                            onChange={(e) => setMotherName(e.target.value)}
+                            placeholder="Enter mother name"
+                            className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2.5 text-white"
                           />
                         </div>
                       </div>
@@ -533,7 +736,11 @@ export default function StudentManagementPage() {
                   )}
 
                   <div className="pt-4 flex justify-between items-center border-t border-gray-800">
-                    <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      className="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 font-semibold"
+                    >
                       Cancel
                     </button>
                     {formTab !== 'residence' ? (
@@ -544,16 +751,16 @@ export default function StudentManagementPage() {
                           else if (formTab === 'personal') setFormTab('parents');
                           else if (formTab === 'parents') setFormTab('residence');
                         }}
-                        className="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold"
+                        className="px-5 py-2 rounded-xl bg-cyan-500 text-black font-bold"
                       >
-                        Next Step →
+                        Next Tab →
                       </button>
                     ) : (
                       <button
                         type="submit"
-                        className="px-6 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold"
+                        className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-extrabold"
                       >
-                        Save Dossier 🚀
+                        {isEditing ? 'Update Dossier' : 'Save Student'}
                       </button>
                     )}
                   </div>
@@ -561,7 +768,6 @@ export default function StudentManagementPage() {
               </div>
             </div>
           )}
-
         </div>
       </div>
     </ConfidentialGuard>

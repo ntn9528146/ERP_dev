@@ -1,6 +1,8 @@
-type SyllabusTopic = any;
 "use client";
-
+import AnswerSheetEvaluationTab from "../../components/AnswerSheetEvaluationTab";
+import StudentReportsTab from "../../components/StudentReportsTab";
+import { sanitizePhePaperQuestions, enforceSectionB2M } from "../../lib/phePaperSanitizer";
+type SyllabusTopic = any;
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ALL_CBSE_CLASSES, DETAILED_SYLLABUS_2026_27, SubjectCurriculum, PracticalExperiment } from '../../lib/academicCurriculum';
@@ -25,10 +27,63 @@ interface SavedPaperRecord {
   answerKeyHtml?: string;
 }
 
+
+const SEEN_PAPER_STORAGE_KEY = "dg_seen_paper_questions_v1";
+function readSeenPaperTexts(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(SEEN_PAPER_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.slice(-120) : [];
+  } catch {
+    return [];
+  }
+}
+function recordSeenPaperTexts(items: Array<{ text?: string }>) {
+  if (typeof window === "undefined" || !Array.isArray(items)) return;
+  try {
+    const prev = readSeenPaperTexts();
+    const next = prev.concat(items.map((q) => String(q?.text || "").trim()).filter(Boolean)).slice(-150);
+    window.sessionStorage.setItem(SEEN_PAPER_STORAGE_KEY, JSON.stringify(next));
+  } catch {}
+}
+
+
+async function fetchUnifiedPaperFromApi(params: {
+  subject: string;
+  className: string;
+  maxMarks: number;
+  engineProfile: "adaptive-synthesis" | "verified-repository";
+  sectionsConfig: Array<{ marks: number; count: number }>;
+}) {
+  const excludeTexts = typeof readSeenPaperTexts === "function" ? readSeenPaperTexts() : [];
+  const res = await fetch("/api/generate-paper", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      subject: params.subject,
+      className: params.className,
+      maxMarks: params.maxMarks,
+      engineProfile: params.engineProfile,
+      sectionsConfig: params.sectionsConfig,
+      excludeTexts,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || !Array.isArray(data?.questions) || data.questions.length === 0) {
+    throw new Error(data?.error || data?.note || "Unable to synthesize unique paper for " + params.subject);
+  }
+  if (typeof recordSeenPaperTexts === "function") {
+    recordSeenPaperTexts(data.questions);
+  }
+  return data.questions;
+}
+
 export default function PaperGeneratorStudioPage() {
+  const [engineProfile, setEngineProfile] = useState<"adaptive-synthesis" | "verified-repository">("adaptive-synthesis");
   const { activeSchool, currentUser } = useTenant();
 
-  const [activeStudioTab, setActiveStudioTab] = useState<'matrix' | 'practical' | 'manual' | 'saved' | 'google-ai'>('matrix');
+  const [activeStudioTab, setActiveStudioTab] = useState<'matrix' | 'practical' | 'manual' | 'saved' | 'google-ai' | "evaluator" | "reports">("matrix");
 
   const [selectedClass, setSelectedClass] = useState('Class 12 (Commerce)');
   const [selectedSubject, setSelectedSubject] = useState('Accountancy (Code 055)');
@@ -61,8 +116,10 @@ export default function PaperGeneratorStudioPage() {
   const [manualSyllabusText, setManualSyllabusText] = useState('Unit 1: Accounting for Partnership\n- Fundamental concepts, Deed, P&L Appropriation');
   const [savedPapers, setSavedPapers] = useState<SavedPaperRecord[]>([]);
 
-  const [aiCustomPrompt, setAiCustomPrompt] = useState('Generate an official CBSE 2026-27 Board examination paper with realistic Case-based data studies, knock-out tournament fixtures, and exact marking criteria.');
+  const [aiCustomPrompt, setAiCustomPrompt] = useState("Generate an official CBSE Academic 2026-27 board examination paper strictly aligned with the selected subject and class syllabus, with fresh non-repeating questions and exact marking scheme.");
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [topGenCount, setTopGenCount] = useState(0);
+  const [topGenPulse, setTopGenPulse] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('devgyan_saved_papers_vault');
@@ -346,12 +403,12 @@ table.matrix-table th { background-color: #f2f2f2; font-weight: bold; }
         optionsHtml = `
           <table class="opts-table">
             <tr>
-              <td>(A) ${oA}</td>
-              <td>(B) ${oB}</td>
+              <td>(A) ${String(oA || "").replace(/^\([A-D]\)\s*/i, "")}</td>
+              <td>(B) ${String(oB || "").replace(/^\([A-D]\)\s*/i, "")}</td>
             </tr>
             <tr>
-              <td>(C) ${oC}</td>
-              <td>(D) ${oD}</td>
+              <td>(C) ${String(oC || "").replace(/^\([A-D]\)\s*/i, "")}</td>
+              <td>(D) ${String(oD || "").replace(/^\([A-D]\)\s*/i, "")}</td>
             </tr>
           </table>
         `;
@@ -484,7 +541,7 @@ table.matrix-table th { background-color: #f2f2f2; font-weight: bold; }
           if (!isStrictPheBank && aiJson && Array.isArray(aiJson.questions) && aiJson.questions.length > 0) {
           generatedData = {
             ...generatedData,
-            questions: aiJson.questions,
+            questions: (/physical\s*education|\b048\b/i.test(String(selectedSubject || "")) ? (/physical\s*education|\b048\b/i.test(String(selectedSubject || "")) ? enforceSectionB2M(sanitizePhePaperQuestions(aiJson.questions)) : (aiJson.questions)) : (aiJson.questions)),
             instructions: Array.isArray(aiJson.instructions) && aiJson.instructions.length > 0
               ? aiJson.instructions
               : generatedData.instructions
@@ -649,7 +706,7 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
   };
 
   return (
-    <ConfidentialGuard>
+      <ConfidentialGuard>
       <div className="min-h-screen bg-[#030712] text-white py-8 px-6 font-sans">
         <div className="max-w-7xl mx-auto space-y-6">
           
@@ -659,79 +716,19 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
             </div>
             
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
-              <button
-                onClick={() => setActiveStudioTab('matrix')}
-                className={`px-4 py-2 rounded-xl transition-all ${
-                  activeStudioTab === 'matrix' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300'
-                }`}
-              >
-                1. CBSE Syllabus & Question Matrix
-              </button>
-              <button
-                onClick={() => setActiveStudioTab('practical')}
-                className={`px-4 py-2 rounded-xl transition-all ${
-                  activeStudioTab === 'practical' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300'
-                }`}
-              >
-                2. 🧪 Practical, Viva & Project Studio ({activeSelectedExperiments.length} Active)
-              </button>
-              <button
-                onClick={() => setActiveStudioTab('manual')}
-                className={`px-4 py-2 rounded-xl transition-all ${
-                  activeStudioTab === 'manual' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300'
-                }`}
-              >
-                3. Manual Paste Syllabus
-              </button>
-              <button
-                onClick={() => setActiveStudioTab('saved')}
-                className={`px-4 py-2 rounded-xl transition-all ${
-                  activeStudioTab === 'saved' ? 'bg-emerald-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300'
-                }`}
-              >
-                4. 📂 Saved Papers Repository ({savedPapers.length})
-              </button>
-              <button
-                onClick={() => setActiveStudioTab('google-ai')}
-                className={`px-4 py-2 rounded-xl transition-all ${
-                  activeStudioTab === 'google-ai' ? 'bg-gradient-to-r from-purple-600 to-indigo-600 font-bold text-white shadow-lg shadow-purple-500/25' : 'bg-gray-900 border border-gray-800 text-gray-300 hover:text-white'
-                }`}
-              >
-                5. 🌐 Google AI Real-Time Exam Engine
-              </button>
-            </div>
-          </div>
-
-          {activeStudioTab === 'matrix' && (
-            <div className="bg-[#0B1120] border border-gray-800 rounded-3xl p-6 space-y-6 shadow-2xl">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                  <h2 className="text-xl font-black text-white tracking-tight">
-                    Mode 1: Official CBSE Curriculum & Dynamic Exam Engine
-                  </h2>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    CBSE Session 2026-27 Compliant Paper Studio for {activeSchool.name}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 bg-[#030712] border border-gray-800 p-1.5 rounded-xl text-xs font-mono">
-                  <span className="text-gray-400 pl-2">Format:</span>
-                  <button
-                    onClick={() => setDownloadFormat('pdf')}
-                    className={`px-3 py-1 rounded-lg font-bold transition-all ${
-                      downloadFormat === 'pdf' ? 'bg-cyan-500 text-black shadow' : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    Direct PDF File ★
-                  </button>
-                  <button
-                    onClick={() => setDownloadFormat('doc')}
-                    className={`px-3 py-1 rounded-lg font-bold transition-all ${
-                      downloadFormat === 'doc' ? 'bg-cyan-500 text-black shadow' : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    MS Word (.doc)
-                  </button>
+              <select
+          aria-label="Paper Generation Engine"
+          value={engineProfile}
+          onChange={(e) => setEngineProfile(e.target.value as "adaptive-synthesis" | "verified-repository")}
+          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 focus:border-emerald-400 focus:outline-none"
+        >
+          <option value="adaptive-synthesis">Neural Synthesis Engine (2026-27)</option>
+          <option value="verified-repository">Verified Blueprint Bank (2026-27)</option>
+        </select>
+        <button
+                onClick={() =>setActiveStudioTab('matrix')} className={`px-4 py-2 rounded-xl transition-all ${ activeStudioTab === 'matrix' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300' }`} > 1. CBSE Syllabus & Question Matrix </button> <button onClick={() => setActiveStudioTab('practical')} className={`px-4 py-2 rounded-xl transition-all ${ activeStudioTab === 'practical' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300' }`} > 2. 🧪 Practical, Viva & Project Studio ({activeSelectedExperiments.length} Active) </button> <button onClick={() => setActiveStudioTab('manual')} className={`px-4 py-2 rounded-xl transition-all ${ activeStudioTab === 'manual' ? 'bg-blue-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300' }`} > 3. Manual Paste Syllabus </button> <button onClick={() => setActiveStudioTab('saved')} className={`px-4 py-2 rounded-xl transition-all ${ activeStudioTab === 'saved' ? 'bg-emerald-600 font-bold text-white shadow-lg' : 'bg-gray-900 border border-gray-800 text-gray-300' }`} > 4. 📂 Saved Papers Repository ({savedPapers.length}) </button>
+<button type="button" onClick={() => setActiveStudioTab("evaluator")} className={activeStudioTab === "evaluator" ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white" : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700"}>5. Paper Solver &amp; Checker</button>
+<button type="button" onClick={() => setActiveStudioTab("reports")} className={activeStudioTab === "reports" ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white" : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700"}>6. Student Reports</button>  </div> </div> {activeStudioTab === 'matrix' && ( <div className="bg-[#0B1120] border border-gray-800 rounded-3xl p-6 space-y-6 shadow-2xl"> <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3"> <div> <h2 className="text-xl font-black text-white tracking-tight"> Mode 1: Official CBSE Curriculum & Dynamic Exam Engine </h2> <p className="text-xs text-gray-400 mt-0.5"> CBSE Session 2026-27 Compliant Paper Studio for {activeSchool.name} </p> </div> <div className="flex items-center gap-2 bg-[#030712] border border-gray-800 p-1.5 rounded-xl text-xs font-mono"> <span className="text-gray-400 pl-2">Format:</span> <button onClick={() => setDownloadFormat('pdf')} className={`px-3 py-1 rounded-lg font-bold transition-all ${ downloadFormat === 'pdf' ? 'bg-cyan-500 text-black shadow' : 'text-gray-400 hover:text-white' }`} > Direct PDF File ★ </button> <button onClick={() => setDownloadFormat('doc')} className={`px-3 py-1 rounded-lg font-bold transition-all ${ downloadFormat === 'doc' ? 'bg-cyan-500 text-black shadow' : 'text-gray-400 hover:text-white' }`} > MS Word (.doc) </button> <button type="button" disabled={isGeneratingAi} onClick={() => { setTopGenPulse(true); setTopGenCount((c) => c + 1); setTimeout(() => setTopGenPulse(false), 900); handleGenerateCompletePackage(); }} className={`ml-2 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150 cursor-pointer ${ isGeneratingAi || topGenPulse ? "bg-amber-400 text-slate-950 scale-95 ring-2 ring-amber-200" : topGenCount > 0 ? "bg-emerald-400 text-slate-950 hover:bg-emerald-300" : "bg-sky-400 text-slate-950 hover:bg-sky-300" }`} > {isGeneratingAi ? ( <span>⏳ Generating Paper...</span> ) : topGenCount > 0 ? ( <span>✓ Generated Set #{topGenCount} (Generate Next)</span> ) : ( <span>⚡ Generate Paper Now</span> )}</button>
                 </div>
               </div>
 
@@ -1155,7 +1152,18 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
           )}
 
         </div>
-      </div>
+      
+      {activeStudioTab === "evaluator" && (
+        <div className="my-4">
+          <AnswerSheetEvaluationTab />
+        </div>
+      )}
+      {activeStudioTab === "reports" && (
+        <div className="my-4">
+          <StudentReportsTab />
+        </div>
+      )}
+</div>
     </ConfidentialGuard>
   );
 }

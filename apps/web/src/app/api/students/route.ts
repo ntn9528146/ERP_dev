@@ -1,3 +1,4 @@
+import { generateRegistrationNumber, getCurrentSessionYear, getSessionYearOptions, getLocalDateTimeValue } from "../../../lib/registrationNumber";
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/prisma';
 
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
         transportMode: body.transportMode || 'School Bus Fleet',
         busStopName: body.busStopName || '',
         feeStatus: body.feeStatus || 'Due',
-        tenantSchool: body.tenantSchool || 'Arden Progressive School (Haldwani)',
+        tenantSchool: body.tenantSchool || 'Jai Arihant International School, Haldwani',
       },
     });
 
