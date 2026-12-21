@@ -1,3 +1,9 @@
+import {
+  classToGradeNum,
+  loadStaffDutyProfiles,
+  type StaffDutyProfile,
+} from "./staffRoster";
+
 export interface RoomMatrixConfig {
   id: string;
   roomLabel: string;
@@ -27,10 +33,20 @@ export interface ExamDateSheetRow {
   status: "Scheduled" | "Confirmed";
 }
 
+export interface GateBenchCell {
+  row: number;
+  col: number;
+  seatA: string;
+  seatB?: string;
+}
+
 export interface SeatingAllocationRow {
   id: string;
   roomLabel: string;
+  bandLabel: "PRE_PRIMARY" | "PRIMARY_1_3" | "MIDDLE_4_8" | "SENIOR_9_12";
   matrix: string;
+  rows: number;
+  columns: number;
   capacity: number;
   assignedSeats: number;
   examDate: string;
@@ -40,6 +56,7 @@ export interface SeatingAllocationRow {
   rollRanges: string;
   invigilators: string[];
   invigilator: string;
+  gateGrid: GateBenchCell[];
 }
 
 export interface SchedulerConfig {
@@ -47,7 +64,7 @@ export interface SchedulerConfig {
   customExamName: string;
   examTitle: string;
   startDate: string;
-  startTime: string; // e.g. "09:30" (24h internal format)
+  startTime: string;
   durationHours: number;
   timeSlot: string;
   includePracticalDay: boolean;
@@ -88,24 +105,7 @@ export const EXAM_SESSION_OPTIONS = [
   "Others",
 ] as const;
 
-export const DEFAULT_INVIGILATORS = [
-  "Swati Ma'am",
-  "Nitin Sir",
-  "Deepa D Ma'am",
-  "Aradhana Ma'am",
-  "Deepa B Ma'am",
-  "Arjun Sir",
-  "Priyanka Ma'am",
-  "Reeta Ma'am",
-  "Karan Sir",
-  "Kiran Ma'am",
-  "Pushpa Ma'am",
-  "Rakesh Sir",
-  "Lalit Sir",
-  "Mukesh Sir",
-];
-
-const STORAGE_KEY = "devgyan_exam_schedule_v3";
+const STORAGE_KEY = "devgyan_exam_schedule_v4";
 
 interface SubjectSpec {
   code: string;
@@ -237,11 +237,96 @@ export function formatDisplayDate(iso: string): string {
   return `${d}-${m}-${y}`;
 }
 
+function getBandForGrade(grade: number): SeatingAllocationRow["bandLabel"] {
+  if (grade <= 0) return "PRE_PRIMARY";
+  if (grade <= 3) return "PRIMARY_1_3";
+  if (grade <= 8) return "MIDDLE_4_8";
+  return "SENIOR_9_12";
+}
+
+function pickEligibleTeachers(
+  profiles: StaffDutyProfile[],
+  gradesInRoom: number[],
+  count: number,
+  cursorRef: { value: number },
+  classLabelForPrePrimary?: string
+): string[] {
+  if (classLabelForPrePrimary) {
+    const ct = profiles.find(
+      (p) => p.classTeacherFor?.toLowerCase() === classLabelForPrePrimary.toLowerCase()
+    );
+    if (ct) return [ct.name];
+  }
+
+  const minG = Math.min(...gradesInRoom);
+  const maxG = Math.max(...gradesInRoom);
+  const eligible = profiles.filter((p) => p.minGrade <= minG && p.maxGrade >= maxG);
+  const pool = eligible.length > 0 ? eligible : profiles;
+
+  const picked: string[] = [];
+  for (let i = 0; i < count; i++) {
+    picked.push(pool[(cursorRef.value + i) % pool.length].name);
+  }
+  cursorRef.value = (cursorRef.value + count) % Math.max(1, pool.length);
+  return picked;
+}
+
+function buildGateGrid(
+  rows: number,
+  columns: number,
+  bandClasses: string[],
+  studentsPerBench: number
+): GateBenchCell[] {
+  const sorted = [...bandClasses].sort((a, b) => classToGradeNum(a) - classToGradeNum(b));
+  const grid: GateBenchCell[] = [];
+  if (sorted.length === 0) return grid;
+
+  const cellClassMatrix: string[][] = Array.from({ length: rows }, () =>
+    Array.from({ length: columns }, () => "")
+  );
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < columns; c++) {
+      const above = r > 0 ? cellClassMatrix[r - 1][c] : "";
+      const left = c > 0 ? cellClassMatrix[r][c - 1] : "";
+
+      // Prefer a class from the band that avoids immediate vertical/horizontal repeats
+      let seatA = sorted[(r * 2 + c) % sorted.length];
+      for (let i = 0; i < sorted.length; i++) {
+        const cand = sorted[(r * columns + c + i) % sorted.length];
+        if (cand !== above && cand !== left) {
+          seatA = cand;
+          break;
+        }
+      }
+      cellClassMatrix[r][c] = seatA;
+
+      let seatB: string | undefined;
+      if (studentsPerBench >= 2) {
+        if (sorted.length === 1) {
+          seatB = sorted[0];
+        } else {
+          // Prefer >= 2 grade gap for Seat B, otherwise any different class in the band (e.g. Grade 1-3)
+          const gapCandidate = sorted.find(
+            (cls) => cls !== seatA && Math.abs(classToGradeNum(cls) - classToGradeNum(seatA)) >= 2
+          );
+          const diffCandidate = sorted.find((cls) => cls !== seatA);
+          seatB = gapCandidate || diffCandidate || seatA;
+        }
+      }
+      grid.push({ row: r + 1, col: c + 1, seatA, seatB });
+    }
+  }
+  return grid;
+}
+
 export function generateExamSchedule(config: SchedulerConfig): {
   dateSheet: ExamDateSheetRow[];
   seatingPlan: SeatingAllocationRow[];
 } {
-  const activeClasses = config.classes.length > 0 ? config.classes : ["Grade 9", "Grade 10", "Grade 12"];
+  const staffProfiles = loadStaffDutyProfiles();
+  const activeClasses =
+    config.classes.length > 0 ? [...config.classes] : ["Grade 9", "Grade 10", "Grade 12"];
   const rooms =
     config.rooms.length > 0
       ? config.rooms.map((r) => ({
@@ -263,7 +348,7 @@ export function generateExamSchedule(config: SchedulerConfig): {
             columns: 4,
             studentsPerBench: 2,
             capacity: 32,
-            teachersPerRoom: Math.max(1, config.defaultTeachersPerRoom || 1),
+            teachersPerRoom: 1,
           },
         ];
 
@@ -271,7 +356,7 @@ export function generateExamSchedule(config: SchedulerConfig): {
   const maxRounds = Math.max(...activeClasses.map((c) => getSubjectsForClass(c).length));
 
   const dateSheet: ExamDateSheetRow[] = [];
-  const seatingMap = new Map<string, SeatingAllocationRow>();
+  const seatingPlan: SeatingAllocationRow[] = [];
 
   let currentDay = nextWorkingDate(new Date(`${config.startDate}T09:00:00`));
   if (Number.isNaN(currentDay.getTime())) {
@@ -279,107 +364,146 @@ export function generateExamSchedule(config: SchedulerConfig): {
   }
 
   let seq = 1;
-  let teacherCursor = 0;
+  const teacherCursor = { value: 0 };
   const isHalfOrAnnual = /half yearly|annual|pre-board/i.test(config.examType);
-
-  const pickTeachers = (count: number): string[] => {
-    const picked: string[] = [];
-    for (let i = 0; i < count; i++) {
-      picked.push(DEFAULT_INVIGILATORS[(teacherCursor + i) % DEFAULT_INVIGILATORS.length]);
-    }
-    teacherCursor = (teacherCursor + count) % DEFAULT_INVIGILATORS.length;
-    return picked;
-  };
 
   for (let round = 0; round < maxRounds; round++) {
     const isoDate = toIsoDate(currentDay);
     const dayName = currentDay.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
-    let roomCursor = 0;
-    let roomSeatUsed = 0;
 
-    for (let cIdx = 0; cIdx < activeClasses.length; cIdx++) {
-      const classLabel = activeClasses[cIdx];
-      const subjects = getSubjectsForClass(classLabel);
-      if (round >= subjects.length) continue;
-      const subj = subjects[round];
+    const prePrimaryClasses = activeClasses.filter((c) => classToGradeNum(c) <= 0);
+    const band1to3 = activeClasses.filter((c) => {
+      const g = classToGradeNum(c);
+      return g >= 1 && g <= 3;
+    });
+    const band4to8 = activeClasses.filter((c) => {
+      const g = classToGradeNum(c);
+      return g >= 4 && g <= 8;
+    });
+    const band9to12 = activeClasses.filter((c) => classToGradeNum(c) >= 9);
 
-      const isNineTen = classLabel === "Grade 9" || classLabel === "Grade 10";
-      const paperDuration =
-        isHalfOrAnnual && isNineTen && subj.twoHourForNineTen ? 2 : config.durationHours;
-      const slotLabel = formatTimeRange(config.startTime || "09:30", paperDuration);
-
-      let remaining = studentsPerClass;
-      let rollStart = 1;
-      const roomChunks: string[] = [];
-      let primaryInvigilator = "";
-
-      while (remaining > 0) {
-        const room = rooms[roomCursor % rooms.length];
-        const available = Math.max(1, room.capacity - roomSeatUsed);
-        const take = Math.min(remaining, available);
-        const rollEnd = rollStart + take - 1;
-        const rollTag = `${classLabel.replace(/\s+/g, "").toUpperCase()}-${String(rollStart).padStart(2, "0")}..${String(rollEnd).padStart(2, "0")}`;
-        roomChunks.push(`${room.roomLabel} (${take})`);
-
-        const seatKey = `${isoDate}__${room.roomLabel}`;
-        const existingSeat = seatingMap.get(seatKey);
-
-        if (!existingSeat) {
-          const allottedTeachers = pickTeachers(room.teachersPerRoom);
-          primaryInvigilator = allottedTeachers.join(", ");
-          seatingMap.set(seatKey, {
-            id: `SEAT-${seq}-${roomCursor}`,
-            roomLabel: room.roomLabel,
-            matrix: `${room.rows}R × ${room.columns}C × ${room.studentsPerBench}/Bench`,
-            capacity: room.capacity,
-            assignedSeats: take,
-            examDate: isoDate,
-            dayName,
-            timeSlot: slotLabel,
-            classMix: classLabel,
-            rollRanges: rollTag,
-            invigilators: allottedTeachers,
-            invigilator: primaryInvigilator,
-          });
-        } else {
-          primaryInvigilator = existingSeat.invigilator;
-          existingSeat.assignedSeats += take;
-          if (!existingSeat.classMix.includes(classLabel)) {
-            existingSeat.classMix = `${existingSeat.classMix}, ${classLabel}`;
-          }
-          existingSeat.rollRanges = `${existingSeat.rollRanges}; ${rollTag}`;
-        }
-
-        roomSeatUsed += take;
-        remaining -= take;
-        rollStart = rollEnd + 1;
-
-        if (roomSeatUsed >= room.capacity) {
-          roomCursor += 1;
-          roomSeatUsed = 0;
-        }
-      }
+    // Pre-primary: exam in their own classroom, duty = allotted Class Teacher
+    for (const cls of prePrimaryClasses) {
+      const subjects = getSubjectsForClass(cls);
+      const subj = subjects[round % subjects.length];
+      const slotLabel = formatTimeRange(config.startTime || "09:30", config.durationHours);
+      const teachers = pickEligibleTeachers(staffProfiles, [classToGradeNum(cls)], 1, teacherCursor, cls);
 
       dateSheet.push({
         id: `EX-${isoDate}-${seq}`,
         examId: `EXM-${subj.code}-${String(seq).padStart(2, "0")}`,
         subject: subj.subject,
         subjectCode: subj.code,
-        classLabel,
+        classLabel: cls,
         examDate: isoDate,
         dayName,
-        timeSlot: `${slotLabel} (${paperDuration}h)`,
-        durationHours: paperDuration,
+        timeSlot: `${slotLabel} (${config.durationHours}h)`,
+        durationHours: config.durationHours,
         isPractical: false,
-        roomLabel: roomChunks.join(" + "),
-        rollRange: `${classLabel.replace(/\s+/g, "").toUpperCase()}-01..${String(studentsPerClass).padStart(2, "0")}`,
+        roomLabel: `Own Classroom (${cls})`,
+        rollRange: `${cls.toUpperCase()}-01..${String(studentsPerClass).padStart(2, "0")}`,
         candidateCount: studentsPerClass,
-        invigilator: primaryInvigilator,
+        invigilator: teachers.join(", "),
         maxWeightage: subj.marks,
         status: "Scheduled",
       });
 
+      seatingPlan.push({
+        id: `SEAT-${isoDate}-${cls}-${seq}`,
+        roomLabel: `Own Class (${cls})`,
+        bandLabel: "PRE_PRIMARY",
+        matrix: "Own Classroom",
+        rows: 4,
+        columns: 4,
+        capacity: studentsPerClass,
+        assignedSeats: studentsPerClass,
+        examDate: isoDate,
+        dayName,
+        timeSlot: slotLabel,
+        classMix: cls,
+        rollRanges: `${cls}-01..${String(studentsPerClass).padStart(2, "0")}`,
+        invigilators: teachers,
+        invigilator: teachers.join(", "),
+        gateGrid: buildGateGrid(4, 4, [cls], 1),
+      });
       seq += 1;
+    }
+
+    const bands: Array<{
+      key: SeatingAllocationRow["bandLabel"];
+      classes: string[];
+      grades: number[];
+    }> = [
+      { key: "PRIMARY_1_3", classes: band1to3, grades: [1, 2, 3] },
+      { key: "MIDDLE_4_8", classes: band4to8, grades: [4, 5, 6, 7, 8] },
+      { key: "SENIOR_9_12", classes: band9to12, grades: [9, 10, 11, 12] },
+    ];
+
+    let roomCursor = 0;
+
+    for (const band of bands) {
+      if (band.classes.length === 0) continue;
+      const room = rooms[roomCursor % rooms.length];
+      roomCursor += 1;
+
+      const teachers = pickEligibleTeachers(
+        staffProfiles,
+        band.grades,
+        room.teachersPerRoom,
+        teacherCursor
+      );
+      const slotLabel = formatTimeRange(config.startTime || "09:30", config.durationHours);
+      const assignedSeats = Math.min(room.capacity, band.classes.length * studentsPerClass);
+      const gateGrid = buildGateGrid(room.rows, room.columns, band.classes, room.studentsPerBench);
+
+      seatingPlan.push({
+        id: `SEAT-${isoDate}-${band.key}-${seq}`,
+        roomLabel: room.roomLabel,
+        bandLabel: band.key,
+        matrix: `${room.rows}R × ${room.columns}C × ${room.studentsPerBench}/Bench`,
+        rows: room.rows,
+        columns: room.columns,
+        capacity: room.capacity,
+        assignedSeats,
+        examDate: isoDate,
+        dayName,
+        timeSlot: slotLabel,
+        classMix: band.classes.join(", "),
+        rollRanges: band.classes.map((c) => `${c}-01..${studentsPerClass}`).join(" | "),
+        invigilators: teachers,
+        invigilator: teachers.join(", "),
+        gateGrid,
+      });
+
+      for (const cls of band.classes) {
+        const subjects = getSubjectsForClass(cls);
+        if (round >= subjects.length) continue;
+        const subj = subjects[round];
+        const isNineTen = cls === "Grade 9" || cls === "Grade 10";
+        const paperDuration =
+          isHalfOrAnnual && isNineTen && subj.twoHourForNineTen ? 2 : config.durationHours;
+        const pSlot = formatTimeRange(config.startTime || "09:30", paperDuration);
+
+        dateSheet.push({
+          id: `EX-${isoDate}-${cls}-${seq}`,
+          examId: `EXM-${subj.code}-${String(seq).padStart(2, "0")}`,
+          subject: subj.subject,
+          subjectCode: subj.code,
+          classLabel: cls,
+          examDate: isoDate,
+          dayName,
+          timeSlot: `${pSlot} (${paperDuration}h)`,
+          durationHours: paperDuration,
+          isPractical: false,
+          roomLabel: room.roomLabel,
+          rollRange: `${cls}-01..${String(studentsPerClass).padStart(2, "0")}`,
+          candidateCount: studentsPerClass,
+          invigilator: teachers.join(", "),
+          maxWeightage: subj.marks,
+          status: "Scheduled",
+        });
+        seq += 1;
+      }
     }
 
     currentDay.setDate(currentDay.getDate() + 1);
@@ -389,26 +513,28 @@ export function generateExamSchedule(config: SchedulerConfig): {
   if (config.includePracticalDay) {
     const practicalDate = toIsoDate(currentDay);
     const practicalDay = currentDay.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
-    for (const classLabel of activeClasses) {
-      const practicalSubjects = getSubjectsForClass(classLabel).filter((s) => s.hasPractical);
+    for (const cls of activeClasses) {
+      const g = classToGradeNum(cls);
+      if (g <= 0) continue;
+      const practicalSubjects = getSubjectsForClass(cls).filter((s) => s.hasPractical);
       for (const subj of practicalSubjects) {
         const room = rooms[seq % rooms.length];
-        const allottedTeachers = pickTeachers(room.teachersPerRoom);
+        const teachers = pickEligibleTeachers(staffProfiles, [g], room.teachersPerRoom, teacherCursor);
         dateSheet.push({
-          id: `PRAC-${practicalDate}-${seq}`,
+          id: `PRAC-${practicalDate}-${cls}-${seq}`,
           examId: `PRAC-${subj.code}-${String(seq).padStart(2, "0")}`,
           subject: `${subj.subject} (PRACTICAL)`,
           subjectCode: `${subj.code}-P`,
-          classLabel,
+          classLabel: cls,
           examDate: practicalDate,
           dayName: practicalDay,
           timeSlot: `${formatTimeRange("09:00", 2)} (2h Practical)`,
           durationHours: 2,
           isPractical: true,
           roomLabel: `${room.roomLabel} / Lab`,
-          rollRange: `${classLabel.replace(/\s+/g, "").toUpperCase()}-01..${String(studentsPerClass).padStart(2, "0")}`,
+          rollRange: `${cls}-01..${String(studentsPerClass).padStart(2, "0")}`,
           candidateCount: studentsPerClass,
-          invigilator: allottedTeachers.join(", "),
+          invigilator: teachers.join(", "),
           maxWeightage: Math.max(20, Math.round(subj.marks * 0.3)),
           status: "Scheduled",
         });
@@ -417,10 +543,7 @@ export function generateExamSchedule(config: SchedulerConfig): {
     }
   }
 
-  return {
-    dateSheet,
-    seatingPlan: Array.from(seatingMap.values()),
-  };
+  return { dateSheet, seatingPlan };
 }
 
 export function loadSavedExamSchedule(): {

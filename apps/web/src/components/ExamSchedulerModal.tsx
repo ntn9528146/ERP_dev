@@ -63,6 +63,10 @@ export default function ExamSchedulerModal({
   );
   const [classes, setClasses] = useState<string[]>(initialConfig.classes);
   const [studentsPerClass, setStudentsPerClass] = useState(String(initialConfig.studentsPerClass));
+  const [seatCapacityPerRoom, setSeatCapacityPerRoom] = useState<number>(32);
+  const [totalStudents, setTotalStudents] = useState<number>(() =>
+    Math.max(32, (initialConfig.classes.length || 4) * (initialConfig.studentsPerClass || 32))
+  );
   const [defaultTeachersPerRoom, setDefaultTeachersPerRoom] = useState<number>(
     initialConfig.defaultTeachersPerRoom || 1
   );
@@ -91,6 +95,38 @@ export default function ExamSchedulerModal({
     setClasses((prev) =>
       prev.includes(cls) ? prev.filter((c) => c !== cls) : [...prev, cls]
     );
+  };
+
+  
+  const applyTotalStudentsAutoRooms = (nextTotalStudents: number, nextPerRoom: number) => {
+    const safeTotal = Math.max(1, Number(nextTotalStudents) || 1);
+    const safePerRoom = Math.max(8, Number(nextPerRoom) || 32);
+    const neededRooms = Math.max(1, Math.min(30, Math.ceil(safeTotal / safePerRoom)));
+    setTotalStudents(safeTotal);
+    setSeatCapacityPerRoom(safePerRoom);
+    setRoomCount(neededRooms);
+    setRooms((prev) => {
+      const next = [...prev];
+      while (next.length < neededRooms) {
+        const idx = next.length + 1;
+        next.push({
+          id: "room-" + Date.now() + "-" + idx,
+          roomLabel: String(17 + idx),
+          rows: 4,
+          columns: 4,
+          studentsPerBench: 2,
+          teachersPerRoom: defaultTeachersPerRoom,
+          capacity: safePerRoom,
+        });
+      }
+      return next.slice(0, neededRooms).map((r) => ({
+        ...r,
+        rows: 4,
+        columns: 4,
+        studentsPerBench: 2,
+        capacity: safePerRoom,
+      }));
+    });
   };
 
   const handleRoomCountChange = (val: number) => {
@@ -352,8 +388,43 @@ export default function ExamSchedulerModal({
           <div className="space-y-3 rounded-xl border border-gray-800 bg-slate-900/50 p-3.5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex flex-wrap items-end gap-3">
+                
                 <div>
-                  <label className="block text-gray-300 mb-1">Number of Rooms</label>
+                  <label className="block text-cyan-300 mb-1">Total Students</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="2000"
+                    value={totalStudents}
+                    onChange={(e) => applyTotalStudentsAutoRooms(Number(e.target.value), seatCapacityPerRoom)}
+                    className="w-28 rounded-lg border border-cyan-700/70 bg-[#030712] px-3 py-1.5 font-mono text-cyan-200"
+                  />
+                </div>
+                <div>
+                  <label className="block text-emerald-300 mb-1">Seats / Room (Default 32)</label>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => applyTotalStudentsAutoRooms(totalStudents, seatCapacityPerRoom - 4)}
+                      className="px-2 py-1.5 rounded bg-gray-800 border border-gray-700 font-bold"
+                    >
+                      −
+                    </button>
+                    <span className="font-mono text-emerald-300 font-bold min-w-[36px] text-center">
+                      {seatCapacityPerRoom}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => applyTotalStudentsAutoRooms(totalStudents, seatCapacityPerRoom + 4)}
+                      className="px-2 py-1.5 rounded bg-gray-800 border border-gray-700 font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 mb-1">Auto Rooms Needed</label>
                   <input
                     type="number"
                     min="1"
