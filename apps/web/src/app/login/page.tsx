@@ -123,7 +123,7 @@ export default function LoginPage() {
     const res = loginUser(identifier, password);
     setLoading(false);
     if (res.success) {
-      if (identifier.toLowerCase().includes('ntn9528146')) {
+      if (identifier.toLowerCase().includes('')) {
         router.push('/admin/cockpit');
       } else {
         router.push('/student-management');
@@ -242,7 +242,7 @@ export default function LoginPage() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g. ntn9528146 or alok.cs@arden.edu"
+                  placeholder="Enter assigned User ID or school email"
                   className="w-full bg-[#030712] border border-gray-800 rounded-xl p-3 text-white focus:border-cyan-400 focus:outline-none"
                 />
               </div>
@@ -278,7 +278,7 @@ export default function LoginPage() {
                 required
                 value={secretCode}
                 onChange={(e) => setSecretCode(e.target.value)}
-                placeholder="e.g. SEC-ARDEN-2026-A1"
+                placeholder="SEC-ARDEN-2026-A1"
                 className="w-full bg-[#030712] border border-cyan-800/80 rounded-xl p-3 text-cyan-300 font-mono tracking-wider focus:border-cyan-400 focus:outline-none uppercase"
               />
               <span className="text-[10px] text-gray-500 font-mono mt-1.5 block">
@@ -399,7 +399,7 @@ export default function LoginPage() {
                       required
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value)}
-                      placeholder="e.g. 7125"
+                      placeholder="7125"
                       className="w-full bg-[#030712] border border-cyan-800 rounded-lg p-2.5 text-center text-cyan-300 font-mono text-base tracking-widest"
                     />
                   </div>
@@ -415,7 +415,7 @@ export default function LoginPage() {
                     required
                     value={requiredTokenForGoogle}
                     onChange={(e) => setRequiredTokenForGoogle(e.target.value)}
-                    placeholder="e.g. SEC-ARDEN-2026-A1"
+                    placeholder="SEC-ARDEN-2026-A1"
                     className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white font-mono uppercase text-xs"
                   />
                   <p className="text-[10px] text-gray-400 leading-tight">
