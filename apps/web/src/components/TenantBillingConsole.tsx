@@ -26,6 +26,8 @@ export default function TenantBillingConsole({ activeTenantName }: { activeTenan
     setRecords(next);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      const anySuspended = next.some((item: { status: string }) => item.status === "SUSPENDED");
+      document.cookie = `devgyan_billing_status=${anySuspended ? "SUSPENDED" : "ACTIVE"}; path=/; SameSite=Lax`;
     }
   };
 
