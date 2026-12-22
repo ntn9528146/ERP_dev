@@ -1,5 +1,6 @@
 "use client";
 
+import TeacherProfileWorkspace from "../../components/TeacherProfileWorkspace";
 import React, { useState } from 'react';
 import { StaffOnboardingDossierFields } from "../../components/StaffOnboardingDossierFields";
 import { CBSE_SCHOOL_DEPARTMENTS, SCHOOL_CLASS_SECTIONS, UploadedDocMeta } from "../../lib/schoolOnboardingConfig";
@@ -20,6 +21,74 @@ interface StaffMember {
 }
 
 export default function StaffManagementPage() {
+
+
+  const [__teacherSession, set__teacherSession] = React.useState<{
+    name: string;
+    designation: string;
+    department: string;
+    email: string;
+    campusName: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const allValues: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k) allValues.push(window.localStorage.getItem(k) || "");
+      }
+      for (let i = 0; i < window.sessionStorage.length; i++) {
+        const k = window.sessionStorage.key(i);
+        if (k) allValues.push(window.sessionStorage.getItem(k) || "");
+      }
+      const joined = allValues.join(" ");
+      const headerText = document.querySelector("header")?.textContent || "";
+
+      const isArchitect = /nitin tripathi|system architect|chief developer|root/i.test(joined + " " + headerText);
+      const isPrincipal = /principal@|virendra joshi|principal\s*\(/i.test(headerText);
+      const isTeacher =
+        !isArchitect &&
+        !isPrincipal &&
+        (/meenakshi|pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
+
+      if (isTeacher) {
+        let name = "Meenakshi Bisht";
+        let designation = "PGT Science";
+        let department = "Science";
+        let email = "meenakshi@dpsnainital.edu";
+        let campusName = "Delhi Public School (Nainital)";
+
+        for (const raw of allValues) {
+          if (!raw.trim().startsWith("{")) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            const u = parsed?.user || parsed?.profile || parsed;
+            if (u?.name && /meenakshi|teacher|faculty/i.test(String(u?.role || "") + " " + String(u?.name || ""))) {
+              name = u.name;
+              designation = u.designation || designation;
+              department = u.department || department;
+              email = u.email || email;
+              campusName = u.tenantName || u.campusName || campusName;
+              break;
+            }
+          } catch {}
+        }
+
+        set__teacherSession({ name, designation, department, email, campusName });
+      }
+    } catch {}
+  }, []);
+
+  if (__teacherSession) {
+    return <TeacherProfileWorkspace {...__teacherSession} />;
+  }
+
+  return <StaffManagementDirectory />;
+}
+
+function StaffManagementDirectory() {
   const { activeSchool, currentUser } = useTenant();
   const [searchTerm, setSearchTerm] = useState('');
   const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);

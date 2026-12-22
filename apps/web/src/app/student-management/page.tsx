@@ -1,5 +1,6 @@
 "use client";
 
+import DossierUploadField, { UploadedDocItem } from "../../components/DossierUploadField";
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ALL_CBSE_CLASSES } from '../../lib/academicCurriculum';
@@ -43,6 +44,39 @@ interface FullStudent {
 }
 
 export default function StudentManagementPage() {
+
+  const [__dossierDocs, set__dossierDocs] = React.useState<{
+    studentPhoto: UploadedDocItem | null;
+    tcCopy: UploadedDocItem | null;
+    aadhaarCopy: UploadedDocItem | null;
+    birthCertificate: UploadedDocItem | null;
+    categoryCertificate: UploadedDocItem | null;
+    previousMarksheet: UploadedDocItem | null;
+    fatherPhoto: UploadedDocItem | null;
+    motherPhoto: UploadedDocItem | null;
+  }>({
+    studentPhoto: null,
+    tcCopy: null,
+    aadhaarCopy: null,
+    birthCertificate: null,
+    categoryCertificate: null,
+    previousMarksheet: null,
+    fatherPhoto: null,
+    motherPhoto: null,
+  });
+
+  const [__logistics, set__logistics] = React.useState({
+    landmark: "",
+    stateName: "Uttarakhand",
+    pinCode: "263139",
+    distanceKm: "",
+    transportMode: "School Bus",
+    busRoute: "",
+    pickupDropSlot: "Morning / Afternoon",
+    emergencyPhone: "",
+    bloodGroup: "B+",
+    medicalNotes: "",
+  });
   const { activeSchool, currentUser } = useTenant();
   const [students, setStudents] = useState<FullStudent[]>([]);
 
@@ -399,7 +433,7 @@ export default function StudentManagementPage() {
                   </button>
                 </div>
 
-                <div className="flex gap-2 border-b border-gray-800 pb-2 text-xs font-semibold overflow-x-auto">
+                <div className="flex gap-2 border-b border-gray-800 pb-2 text-xs font-semibold overflow-y-auto overflow-x-hidden">
                   <button
                     type="button"
                     onClick={() => setFormTab('academic')}
@@ -418,6 +452,8 @@ export default function StudentManagementPage() {
                   >
                     2. Personal & KYC
                   </button>
+
+              
                   <button
                     type="button"
                     onClick={() => setFormTab('parents')}
@@ -427,6 +463,8 @@ export default function StudentManagementPage() {
                   >
                     3. Parents & Family
                   </button>
+
+              
                   <button
                     type="button"
                     onClick={() => setFormTab('residence')}
@@ -670,6 +708,20 @@ export default function StudentManagementPage() {
                           />
                         </div>
                       </div>
+
+                <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-3">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                    Student Photo, TC & KYC Documents
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <DossierUploadField label="Student Passport Photo" accept="image/*" hint="JPG / PNG" value={__dossierDocs.studentPhoto} onChange={(v) => set__dossierDocs((p) => ({ ...p, studentPhoto: v }))} />
+                    <DossierUploadField label="Transfer Certificate (TC) Copy" value={__dossierDocs.tcCopy} onChange={(v) => set__dossierDocs((p) => ({ ...p, tcCopy: v }))} />
+                    <DossierUploadField label="Student Aadhaar Card Copy" value={__dossierDocs.aadhaarCopy} onChange={(v) => set__dossierDocs((p) => ({ ...p, aadhaarCopy: v }))} />
+                    <DossierUploadField label="Birth Certificate Copy" value={__dossierDocs.birthCertificate} onChange={(v) => set__dossierDocs((p) => ({ ...p, birthCertificate: v }))} />
+                    <DossierUploadField label="Caste / EWS / Category Certificate" value={__dossierDocs.categoryCertificate} onChange={(v) => set__dossierDocs((p) => ({ ...p, categoryCertificate: v }))} />
+                    <DossierUploadField label="Previous Class Marksheet" value={__dossierDocs.previousMarksheet} onChange={(v) => set__dossierDocs((p) => ({ ...p, previousMarksheet: v }))} />
+                  </div>
+                </div>
                     </div>
                   )}
 
@@ -696,6 +748,11 @@ export default function StudentManagementPage() {
                           />
                         </div>
                       </div>
+
+                <div className="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <DossierUploadField label="Father Photo" accept="image/*" hint="JPG / PNG" value={__dossierDocs.fatherPhoto} onChange={(v) => set__dossierDocs((p) => ({ ...p, fatherPhoto: v }))} />
+                  <DossierUploadField label="Mother Photo" accept="image/*" hint="JPG / PNG" value={__dossierDocs.motherPhoto} onChange={(v) => set__dossierDocs((p) => ({ ...p, motherPhoto: v }))} />
+                </div>
                     </div>
                   )}
 
@@ -722,6 +779,8 @@ export default function StudentManagementPage() {
                         </div>
                         <div>
                           <label className="block text-gray-300 font-semibold mb-1">Fee Status</label>
+
+              
                           <select
                             value={formData.feeStatus}
                             onChange={(e) => setFormData({ ...formData, feeStatus: e.target.value })}
@@ -731,6 +790,44 @@ export default function StudentManagementPage() {
                             <option value="Due">Due</option>
                           </select>
                         </div>
+
+                <div className="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Landmark / Mohalla</label>
+                    <input value={__logistics.landmark} onChange={(e) => set__logistics((p) => ({ ...p, landmark: e.target.value }))} placeholder="Lohariya Sal Malla" className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">State & PIN Code</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input value={__logistics.stateName} onChange={(e) => set__logistics((p) => ({ ...p, stateName: e.target.value }))} className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white" />
+                      <input value={__logistics.pinCode} onChange={(e) => set__logistics((p) => ({ ...p, pinCode: e.target.value }))} className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Transport Mode</label>
+                    <select value={__logistics.transportMode} onChange={(e) => set__logistics((p) => ({ ...p, transportMode: e.target.value }))} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+                      <option>School Bus</option>
+                      <option>Van / Pool</option>
+                      <option>Walking</option>
+                      <option>Private Vehicle</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Bus Route / Stop</label>
+                    <input value={__logistics.busRoute} onChange={(e) => set__logistics((p) => ({ ...p, busRoute: e.target.value }))} placeholder="Route #4 - Kathgodam" className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Distance (km) & Blood Group</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input value={__logistics.distanceKm} onChange={(e) => set__logistics((p) => ({ ...p, distanceKm: e.target.value }))} placeholder="4.5 km" className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white" />
+                      <input value={__logistics.bloodGroup} onChange={(e) => set__logistics((p) => ({ ...p, bloodGroup: e.target.value }))} placeholder="B+" className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Emergency Contact</label>
+                    <input value={__logistics.emergencyPhone} onChange={(e) => set__logistics((p) => ({ ...p, emergencyPhone: e.target.value }))} placeholder="+91 98XXX XXXXX" className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+                  </div>
+                </div>
                       </div>
                     </div>
                   )}

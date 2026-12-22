@@ -88,7 +88,7 @@ export default function LoginPage() {
         const parsed = JSON.parse(savedCreds);
         if (parsed.password) setPassword(parsed.password);
         if (parsed.secretCode) setSecretCode(parsed.secretCode);
-        setRememberMe(true);
+        setRememberMe(false);
       } catch (e) {
         console.error(e);
       }

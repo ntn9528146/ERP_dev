@@ -22,6 +22,77 @@ interface AuditToken {
 }
 
 export default function AdminCockpitPage() {
+  const [__gateChecked, set__gateChecked] = React.useState(false);
+  const [__gateRole, set__gateRole] = React.useState<"ARCHITECT" | "PRINCIPAL" | "TEACHER" | "NONE">("NONE");
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw =
+        window.localStorage.getItem("devgyan_session") ||
+        window.localStorage.getItem("erp_user") ||
+        window.localStorage.getItem("devgyan_user") ||
+        window.sessionStorage.getItem("devgyan_session") ||
+        "";
+      const headerText = document.querySelector("header")?.textContent || "";
+      let parsed: any = null;
+      try {
+        parsed = raw ? JSON.parse(raw) : null;
+      } catch {}
+      const u = parsed?.user || parsed?.profile || parsed || {};
+      const name = String(u?.name || "").toLowerCase();
+      const role = String(u?.role || "").toUpperCase();
+
+      if (name.includes("nitin tripathi") || role.includes("ARCHITECT") || role.includes("ROOT") || /nitin tripathi/i.test(headerText)) {
+        set__gateRole("ARCHITECT");
+      } else if (role.includes("PRINCIPAL") || /principal\s*\(/i.test(headerText)) {
+        set__gateRole("PRINCIPAL");
+      } else if (role.includes("TEACHER") || role.includes("FACULTY") || /pgt|meenakshi/i.test(headerText)) {
+        set__gateRole("TEACHER");
+      } else {
+        set__gateRole("NONE");
+      }
+    } catch {
+      set__gateRole("NONE");
+    } finally {
+      set__gateChecked(true);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (__gateChecked && __gateRole === "TEACHER" && typeof window !== "undefined") {
+      window.location.replace("/staff-management");
+    }
+  }, [__gateChecked, __gateRole]);
+
+  if (!__gateChecked) {
+    return (
+      <div className="min-h-screen bg-[#060B14] text-slate-300 flex items-center justify-center p-6 text-sm">
+        Verifying vault RBAC session...
+      </div>
+    );
+  }
+
+  if (__gateRole === "TEACHER") {
+    return null;
+  }
+
+  if (__gateRole !== "ARCHITECT" && __gateRole !== "PRINCIPAL") {
+    return (
+      <div className="min-h-screen bg-[#060B14] text-slate-100 flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-rose-500/30 bg-slate-900/90 p-6 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rose-400">Access Restricted • RBAC Guard</div>
+          <h2 className="text-lg font-bold text-white">Institutional Cloud Vault Locked</h2>
+          <p className="text-sm text-slate-300">Yeh vault sirf System Architect (Nitin Tripathi) ke liye hai.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <AdminCockpitPageInner __allowDecryptedPasswords={__gateRole === "ARCHITECT"} />;
+}
+
+function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecryptedPasswords: boolean }) {
   const { activeSchool, availableSchools, addNewSchool, currentUser, isAuthenticated } = useTenant();
 
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
