@@ -1,5 +1,6 @@
 "use client";
 
+import TenantBillingConsole from "@/components/TenantBillingConsole";
 import React, { useState } from 'react';
 import { useTenant } from '../../../context/TenantContext';
 
@@ -387,6 +388,8 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
         )}
 
       </div>
+      <TenantBillingConsole />
+
     </div>
   );
 }
