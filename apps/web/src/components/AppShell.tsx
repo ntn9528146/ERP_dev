@@ -1,9 +1,34 @@
 "use client";
 
+import TenantPaywallLock from "@/components/TenantPaywallLock";
+import BillingEnforcementGuard from "@/components/BillingEnforcementGuard";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTenant } from '../context/TenantContext';
+
+
+function performFullSignOut() {
+  if (typeof window === "undefined") return;
+  try {
+    const keys = [
+      "devgyan_session",
+      "erp_user",
+      "devgyan_user",
+      "devgyan_auth_user",
+      "devgyan_active_user",
+      "devgyan_token",
+      "devgyan_role",
+    ];
+    for (const k of keys) {
+      window.localStorage.removeItem(k);
+      window.sessionStorage.removeItem(k);
+    }
+    document.cookie = "devgyan_billing_status=; Max-Age=0; path=/";
+    document.cookie = "devgyan_session=; Max-Age=0; path=/";
+  } catch {}
+  window.location.replace("/");
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -201,6 +226,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* 3. MAIN CONTENT BODY */}
       <main className="flex-1">
+        <BillingEnforcementGuard>
         {!isPublicPage && !isAuthenticated ? (
           <div className="min-h-[85vh] bg-[#030712] text-white py-12 px-6">
             <div className="max-w-6xl mx-auto space-y-12">
@@ -228,6 +254,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         ) : (
           children
         )}
+        </BillingEnforcementGuard>
       </main>
 
       {/* 4. FOOTER */}

@@ -1,3 +1,24 @@
+export type BillingProofStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface BillingProofSubmission {
+  id: string;
+  tenantCode: string;
+  tenantName: string;
+  planId: string;
+  amount: number;
+  utr: string;
+  fileName?: string;
+  fileMime?: string;
+  fileSizeKb?: number;
+  fileDataUrl?: string;
+  graceRequested?: boolean;
+  graceNote?: string;
+  submittedAt: string;
+  status: BillingProofStatus;
+}
+
+export const PROOF_STORAGE_KEY = "devgyan_billing_proofs_v1";
+
 export type BillingPlanId = "STARTER" | "GROWTH" | "ENTERPRISE_2026_27";
 export type BillingStatus = "ACTIVE" | "DUE_SOON" | "PARTIAL_DUE" | "SUSPENDED";
 
@@ -86,4 +107,60 @@ export function defaultBillingRecords(): TenantBillingRecord[] {
       alertChannelLog: [],
     },
   ];
+}
+
+export function mergeWithDefaultRecords(existing: TenantBillingRecord[]): TenantBillingRecord[] {
+  const in5Days = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const in25Days = new Date(Date.now() + 25 * 86400000).toISOString().slice(0, 10);
+  const defaults: TenantBillingRecord[] = [
+    {
+      tenantCode: "JAIS-HLD",
+      tenantName: "Jai Arihant International School, Haldwani",
+      planId: "ENTERPRISE_2026_27",
+      annualFee: 180000,
+      paidAmount: 180000,
+      dueDate: in25Days,
+      billingEmail: "principal@jaiarihant.edu.in",
+      billingWhatsApp: "+919800000003",
+      upiId: "devgyan@okaxis",
+      bankAccount: "XXXX XXXX 4821",
+      ifsc: "UTIB0000123",
+      status: "ACTIVE",
+      alertChannelLog: [],
+    },
+    {
+      tenantCode: "APS-HLD",
+      tenantName: "APS Haldwani",
+      planId: "ENTERPRISE_2026_27",
+      annualFee: 180000,
+      paidAmount: 90000,
+      dueDate: in5Days,
+      billingEmail: "accounts@apshaldwani.edu.in",
+      billingWhatsApp: "+919800000001",
+      upiId: "devgyan@okaxis",
+      bankAccount: "XXXX XXXX 4821",
+      ifsc: "UTIB0000123",
+      status: "PARTIAL_DUE",
+      alertChannelLog: [],
+    },
+    {
+      tenantCode: "DPS-NTL",
+      tenantName: "Delhi Public School (Nainital)",
+      planId: "ENTERPRISE_2026_27",
+      annualFee: 180000,
+      paidAmount: 180000,
+      dueDate: in25Days,
+      billingEmail: "principal@dpsnainital.edu",
+      billingWhatsApp: "+919800000002",
+      upiId: "devgyan@okaxis",
+      bankAccount: "XXXX XXXX 4821",
+      ifsc: "UTIB0000123",
+      status: "ACTIVE",
+      alertChannelLog: [],
+    },
+  ];
+  const map = new Map<string, TenantBillingRecord>();
+  for (const d of defaults) map.set(d.tenantCode, d);
+  for (const e of existing || []) map.set(e.tenantCode, e);
+  return Array.from(map.values());
 }

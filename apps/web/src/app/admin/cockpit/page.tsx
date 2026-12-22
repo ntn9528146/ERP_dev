@@ -62,7 +62,7 @@ export default function AdminCockpitPage() {
 
   React.useEffect(() => {
     if (__gateChecked && __gateRole === "TEACHER" && typeof window !== "undefined") {
-      window.location.replace("/staff-management");
+      
     }
   }, [__gateChecked, __gateRole]);
 

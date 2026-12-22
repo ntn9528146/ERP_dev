@@ -124,7 +124,7 @@ export default function LoginPage() {
     setLoading(false);
     if (res.success) {
       if (identifier.toLowerCase().includes('')) {
-        router.push('/admin/cockpit');
+        router.replace("/staff-management");
       } else {
         router.push('/student-management');
       }
