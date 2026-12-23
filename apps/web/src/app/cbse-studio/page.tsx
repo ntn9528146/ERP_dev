@@ -1,4 +1,5 @@
 "use client";
+import AnswerSheetCheckerStudio from "@/components/AnswerSheetCheckerStudio";
 import AnswerSheetEvaluationTab from "../../components/AnswerSheetEvaluationTab";
 import StudentReportsTab from "../../components/StudentReportsTab";
 import { sanitizePhePaperQuestions, enforceSectionB2M } from "../../lib/phePaperSanitizer";
@@ -1164,6 +1165,8 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
         </div>
       )}
 </div>
-    </ConfidentialGuard>
+    
+      <div className="max-w-7xl mx-auto px-4 pb-12"><AnswerSheetCheckerStudio /></div>
+</ConfidentialGuard>
   );
 }
