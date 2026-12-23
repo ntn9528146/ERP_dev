@@ -1,5 +1,6 @@
 "use client";
 
+import AnswerSheetCheckerStudio from "@/components/AnswerSheetCheckerStudio";
 import React, { useState } from 'react';
 import { useTenant } from '../../context/TenantContext';
 
@@ -90,6 +91,8 @@ export default function ExamControllerPage() {
         </div>
 
       </div>
-    </div>
+    
+      <div className="max-w-7xl mx-auto px-4 pb-12"><AnswerSheetCheckerStudio /></div>
+</div>
   );
 }

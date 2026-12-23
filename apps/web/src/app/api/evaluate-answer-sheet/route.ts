@@ -1,7 +1,7 @@
 import { generateRegistrationNumber, getCurrentSessionYear, getSessionYearOptions, getLocalDateTimeValue } from "../../../lib/registrationNumber";
 import { NextRequest, NextResponse } from "next/server";
 
-const MODEL_CHAIN = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+const MODEL_CHAIN = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash"];
 
 export const maxDuration = 60;
 

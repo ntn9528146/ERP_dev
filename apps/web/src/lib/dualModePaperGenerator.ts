@@ -23,7 +23,7 @@ export interface DualModePaperResponse {
   questions: FullGeneratedQuestion[];
 }
 
-const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash"];
 const HISTORY_FILE = path.join(process.cwd(), ".paper-history.json");
 const MAX_HISTORY_PER_KEY = 250;
 
