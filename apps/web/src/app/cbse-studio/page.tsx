@@ -1157,6 +1157,7 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
       {activeStudioTab === "evaluator" && (
         <div className="my-4">
           <AnswerSheetEvaluationTab />
+          <div className="mt-6"><AnswerSheetCheckerStudio /></div>
         </div>
       )}
       {activeStudioTab === "reports" && (
@@ -1165,8 +1166,6 @@ CLASS: ${targetClass.toUpperCase()} | SUBJECT: ${targetSubject.toUpperCase()}</d
         </div>
       )}
 </div>
-    
-      <div className="max-w-7xl mx-auto px-4 pb-12"><AnswerSheetCheckerStudio /></div>
 </ConfidentialGuard>
   );
 }
