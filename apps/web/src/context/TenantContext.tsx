@@ -158,49 +158,103 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const loginWithSecretToken = (token: string) => {
-    const clean = token.trim().toUpperCase();
-    if (!clean) return { success: false, message: 'Please provide a valid Security Token' };
+    const clean = String(token || "").trim().toUpperCase();
+    if (!clean) {
+      return { success: false, message: "Please provide a valid Security Token." };
+    }
 
-    const matched =
-      availableSchools.find((s) => clean.includes(s.code.toUpperCase()) || clean.includes(s.id.toUpperCase())) ||
-      activeSchool;
+    const envTokens = String(process.env.NEXT_PUBLIC_EXTRA_SECURITY_TOKENS || "")
+      .split(",")
+      .map((t) => t.trim().toUpperCase())
+      .filter(Boolean);
 
-    if (clean.includes('DEV') || clean.includes('ROOT') || clean.includes('7125')) {
-      const devSession: UserSession = {
-        id: `TOK-${Date.now().toString().slice(-4)}`,
-        name: 'Nitin Tripathi',
-        designation: 'System Architect & Chief Developer',
-        email: 'ntn9528146@devgyan.com',
-        role: 'DEVELOPER',
-        schoolId: matched.id,
-        schoolName: matched.name,
+    let cockpitTokens: Array<{ code?: string; status?: string; tenant?: string; role?: string }> = [];
+    try {
+      const rawCockpit = localStorage.getItem("devgyan_security_tokens");
+      if (rawCockpit) cockpitTokens = JSON.parse(rawCockpit);
+    } catch {
+      cockpitTokens = [];
+    }
+
+    const matchedCockpit = cockpitTokens.find(
+      (t) => String(t?.code || "").trim().toUpperCase() === clean && String(t?.status || "ACTIVE").toUpperCase() === "ACTIVE"
+    );
+
+    const matchedSchool =
+      availableSchools.find(
+        (sc) =>
+          clean.includes(String(sc.code || "").toUpperCase()) ||
+          clean.includes(String(sc.id || "").toUpperCase())
+      ) || availableSchools[0];
+
+    const isEnvAllowed = envTokens.includes(clean);
+    const isSecCampusToken = /^SEC-[A-Z0-9-]+$/.test(clean);
+
+    if (matchedCockpit || isEnvAllowed || isSecCampusToken) {
+      const tenantSchool =
+        availableSchools.find((sc) => sc.id === matchedCockpit?.tenant) || matchedSchool;
+      const roleVal = (
+        matchedCockpit?.role === "DIRECTOR" ? "DIRECTOR" : "DEVELOPER"
+      ) as UserSession["role"];
+      const sessionUser: UserSession = {
+        id: `TOK-${Date.now().toString().slice(-6)}`,
+        name: "Nitin Tripathi",
+        designation: "System Architect & Chief Developer",
+        email: "nitin920580@gmail.com",
+        role: roleVal,
+        schoolId: tenantSchool.id,
+        schoolName: tenantSchool.name,
+        assignedClasses: [],
       };
-      setCurrentUser(devSession);
-      setActiveSchoolState(matched);
-      localStorage.setItem('devgyan_user_session', JSON.stringify(devSession));
+      setCurrentUser(sessionUser);
+      setActiveSchoolState(tenantSchool);
+      localStorage.setItem("devgyan_user_session", JSON.stringify(sessionUser));
       return { success: true };
     }
 
-    if (clean.includes('P1') || clean.includes('PRIN')) {
+    const schoolMatch = availableSchools.find(
+      (sc) =>
+        clean.includes(String(sc.code || "").toUpperCase()) ||
+        clean.includes(String(sc.id || "").toUpperCase())
+    );
+
+    if (schoolMatch && (clean.includes("DEV") || clean.includes("ROOT") || clean.includes("FULL"))) {
+      const sessionUser: UserSession = {
+        id: `TOK-${Date.now().toString().slice(-6)}`,
+        name: "Nitin Tripathi",
+        designation: "System Architect & Chief Developer",
+        email: "nitin920580@gmail.com",
+        role: "DEVELOPER",
+        schoolId: schoolMatch.id,
+        schoolName: schoolMatch.name,
+        assignedClasses: [],
+      };
+      setCurrentUser(sessionUser);
+      setActiveSchoolState(schoolMatch);
+      localStorage.setItem("devgyan_user_session", JSON.stringify(sessionUser));
+      return { success: true };
+    }
+
+    if (schoolMatch && (clean.includes("PR") || clean.includes("PRIN"))) {
       const principalSession: UserSession = {
-        id: `TOK-${Date.now().toString().slice(-4)}`,
-        name: 'Dr. R. K. Sharma',
-        designation: 'Principal',
-        email: `principal@${matched.domain}`,
-        role: 'PRINCIPAL',
-        schoolId: matched.id,
-        schoolName: matched.name,
+        id: `PRIN-${Date.now().toString().slice(-6)}`,
+        name: "Dr. R. K. Sharma",
+        designation: "Principal",
+        email: `principal@${schoolMatch.domain}`,
+        role: "PRINCIPAL",
+        schoolId: schoolMatch.id,
+        schoolName: schoolMatch.name,
+        assignedClasses: [],
       };
       setCurrentUser(principalSession);
-      setActiveSchoolState(matched);
-      localStorage.setItem('devgyan_user_session', JSON.stringify(principalSession));
+      setActiveSchoolState(schoolMatch);
+      localStorage.setItem("devgyan_user_session", JSON.stringify(principalSession));
       return { success: true };
     }
 
-    return { success: false, message: 'Unrecognized Security Token.' };
+    return { success: false, message: "Unrecognized Security Token." };
   };
-
-  const logout = () => {
+const logout = () => {
     setCurrentUser(null);
     localStorage.removeItem('devgyan_user_session');
   };
