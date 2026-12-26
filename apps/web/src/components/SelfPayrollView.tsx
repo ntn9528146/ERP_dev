@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import LeavePanel from "@/components/LeavePanel";
 
 interface SelfPayrollViewProps {
@@ -11,6 +11,8 @@ interface SelfPayrollViewProps {
   userRole: string;
 }
 
+const NAME_KEY = "devgyan_faculty_display_name";
+
 export default function SelfPayrollView({
   schoolId,
   schoolName,
@@ -18,16 +20,29 @@ export default function SelfPayrollView({
   userEmail,
   userRole,
 }: SelfPayrollViewProps) {
-  const [displayName, setDisplayName] = React.useState(
-    userName && !userName.includes("Pending Setup") ? userName : ""
-  );
-  React.useEffect(() => {
+  const [displayName, setDisplayName] = useState<string>("");
+
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem("devgyan_faculty_display_name");
-      if (saved) setDisplayName(saved);
+      const saved = localStorage.getItem(NAME_KEY) || "";
+      if (saved.trim()) {
+        setDisplayName(saved);
+      } else if (userName && !userName.includes("Pending Setup")) {
+        setDisplayName(userName);
+      }
     } catch {}
-  }, []);
-  const shownName = (displayName || userName || "Faculty Member").trim();
+  }, [userName]);
+
+  const handleNameChange = (val: string) => {
+    setDisplayName(val);
+    try {
+      if (val.trim()) localStorage.setItem(NAME_KEY, val);
+      else localStorage.removeItem(NAME_KEY);
+    } catch {}
+    window.dispatchEvent(new CustomEvent("devgyan-faculty-name-change", { detail: val }));
+  };
+
+  const shownName = (displayName.trim() || userName || "Faculty Member").trim();
   const gross = 38000;
   const epf = Math.round(gross * 0.12);
   const tds = 0;
@@ -37,7 +52,7 @@ export default function SelfPayrollView({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
             <p className="text-xs uppercase tracking-wider text-cyan-400">
               Self-Service Payroll • {schoolName}
@@ -49,19 +64,16 @@ export default function SelfPayrollView({
               {userEmail || "Email not entered yet"} • Other staff salaries are restricted
             </p>
           </div>
-          <span className="rounded bg-emerald-950 px-3 py-1 text-xs text-emerald-300">
-            Self-Scoped RBAC Active
-          </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-emerald-950 px-3 py-1 text-xs text-emerald-300">
+              Self-Scoped RBAC Active
+            </span>
             <input
               type="text"
               value={displayName}
-              onChange={(e) => {
-                setDisplayName(e.target.value);
-                try { localStorage.setItem("devgyan_faculty_display_name", e.target.value); } catch {}
-              }}
+              onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Set teacher name"
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white"
+              className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"
             />
           </div>
         </div>

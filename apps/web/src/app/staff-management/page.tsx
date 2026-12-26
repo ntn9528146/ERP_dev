@@ -29,6 +29,9 @@ function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
 }
 
 import TeacherProfileWorkspace from "../../components/TeacherProfileWorkspace";
+import PrincipalAuthorityDesk from "@/components/PrincipalAuthorityDesk";
+import ClassesOverview from "@/components/ClassesOverview";
+import LeavePanel from "@/components/LeavePanel";
 import React, { useState } from 'react';
 import { StaffOnboardingDossierFields } from "../../components/StaffOnboardingDossierFields";
 import { CBSE_SCHOOL_DEPARTMENTS, SCHOOL_CLASS_SECTIONS, UploadedDocMeta } from "../../lib/schoolOnboardingConfig";
@@ -50,11 +53,12 @@ interface StaffMember {
 
 
 function FacultyWorkspaceScreen() {
-  const [campus, setCampus] = React.useState("Delhi Public School (Nainital)");
-  const [userName, setUserName] = React.useState("Meenakshi Bisht");
-  const [designation, setDesignation] = React.useState("PGT Science");
+  const { activeSchool, currentUser } = useTenant();
+  const [campus, setCampus] = React.useState(activeSchool?.name || "Active School");
+  const [userName, setUserName] = React.useState(currentUser?.name || "Faculty Member");
+  const [designation, setDesignation] = React.useState(currentUser?.designation || currentUser?.role || "TEACHER");
   const [department, setDepartment] = React.useState("Science");
-  const [email, setEmail] = React.useState("meenakshi@dpsnainital.edu");
+  const [email, setEmail] = React.useState(currentUser?.email || "");
 
   React.useEffect(() => {
     try {
@@ -324,7 +328,7 @@ function FacultyWorkspaceScreen() {
                 Principal & Academic Head
               </div>
               <div className="mt-1 text-base font-bold text-white">Virendra Joshi</div>
-              <div className="text-xs text-slate-400 mt-1">principal@dpsnainital.edu</div>
+              <div className="text-xs text-slate-400 mt-1">{(activeSchool as any)?.principalEmail || "Principal desk"}</div>
               <div className="text-xs text-slate-500">+91 98765 22001</div>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-[#071122] p-5">
@@ -482,6 +486,24 @@ function FacultyWorkspaceScreen() {
   );
 }
 
+
+const LEADERSHIP_ROLES = new Set(["DIRECTOR", "PRINCIPAL", "VICE_PRINCIPAL", "COORDINATOR", "SUPER_ADMIN", "DEVELOPER"]);
+const ONBOARDABLE_POSTS = ["TEACHER", "COORDINATOR", "VICE_PRINCIPAL", "PRINCIPAL", "DIRECTOR", "STAFF"] as const;
+
+function hasUnlimitedAccess(user: { email?: string; name?: string; role?: string } | null | undefined): boolean {
+  if (!user) return false;
+  const email = String(user.email || "").trim().toLowerCase();
+  const name = String(user.name || "").trim().toLowerCase();
+  const role = String(user.role || "").trim().toUpperCase();
+  return email === "nitin920580@gmail.com" || name === "nitin tripathi" || role === "DEVELOPER" || role === "SUPER_ADMIN";
+}
+
+function canManageStaffOnboarding(user: { email?: string; name?: string; role?: string } | null | undefined): boolean {
+  if (hasUnlimitedAccess(user)) return true;
+  const role = String(user?.role || "").trim().toUpperCase();
+  return LEADERSHIP_ROLES.has(role);
+}
+
 export default function StaffManagementPage() {
 
 const [__teacherSession, set__teacherSession] = React.useState<{
@@ -515,11 +537,14 @@ const [__teacherSession, set__teacherSession] = React.useState<{
         (/meenakshi|pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
 
       if (isTeacher) {
-        let name = "Meenakshi Bisht";
-        let designation = "PGT Science";
+    const { activeSchool: tenantSchool, currentUser: sessionUser } = useTenant();
+    const activeSchool = tenantSchool;
+    const currentUser = sessionUser;
+        let name = currentUser?.name || "Faculty Member";
+        let designation = currentUser?.designation || currentUser?.role || "TEACHER";
         let department = "Science";
-        let email = "meenakshi@dpsnainital.edu";
-        let campusName = "Delhi Public School (Nainital)";
+        let email = currentUser?.email || "";
+        let campusName = activeSchool?.name || "Active School";
 
         for (const raw of allValues) {
           if (!raw.trim().startsWith("{")) continue;
@@ -554,7 +579,9 @@ function StaffManagementDirectory() {
   React.useEffect(() => { setMode(detectStaffWorkspaceMode()); }, []);
   const { activeSchool, currentUser } = useTenant();
   const [searchTerm, setSearchTerm] = useState('');
-  const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
+    const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
+  const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; used: boolean; createdAt: string }>>([]);
+const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
   const [isClassTeacher, setIsClassTeacher] = useState<boolean>(false);
   const [classTeacherOf, setClassTeacherOf] = useState<string>(SCHOOL_CLASS_SECTIONS[0]);
   const [primaryPhone, setPrimaryPhone] = useState<string>("");
@@ -578,7 +605,7 @@ function StaffManagementDirectory() {
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
-    { id: 'DG-FAC-201', name: 'Virendra Joshi', designation: 'Principal & Academic Head', dept: 'Administration', email: 'principal@dpsnainital.edu', phone: '+91 98765 22001', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'dps-nainital' },
+    { id: 'DG-FAC-201', name: 'Virendra Joshi', designation: 'Principal & Academic Head', dept: 'Administration', email: '{(activeSchool as any)?.principalEmail || "Principal desk"}', phone: '+91 98765 22001', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'dps-nainital' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant' },
   ]);
 
@@ -680,16 +707,23 @@ function StaffManagementDirectory() {
             </div>
 
             {canManageStaff && (
-              <button
-                onClick={handleOpenAdd}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 font-bold text-xs text-white shadow-lg shadow-cyan-500/20"
-              >
-                + Onboard New Staff / Employee
-              </button>
-            )}
-          </div>
+          canManageStaffOnboarding(currentUser) ? (
+            <button
+              type="button"
+              onClick={handleOpenAdd}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 font-bold text-xs text-white shadow-lg shadow-cyan-500/20"
+            >
+              + Onboard New Staff / Employee
+            </button>
+          ) : (
+            <span className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-400">
+              Onboarding restricted to Director / Principal / VP / Coordinator
+            </span>
+          )
+        )}
+      </div>
 
-          {/* Filter Bar */}
+      {/* Filter Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-900/40 p-3.5 rounded-xl border border-gray-800">
             <div className="flex gap-3 w-full sm:w-auto flex-1 max-w-xl max-h-[88vh] overflow-y-auto">
               <input

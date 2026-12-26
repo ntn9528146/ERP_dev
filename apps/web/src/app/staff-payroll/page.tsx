@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import SelfPayrollView from "@/components/SelfPayrollView";
 import { useTenant } from "../../context/TenantContext";
 import SalaryDisbursementModal from "../../components/SalaryDisbursementModal";
 import {
@@ -209,7 +210,43 @@ const initialPayrollData: PayrollRecord[] = [
 ];
 
 export default function StaffPayrollPage() {
-  const { activeSchool } = useTenant();
+  const __tenant = useTenant();
+  const activeSchool = __tenant.activeSchool;
+  const currentUser = __tenant.currentUser;
+  const roleUpper = String(currentUser?.role || "TEACHER").toUpperCase();
+  const isOrgPayrollAdmin = ["DEVELOPER", "SUPER_ADMIN", "DIRECTOR", "PRINCIPAL"].includes(roleUpper);
+
+  if (!isOrgPayrollAdmin) {
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <SelfPayrollView
+          schoolId={activeSchool?.id || "default-school"}
+          schoolName={activeSchool?.name || "Active School"}
+          userName={currentUser?.name || "Faculty Member"}
+          userEmail={currentUser?.email || ""}
+          userRole={roleUpper}
+        />
+      </main>
+    );
+  }
+
+  
+
+  if (!isOrgPayrollAdmin) {
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <SelfPayrollView
+          schoolId={activeSchool?.id || "default-school"}
+          schoolName={activeSchool?.name || "Active School"}
+          userName={currentUser?.name || "Faculty Member"}
+          userEmail={currentUser?.email || ""}
+          userRole={roleUpper}
+        />
+      </main>
+    );
+  }
+
+  
 
   const [payrollArchive, setPayrollArchive] = useState<SalaryDisbursementRecord[]>(SEED_ARCHIVE);
   const [payrollHydrated, setPayrollHydrated] = useState(false);
@@ -347,7 +384,6 @@ export default function StaffPayrollPage() {
     setShowRunPayrollModal(false);
     alert(`Monthly Payroll for ${selectedMonth} computed and disbursed to bank gateway!`);
   };
-
   return (
     <div className="min-h-screen bg-[#030712] text-white py-10 px-6 space-y-8">
       <div className="max-w-7xl mx-auto space-y-8">

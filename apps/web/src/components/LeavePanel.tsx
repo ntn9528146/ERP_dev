@@ -17,12 +17,14 @@ interface LeavePanelProps {
   userRole: string;
 }
 
+const NAME_KEY = "devgyan_faculty_display_name";
+
 function calcInclusiveDays(fromDate: string, toDate: string): number | null {
   if (!fromDate || !toDate) return null;
-  const start = new Date(fromDate + "T00:00:00");
-  const end = new Date(toDate + "T00:00:00");
+  const start = new Date(`${fromDate}T00:00:00`);
+  const end = new Date(`${toDate}T00:00:00`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-  const diff = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  const diff = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
   return diff > 0 ? diff : 1;
 }
 
@@ -34,16 +36,13 @@ export default function LeavePanel({
   userRole,
 }: LeavePanelProps) {
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-  const [days, setDays] = useState(1);
+  const [fromDate, setFromDate] = useState("2026-12-28");
+  const [toDate, setToDate] = useState("2026-12-30");
+  const [days, setDays] = useState<number>(3);
   const [reason, setReason] = useState("");
+  const [applicantNameInput, setApplicantNameInput] = useState("");
   const [rejectionDrafts, setRejectionDrafts] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
-  const [applicantNameInput, setApplicantNameInput] = useState(
-    userName && !userName.includes("Pending Setup") ? userName : ""
-  );
-  const effectiveName = (applicantNameInput || userName || "Faculty Member").trim();
 
   const roleUpper = String(userRole || "TEACHER").toUpperCase();
   const isPrincipalOrAdmin = ["PRINCIPAL", "DIRECTOR", "SUPER_ADMIN", "DEVELOPER"].includes(roleUpper);
@@ -51,10 +50,25 @@ export default function LeavePanel({
   useEffect(() => {
     setRequests(loadLeaveRequests());
     try {
-      const savedName = localStorage.getItem("devgyan_faculty_display_name");
-      if (savedName && !userName) setApplicantNameInput(savedName);
+      const saved = localStorage.getItem(NAME_KEY) || "";
+      if (saved.trim()) setApplicantNameInput(saved);
+      else if (userName && !userName.includes("Pending Setup")) setApplicantNameInput(userName);
     } catch {}
-  }, []);
+
+    const onNameEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (typeof detail === "string") setApplicantNameInput(detail);
+    };
+    window.addEventListener("devgyan-faculty-name-change", onNameEvent);
+    return () => window.removeEventListener("devgyan-faculty-name-change", onNameEvent);
+  }, [userName]);
+
+  useEffect(() => {
+    const computed = calcInclusiveDays(fromDate, toDate);
+    if (computed !== null) setDays(computed);
+  }, [fromDate, toDate]);
+
+  const effectiveName = (applicantNameInput.trim() || userName || "Faculty Member").trim();
 
   const summary = useMemo(
     () => computeLeaveSummary(requests, schoolId, userEmail),
@@ -69,12 +83,12 @@ export default function LeavePanel({
   const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
     setNotice("");
-    const count = Math.max(1, Number(days) || 1);
+    const computedDays = calcInclusiveDays(fromDate, toDate) ?? Math.max(1, Number(days) || 1);
     if (!fromDate || !toDate || !reason.trim()) {
       setNotice("Please fill From date, To date, and reason.");
       return;
     }
-    if (count > summary.remaining) {
+    if (computedDays > summary.remaining) {
       setNotice(`Only ${summary.remaining} leave day(s) remaining out of ${ANNUAL_LEAVE_QUOTA}.`);
       return;
     }
@@ -87,7 +101,7 @@ export default function LeavePanel({
       applicantRole: roleUpper,
       fromDate,
       toDate,
-      days: count,
+      days: computedDays,
       reason: reason.trim(),
       status: "PENDING",
       createdAt: new Date().toISOString(),
@@ -95,11 +109,8 @@ export default function LeavePanel({
     const next = [item, ...requests];
     setRequests(next);
     saveLeaveRequests(next);
-    setFromDate("");
-    setToDate("");
-    setDays(1);
     setReason("");
-    setNotice(`Leave application sent to ${schoolName} Principal.`);
+    setNotice(`Leave application (${computedDays} day(s)) sent to ${schoolName} Principal.`);
   };
 
   const handleDecision = (id: string, decision: "APPROVED" | "REJECTED") => {
@@ -114,7 +125,7 @@ export default function LeavePanel({
             ...r,
             status: decision,
             rejectionReason: decision === "REJECTED" ? reasonText : undefined,
-            reviewedBy: userName || roleUpper,
+            reviewedBy: effectiveName,
             reviewedAt: new Date().toISOString(),
           }
         : r
@@ -122,6 +133,13 @@ export default function LeavePanel({
     setRequests(next);
     saveLeaveRequests(next);
     setNotice(`Leave request ${decision.toLowerCase()} for ${schoolName}.`);
+  };
+
+  const handleClearApplications = () => {
+    const remaining = requests.filter((r) => r.schoolId !== schoolId);
+    setRequests(remaining);
+    saveLeaveRequests(remaining);
+    setNotice("Cleared local leave records for this campus.");
   };
 
   return (
@@ -133,7 +151,7 @@ export default function LeavePanel({
             Scoped to {schoolName} • Annual Quota: {ANNUAL_LEAVE_QUOTA} days
           </p>
         </div>
-        <div className="flex gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded bg-emerald-950 px-2.5 py-1 text-emerald-300">
             Remaining: {summary.remaining}
           </span>
@@ -143,6 +161,15 @@ export default function LeavePanel({
           <span className="rounded bg-amber-950 px-2.5 py-1 text-amber-300">
             Pending: {summary.pending}
           </span>
+          {schoolQueue.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearApplications}
+              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300 hover:text-white"
+            >
+              Reset Local Queue
+            </button>
+          )}
         </div>
       </div>
 
@@ -157,13 +184,19 @@ export default function LeavePanel({
           type="text"
           value={applicantNameInput}
           onChange={(e) => {
-            setApplicantNameInput(e.target.value);
-            try { localStorage.setItem("devgyan_faculty_display_name", e.target.value); } catch {}
+            const val = e.target.value;
+            setApplicantNameInput(val);
+            try {
+              if (val.trim()) localStorage.setItem(NAME_KEY, val);
+              else localStorage.removeItem(NAME_KEY);
+            } catch {}
+            window.dispatchEvent(new CustomEvent("devgyan-faculty-name-change", { detail: val }));
           }}
           placeholder="Teacher full name (updates profile)"
           className="w-full max-w-xs rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"
         />
       </div>
+
       <form onSubmit={handleApply} className="grid grid-cols-1 gap-3 md:grid-cols-5">
         <input
           type="date"
@@ -182,7 +215,7 @@ export default function LeavePanel({
           min={1}
           max={Math.max(1, summary.remaining)}
           value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
+          onChange={(e) => setDays(Math.max(1, Number(e.target.value) || 1))}
           className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
           placeholder="Days"
         />
@@ -215,7 +248,10 @@ export default function LeavePanel({
             >
               <div>
                 <div className="font-medium text-white">
-                  {req.applicantName.includes(req.applicantRole) ? req.applicantName : `${req.applicantName} (${req.applicantRole})`} • {req.days} day(s) [{req.fromDate} → {req.toDate}]
+                  {req.applicantName.includes(req.applicantRole)
+                    ? req.applicantName
+                    : `${req.applicantName} (${req.applicantRole})`}{" "}
+                  • {req.days} day(s) [{req.fromDate} → {req.toDate}]
                 </div>
                 <div className="text-slate-400">Reason: {req.reason}</div>
                 {req.status === "REJECTED" && req.rejectionReason && (
