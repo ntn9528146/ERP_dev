@@ -94,6 +94,8 @@ const PAPERS_KEY = "devgyan_shared_question_papers_v4";
 async function renderRedPenSheetCanvas(
   baseDataUrl: string,
   scoreText: string,
+  pageSubtotalText: string,
+  isFrontSheet: boolean,
   annotations: QuestionAnnotation[],
   showExplanations: boolean
 ): Promise<string> {
@@ -101,83 +103,115 @@ async function renderRedPenSheetCanvas(
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const w = img.naturalWidth || 1000;
-      const h = img.naturalHeight || 1400;
+      const srcW = img.naturalWidth || 1000;
+      const srcH = img.naturalHeight || 1400;
+      // Auto-arrange landscape/sideways sheets upright (portrait)
+      const rotate90 = srcW > srcH * 1.15;
+      const w = rotate90 ? srcH : srcW;
+      const h = rotate90 ? srcW : srcH;
+
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       if (!ctx) return resolve(baseDataUrl);
 
-      ctx.drawImage(img, 0, 0, w, h);
+      if (rotate90) {
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, 0, 0, w, h);
+      }
 
-      // Compact top-right red score ring
-      const r = Math.max(40, Math.min(w, h) * 0.055);
-      const cx = w - r - Math.max(20, w * 0.025);
-      const cy = r + Math.max(20, w * 0.025);
+      // Page subtotal badge at top-left
+      const badgeH = Math.max(28, Math.round(h * 0.028));
+      const badgeW = Math.max(175, Math.round(w * 0.24));
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.08);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fillRect(14, 14, badgeW, badgeH);
       ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = Math.max(3.5, w * 0.0045);
-      ctx.fillStyle = "rgba(255, 241, 242, 0.92)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.1, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      const [num, den] = scoreText.split("/");
-      ctx.fillStyle = "#b91c1c";
-      ctx.textAlign = "center";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, badgeW, badgeH);
+      ctx.fillStyle = "#fecdd3";
+      ctx.font = `bold ${Math.max(12, Math.round(badgeH * 0.5))}px sans-serif`;
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.font = `bold ${Math.round(r * 0.58)}px Georgia, serif`;
-      ctx.fillText(num || "0", 0, -r * 0.24);
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.62, 0);
-      ctx.lineTo(r * 0.62, 0);
-      ctx.stroke();
-      ctx.font = `bold ${Math.round(r * 0.44)}px Georgia, serif`;
-      ctx.fillText(den || "0", 0, r * 0.34);
+      ctx.fillText(`Page Marks: ${pageSubtotalText}`, 24, 14 + badgeH / 2);
       ctx.restore();
 
-      // Clean non-overlapping question marks & concise callouts
-      annotations.slice(0, 8).forEach((a, idx) => {
-        const ax = (Math.min(86, Math.max(14, a.xPct || 70)) / 100) * w;
-        const ay = (Math.min(86, Math.max(14, a.yPct || 20 + idx * 9)) / 100) * h;
-        const symbol = a.status === "CORRECT" ? "✓" : a.status === "WRONG" ? "✗" : "○";
-
+      // Total score ring ONLY on A-sheet (Page 1)
+      if (isFrontSheet) {
+        const r = Math.max(38, Math.min(w, h) * 0.052);
+        const cx = w - r - Math.max(18, w * 0.025);
+        const cy = r + Math.max(18, w * 0.025);
         ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.08);
         ctx.strokeStyle = "#dc2626";
-        ctx.fillStyle = "#b91c1c";
-        ctx.lineWidth = Math.max(2.5, w * 0.003);
-
-        const mr = Math.max(16, w * 0.022);
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.lineWidth = Math.max(3, w * 0.004);
+        ctx.fillStyle = "rgba(255, 241, 242, 0.94)";
         ctx.beginPath();
-        ctx.arc(ax, ay, mr, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, r * 1.1, r * 0.9, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-
+        const [num, den] = scoreText.split("/");
         ctx.fillStyle = "#b91c1c";
-        ctx.font = `bold ${Math.round(mr * 0.85)}px Georgia, serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(symbol, ax, ay);
+        ctx.font = `bold ${Math.round(r * 0.56)}px Georgia, serif`;
+        ctx.fillText(num || "0", 0, -r * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.6, 0);
+        ctx.lineTo(r * 0.6, 0);
+        ctx.stroke();
+        ctx.font = `bold ${Math.round(r * 0.42)}px Georgia, serif`;
+        ctx.fillText(den || "0", 0, r * 0.34);
+        ctx.restore();
+      }
 
-        if (a.remark) {
-          const rx = Math.max(16, Math.min(w - 420, ax - 180));
-          const ry = Math.min(h - 60, ay + mr + 10);
-          ctx.fillStyle = "rgba(255, 250, 240, 0.92)";
-          ctx.fillRect(rx, ry, 390, showExplanations && a.correctExplanation ? 40 : 22);
-          ctx.fillStyle = "#b91c1c";
+      // Clean line-by-line red-pen marks with zero overlap
+      const count = Math.max(1, annotations.length);
+      const topPad = Math.max(76, h * 0.09);
+      const bottomPad = Math.max(36, h * 0.04);
+      const stepY = (h - topPad - bottomPad) / count;
+
+      annotations.forEach((a, idx) => {
+        const isWrong = a.status === "WRONG" || Number(a.awarded || 0) <= 0;
+        const maxM = Math.max(0.5, Number(a.maxMarks || 1));
+        const awarded = isWrong ? 0 : Math.min(maxM, Number(a.awarded || 0));
+        const isFull = !isWrong && awarded >= maxM;
+        const symbol = isWrong ? "✗" : isFull ? "✓" : "○";
+        const y = topPad + (idx + 0.5) * stepY;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.38)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.06, y + 6);
+        ctx.lineTo(w * 0.74, y + 6);
+        ctx.stroke();
+
+        // Red-pen mark + marks on right margin of that line
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = `bold ${Math.max(14, Math.round(w * 0.019))}px Georgia, serif`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${a.qLabel} ${symbol} ${awarded}/${maxM}`, w - 14, y);
+
+        // Compact red-pen pill note (no colliding full-width text)
+        const pillText = showExplanations && a.correctExplanation
+          ? `${symbol} ${a.remark || ""} -> ${a.correctExplanation}`.slice(0, 64)
+          : `${symbol} ${a.remark || ""}`.slice(0, 48);
+        if (pillText.trim().length > 1) {
+          ctx.fillStyle = "rgba(255, 241, 242, 0.9)";
+          ctx.fillRect(w * 0.06, y - 13, Math.min(w * 0.62, 460), 18);
+          ctx.fillStyle = "#991b1b";
+          ctx.font = `italic ${Math.max(11, Math.round(w * 0.013))}px Georgia, serif`;
           ctx.textAlign = "left";
-          ctx.font = `italic bold ${Math.max(13, Math.round(w * 0.015))}px Georgia, serif`;
-          ctx.fillText(`${a.qLabel} (${a.awarded}/${a.maxMarks}): ${a.remark}`.slice(0, 62), rx + 6, ry + 13);
-          if (showExplanations && a.correctExplanation) {
-            ctx.fillStyle = "#065f46";
-            ctx.font = `${Math.max(11, Math.round(w * 0.013))}px sans-serif`;
-            ctx.fillText(`Fix: ${a.correctExplanation}`.slice(0, 70), rx + 6, ry + 31);
-          }
+          ctx.fillText(pillText, w * 0.06 + 6, y - 4);
         }
         ctx.restore();
       });
@@ -186,6 +220,36 @@ async function renderRedPenSheetCanvas(
     };
     img.onerror = () => resolve(baseDataUrl);
     img.src = baseDataUrl;
+  });
+}
+
+
+async function autoRotateUpright(dataUrl: string, mimeType: string): Promise<string> {
+  if (!dataUrl || !dataUrl.startsWith("data:image/") || mimeType === "application/pdf") return dataUrl;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth || 1000;
+      const h = img.naturalHeight || 1400;
+      const needsRotate = w > h * 1.08;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(dataUrl);
+      if (needsRotate) {
+        canvas.width = h;
+        canvas.height = w;
+        ctx.translate(h / 2, w / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+      }
+      resolve(canvas.toDataURL("image/jpeg", 0.92));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
   });
 }
 
@@ -226,7 +290,7 @@ export default function AnswerSheetCheckerStudio() {
         const parsed = JSON.parse(sRaw) as CheckedSheetRecord[];
         if (Array.isArray(parsed)) {
           setSheets(parsed);
-          if (parsed[0]) setSelectedSheetId(parsed[0].id);
+          // Stay blank by default until user uploads a new copy or selects one from Archive
         }
       }
       const pRaw = window.localStorage.getItem(PAPERS_KEY);
@@ -456,10 +520,11 @@ export default function AnswerSheetCheckerStudio() {
   };
 
   const calcTotals = (sheet: CheckedSheetRecord) => {
-    const obtained = sheet.annotations.reduce((acc, a) => acc + Number(a.awarded || 0), 0);
+    const rawObt = sheet.annotations.reduce((acc, a) => acc + Number(a.awarded || 0), 0);
     const sumMax = sheet.annotations.reduce((acc, a) => acc + Number(a.maxMarks || 0), 0);
     const paperMax = Number(currentPaper?.totalMarks || 0);
     const max = paperMax > 0 ? paperMax : sumMax;
+    const obtained = max > 0 ? Math.min(rawObt, max) : rawObt;
     return {
       obtained: Math.round(obtained * 10) / 10,
       max,
@@ -467,7 +532,7 @@ export default function AnswerSheetCheckerStudio() {
     };
   };
 
-  const activeSheet = sheets.find((s) => s.id === selectedSheetId) || sheets[0] || null;
+  const activeSheet = selectedSheetId ? sheets.find((s) => s.id === selectedSheetId) || null : null;
   const activePage = activeSheet?.pages[activePageIndex] || activeSheet?.pages[0] || null;
   const pageAnnotations = activeSheet ? activeSheet.annotations.filter((a) => a.pageIndex === activePageIndex) : [];
   const activeTotals = activeSheet ? calcTotals(activeSheet) : { obtained: 0, max: 0, pct: 0 };
@@ -479,11 +544,18 @@ export default function AnswerSheetCheckerStudio() {
       return;
     }
     const pageAnns = activeSheet ? activeSheet.annotations.filter((a) => a.pageIndex === activePageIndex) : [];
-    void renderRedPenSheetCanvas(
-      activePage.dataUrl,
-      `${activeTotals.obtained}/${activeTotals.max || 50}`,
-      pageAnns,
-      showExplanations
+    const pObt = pageAnns.reduce((sum, item) => sum + Number(item.awarded || 0), 0);
+    const pMax = pageAnns.reduce((sum, item) => sum + Number(item.maxMarks || 0), 0);
+    const pageSubtotalText = `${Math.round(pObt * 10) / 10}/${Math.round(pMax * 10) / 10 || 0}`;
+    void autoRotateUpright(activePage.dataUrl, activePage.mimeType).then((uprightUrl) =>
+      renderRedPenSheetCanvas(
+        uprightUrl,
+        `${activeTotals.obtained}/${activeTotals.max || 50}`,
+        pageSubtotalText,
+        activePageIndex === 0,
+        pageAnns,
+        showExplanations
+      )
     ).then((url) => {
       if (!cancelled) setBakedSheetUrl(url);
     });
@@ -510,6 +582,24 @@ export default function AnswerSheetCheckerStudio() {
     () => sheets.filter((s) => s.examType === reportExamFilter),
     [sheets, reportExamFilter]
   );
+
+  const overrideAnnotationMark = (sheetId: string, annId: string, nextStatus: "CORRECT" | "WRONG") => {
+    const nextSheets = sheets.map((sh) => {
+      if (sh.id !== sheetId) return sh;
+      const nextAnns = sh.annotations.map((an) => {
+        if (an.id !== annId) return an;
+        const maxM = Number(an.maxMarks || 1);
+        return {
+          ...an,
+          status: nextStatus,
+          awarded: nextStatus === "CORRECT" ? maxM : 0,
+          remark: nextStatus === "CORRECT" ? "Verified correct by teacher." : "Marked wrong by teacher.",
+        };
+      });
+      return { ...sh, annotations: nextAnns };
+    });
+    persistSheets(nextSheets);
+  };
 
   const deleteSheet = (id: string) => {
     const next = sheets.filter((s) => s.id !== id);
@@ -662,6 +752,10 @@ export default function AnswerSheetCheckerStudio() {
                     {a.mistakeText ? <div className="text-amber-300 text-[11px]">Mistake: {a.mistakeText}</div> : null}
                     <div className="text-rose-300">{a.remark}</div>
                     {showExplanations && a.correctExplanation ? <div className="text-emerald-300">{a.correctExplanation}</div> : null}
+                    <div className="flex gap-1.5 pt-1">
+                      <button type="button" onClick={(e) => { e.stopPropagation(); overrideAnnotationMark(activeSheet.id, a.id, "CORRECT"); }} className="rounded bg-rose-950 border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-200">✓ Full</button>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); overrideAnnotationMark(activeSheet.id, a.id, "WRONG"); }} className="rounded bg-slate-900 border border-slate-700 px-2 py-0.5 text-[10px] text-amber-300">✗ 0</button>
+                    </div>
                   </div>
                 ))
               )}
