@@ -1,7 +1,7 @@
 "use client";
 
 import TenantBillingConsole from "@/components/TenantBillingConsole";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../../context/TenantContext';
 
 interface FacultyAccount {
@@ -99,7 +99,8 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  // New School Modal State
+    const [issueTokenRole, setIssueTokenRole] = useState<"DIRECTOR" | "PRINCIPAL" | "VICE_PRINCIPAL" | "COORDINATOR" | "TEACHER" | "STAFF">("PRINCIPAL");
+// New School Modal State
   const [showAddSchoolModal, setShowAddSchoolModal] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState('');
   const [newSchoolCode, setNewSchoolCode] = useState('');
@@ -107,17 +108,26 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
   const [newSchoolDomain, setNewSchoolDomain] = useState('');
 
   const [tokens, setTokens] = useState<AuditToken[]>([
-    { id: '1', code: 'SEC-D6HI5I-7125', role: 'TEACHER', tenant: 'dps-nainital', status: 'ACTIVE' },
-    { id: '2', code: 'SEC-ARDEN-2026-A1', role: 'TEACHER', tenant: 'arden-haldwani', status: 'ACTIVE' },
+    { id: '1', code: 'SEC-D6HI5I-7125', role: issueTokenRole, tenant: 'dps-nainital', status: 'ACTIVE' },
+    { id: '2', code: 'SEC-ARDEN-2026-A1', role: issueTokenRole, tenant: 'arden-haldwani', status: 'ACTIVE' },
     { id: '3', code: 'SEC-ARDEN-2026-P1', role: 'PRINCIPAL', tenant: 'arden-haldwani', status: 'ACTIVE' },
     { id: '4', code: 'SEC-JAIS-2026-D1', role: 'DIRECTOR', tenant: 'jai-arihant', status: 'ACTIVE' },
   ]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("devgyan_security_tokens");
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.tokens) ? parsed.tokens : [];
+      if (list.length > 0) setTokens(list);
+    } catch {}
+  }, []);
 
   const allAccounts: FacultyAccount[] = [
     { name: 'Dr. R. K. Sharma', email: 'principal@arden.edu', pass: 'Principal@123', dept: 'Administration', role: 'PRINCIPAL', status: 'Active', schoolId: 'arden-haldwani' },
-    { name: 'Alok Verma', email: 'alok.cs@arden.edu', pass: 'Faculty@123', dept: 'Computer Science', role: 'TEACHER', status: 'Active', schoolId: 'arden-haldwani' },
+    { name: 'Alok Verma', email: 'alok.cs@arden.edu', pass: 'Faculty@123', dept: 'Computer Science', role: issueTokenRole, status: 'Active', schoolId: 'arden-haldwani' },
     { name: 'Virendra Joshi', email: 'principal@dpsnainital.edu', pass: 'DPS@Ntl2026', dept: 'Administration', role: 'PRINCIPAL', status: 'Active', schoolId: 'dps-nainital' },
-    { name: 'Meenakshi Bisht', email: 'meenakshi@dpsnainital.edu', pass: 'Faculty@DPS', dept: 'Science', role: 'TEACHER', status: 'Active', schoolId: 'dps-nainital' },
+    { name: 'Meenakshi Bisht', email: 'meenakshi@dpsnainital.edu', pass: 'Faculty@DPS', dept: 'Science', role: issueTokenRole, status: 'Active', schoolId: 'dps-nainital' },
     { name: 'Pooja Pandey', email: 'director@jaiarihant.edu', pass: 'Arihant@2026', dept: 'Management', role: 'DIRECTOR', status: 'Active', schoolId: 'jai-arihant' },
   ];
 
@@ -139,6 +149,88 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
   // School isolation
   const currentSchoolId = activeSchool.id;
   const displayedAccounts = allAccounts.filter((acc) => acc.schoolId === currentSchoolId);
+
+  const normalizeCockpitSid = (sid?: string) => {
+    const s = String(sid || "").trim().toLowerCase();
+    if (!s || ["jai-arihant", "jai-arihant-haldwani", "jais-haldwani", "jais", "default-school"].includes(s)) {
+      return "jai-arihant-haldwani";
+    }
+    return s;
+  };
+  const [cockpitSyncTick, setCockpitSyncTick] = React.useState(0);
+  React.useEffect(() => {
+    const bump = () => setCockpitSyncTick((n) => n + 1);
+    window.addEventListener("devgyan-vault-updated", bump);
+    window.addEventListener("devgyan-staff-registry-updated", bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener("devgyan-vault-updated", bump);
+      window.removeEventListener("devgyan-staff-registry-updated", bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
+  const vaultAccounts = React.useMemo(() => {
+    void cockpitSyncTick;
+    const targetSid = normalizeCockpitSid(currentSchoolId || activeSchool?.id);
+    const map = new Map<string, { name: string; email: string; pass: string; dept: string; role: string; status: string; schoolId: string }>();
+
+    for (const acc of allAccounts || []) {
+      const sid = normalizeCockpitSid(acc.schoolId);
+      if (sid === targetSid) {
+        const key = (acc.email || acc.name).toLowerCase();
+        map.set(key, { ...acc, schoolId: sid });
+      }
+    }
+
+    if (typeof window !== "undefined") {
+      try {
+        const vRaw = localStorage.getItem("devgyan_credential_vault_v1");
+        const vList = vRaw ? JSON.parse(vRaw) : [];
+        if (Array.isArray(vList)) {
+          for (const r of vList) {
+            const sid = normalizeCockpitSid(r.schoolId);
+            if (sid === targetSid) {
+              const key = (r.email || r.username || r.name || r.id).toLowerCase();
+              map.set(key, {
+                name: r.name || r.username || "Member",
+                email: r.email || "",
+                pass: r.password || "ChangeMe@123",
+                dept: r.department || "General",
+                role: r.role || "TEACHER",
+                status: r.status || "Active",
+                schoolId: sid,
+              });
+            }
+          }
+        }
+      } catch {}
+
+      try {
+        const sRaw = localStorage.getItem("devgyan_staff_registry_v1");
+        const sList = sRaw ? JSON.parse(sRaw) : [];
+        if (Array.isArray(sList)) {
+          for (const r of sList) {
+            const sid = normalizeCockpitSid(r.schoolId);
+            if (sid === targetSid) {
+              const key = (r.email || r.employeeId || r.name || r.id).toLowerCase();
+              const prev = map.get(key);
+              map.set(key, {
+                name: r.name || prev?.name || "Member",
+                email: r.email || prev?.email || "",
+                pass: prev?.pass || "ChangeMe@123",
+                dept: r.department || prev?.dept || "General",
+                role: r.role || prev?.role || "TEACHER",
+                status: r.status || prev?.status || "Active",
+                schoolId: sid,
+              });
+            }
+          }
+        }
+      } catch {}
+    }
+
+    return Array.from(map.values());
+  }, [allAccounts, currentSchoolId, activeSchool?.id, cockpitSyncTick]);
   const displayedTokens = tokens.filter((tok) => tok.tenant === currentSchoolId);
 
   const handleCopy = (code: string) => {
@@ -152,11 +244,13 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
     const newToken: AuditToken = {
       id: String(Date.now()),
       code: `SEC-${activeSchool.code}-${randomSuffix}`,
-      role: 'TEACHER',
+      role: issueTokenRole,
       tenant: currentSchoolId,
       status: 'ACTIVE',
     };
-    setTokens([newToken, ...tokens]);
+    const nextTokens = [newToken, ...tokens];
+    setTokens(nextTokens);
+    try { localStorage.setItem("devgyan_security_tokens", JSON.stringify(nextTokens)); } catch {}
   };
 
   const handleCreateSchool = (e: React.FormEvent) => {
@@ -198,14 +292,30 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
 
           {/* Action: Onboard New School Button (Super Admin Only) */}
           {isSuperAdmin && (
-            <button
+            <div className="flex flex-wrap items-center gap-2">
+        <select
+          aria-label="Token Target Post"
+          value={issueTokenRole}
+          onChange={(e) => setIssueTokenRole(e.target.value as any)}
+          className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white"
+        >
+          <option value="DIRECTOR">DIRECTOR</option>
+          <option value="PRINCIPAL">PRINCIPAL</option>
+          <option value="VICE_PRINCIPAL">VICE_PRINCIPAL</option>
+          <option value="COORDINATOR">COORDINATOR</option>
+          <option value="TEACHER">TEACHER</option>
+          <option value="STAFF">STAFF</option>
+        </select>
+        <button
               onClick={() => setShowAddSchoolModal(true)}
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-1.5"
             >
               <span>+</span> Onboard New School / Campus
             </button>
-          )}
         </div>
+          )}
+
+      </div>
 
         {/* 3 Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -217,6 +327,7 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
             >
               + Issue Token for {activeSchool.code}
             </button>
+      </div>
           </div>
 
           <div className="bg-[#0B1120] border border-gray-800 rounded-2xl p-5 space-y-1">
@@ -225,7 +336,7 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
           </div>
 
           <div className="bg-[#0B1120] border border-gray-800 rounded-2xl p-5 space-y-1">
-            <div className="text-2xl font-black text-cyan-400">{displayedAccounts.length} Total IDs</div>
+            <div className="text-2xl font-black text-cyan-400">{vaultAccounts.length} Total IDs</div>
             <div className="text-xs text-gray-400">Isolated credentials for {activeSchool.code}</div>
           </div>
         </div>
@@ -249,14 +360,14 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800/60 font-mono text-xs">
-                {displayedAccounts.length === 0 ? (
+                {vaultAccounts.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-6 text-center text-gray-500">
                       No accounts registered under this campus yet. Issue a token to onboard faculty!
                     </td>
                   </tr>
                 ) : (
-                  displayedAccounts.map((acc, idx) => (
+                  vaultAccounts.map((acc, idx) => (
                     <tr key={idx} className="hover:bg-gray-800/30">
                       <td className="py-3 px-4 text-white font-bold">{acc.name}</td>
                       <td className="py-3 px-4 text-cyan-400">{acc.email}</td>
@@ -306,7 +417,6 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
               </div>
             ))}
           </div>
-        </div>
 
         {/* MODAL: ONBOARD NEW SCHOOL / CAMPUS */}
         {showAddSchoolModal && (
@@ -383,13 +493,11 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
-        )}
-
+        </div>
       </div>
+      )}
+    </div>
       <TenantBillingConsole />
-
     </div>
   );
 }
