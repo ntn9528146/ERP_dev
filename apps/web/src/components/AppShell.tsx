@@ -1,7 +1,6 @@
 "use client";
 
 import TenantPaywallLock from "@/components/TenantPaywallLock";
-import { resolveDisplayName } from "@/lib/staffDirectory";
 import BillingEnforcementGuard from "@/components/BillingEnforcementGuard";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
