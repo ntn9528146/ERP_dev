@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { resolveDisplayName } from "@/lib/staffDirectory";
 
 export interface SchoolTenant {
   id: string;
@@ -59,6 +60,28 @@ const dedupeSchools = (list: SchoolTenant[]): SchoolTenant[] => {
 };
 
 const TenantContext = createContext<TenantContextType | undefined>(undefined);
+
+function readSavedProfile(schoolId?: string): { name?: string; email?: string } | null {
+  if (typeof window === "undefined" || !schoolId) return null;
+  try {
+    const raw = localStorage.getItem("devgyan_session_profile_v1_" + schoolId);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveProfileOverrideName(schoolId: string | undefined, fallback: string): string {
+  if (typeof window === "undefined" || !schoolId) return fallback;
+  try {
+    const raw = localStorage.getItem("devgyan_session_profile_v1_" + schoolId);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [availableSchools, setAvailableSchools] = useState<SchoolTenant[]>(INITIAL_SCHOOLS);
@@ -168,92 +191,72 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .map((t) => t.trim().toUpperCase())
       .filter(Boolean);
 
-    let cockpitTokens: Array<{ code?: string; status?: string; tenant?: string; role?: string }> = [];
+    type CockpitTokenRecord = {
+      id?: string;
+      code?: string;
+      status?: string;
+      tenant?: string;
+      role?: string;
+      post?: string;
+      used?: boolean;
+      usedAt?: string;
+      assignedName?: string;
+      assignedEmail?: string;
+    };
+
+    let cockpitTokens: CockpitTokenRecord[] = [];
     try {
       const rawCockpit = localStorage.getItem("devgyan_security_tokens");
-      if (rawCockpit) cockpitTokens = JSON.parse(rawCockpit);
+      if (rawCockpit) {
+        const parsed = JSON.parse(rawCockpit);
+        cockpitTokens = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.tokens) ? parsed.tokens : [];
+      }
     } catch {
       cockpitTokens = [];
     }
 
-    const matchedCockpit = cockpitTokens.find(
-      (t) => String(t?.code || "").trim().toUpperCase() === clean && String(t?.status || "ACTIVE").toUpperCase() === "ACTIVE"
-    );
-
-    const matchedSchool =
-      availableSchools.find(
-        (sc) =>
-          clean.includes(String(sc.code || "").toUpperCase()) ||
-          clean.includes(String(sc.id || "").toUpperCase())
-      ) || availableSchools[0];
-
-    const isEnvAllowed = envTokens.includes(clean);
-    const isSecCampusToken = /^SEC-[A-Z0-9-]+$/.test(clean);
-
-    if (matchedCockpit || isEnvAllowed || isSecCampusToken) {
-      const tenantSchool =
-        availableSchools.find((sc) => sc.id === matchedCockpit?.tenant) || matchedSchool;
-      const roleVal = (
-        matchedCockpit?.role === "DIRECTOR" ? "DIRECTOR" : "DEVELOPER"
-      ) as UserSession["role"];
-      const sessionUser: UserSession = {
-        id: `TOK-${Date.now().toString().slice(-6)}`,
-        name: "Nitin Tripathi",
-        designation: "System Architect & Chief Developer",
-        email: "nitin920580@gmail.com",
-        role: roleVal,
-        schoolId: tenantSchool.id,
-        schoolName: tenantSchool.name,
-        assignedClasses: [],
-      };
-      setCurrentUser(sessionUser);
-      setActiveSchoolState(tenantSchool);
+    const norm = (v: unknown) => String(v ?? "").trim().toUpperCase();
+    const tokenIdx = cockpitTokens.findIndex((t: any) => {
+      const code = norm(t?.code ?? t?.token ?? t?.secretCode ?? t?.id);
+      if (code !== clean) return false;
+      const st = norm(t?.status ?? "ACTIVE");
+      return st === "ACTIVE" || st === "UNUSED" || st === "PENDING";
+    });
+    if (tokenIdx === -1) {
+      return { success: false, message: "Unrecognized Security Token." };
+    }
+    const matchedCockpit = cockpitTokens[tokenIdx];
+    const roleRaw = norm(matchedCockpit?.role ?? matchedCockpit?.post ?? "TEACHER");
+    const resolvedRole = (["DEVELOPER", "SUPER_ADMIN", "DIRECTOR", "PRINCIPAL", "VICE_PRINCIPAL", "COORDINATOR", "TEACHER", "STAFF"].includes(roleRaw) ? roleRaw : "TEACHER") as UserSession["role"];
+    const tenantSchool =
+      availableSchools.find((sc) => sc.id === matchedCockpit?.tenant || clean.includes(norm(sc.code)) || clean.includes(norm(sc.id))) ||
+      availableSchools[0];
+    const isDeveloperToken = resolvedRole === "DEVELOPER" || resolvedRole === "SUPER_ADMIN" || clean.includes("DEV") || clean.includes("ROOT");
+    if (!isDeveloperToken) {
+      cockpitTokens[tokenIdx] = { ...matchedCockpit, status: "USED", used: true, usedAt: new Date().toISOString() };
+      try { localStorage.setItem("devgyan_security_tokens", JSON.stringify(cockpitTokens)); } catch {}
+    }
+    const sessionUser: UserSession = {
+      id: `TOK-${Date.now().toString().slice(-6)}`,
+      name: (readSavedProfile(activeSchool?.id)?.name?.trim() || readSavedProfile("jais-haldwani")?.name?.trim()) || String(matchedCockpit?.assignedName ?? "").trim() || `${resolvedRole} (Pending Setup)`,
+      designation: resolvedRole,
+      email: readSavedProfile(activeSchool?.id)?.email?.trim() || String(matchedCockpit?.assignedEmail ?? "").trim() || `onboarding-${clean.toLowerCase()}@${tenantSchool.domain}`,
+      role: resolvedRole,
+      schoolId: tenantSchool.id,
+      schoolName: tenantSchool.name,
+      assignedClasses: [],
+    };
+    setCurrentUser(sessionUser);
+    setActiveSchoolState(tenantSchool);
+    try {
       localStorage.setItem("devgyan_user_session", JSON.stringify(sessionUser));
-      return { success: true };
-    }
-
-    const schoolMatch = availableSchools.find(
-      (sc) =>
-        clean.includes(String(sc.code || "").toUpperCase()) ||
-        clean.includes(String(sc.id || "").toUpperCase())
-    );
-
-    if (schoolMatch && (clean.includes("DEV") || clean.includes("ROOT") || clean.includes("FULL"))) {
-      const sessionUser: UserSession = {
-        id: `TOK-${Date.now().toString().slice(-6)}`,
-        name: "Nitin Tripathi",
-        designation: "System Architect & Chief Developer",
-        email: "nitin920580@gmail.com",
-        role: "DEVELOPER",
-        schoolId: schoolMatch.id,
-        schoolName: schoolMatch.name,
-        assignedClasses: [],
-      };
-      setCurrentUser(sessionUser);
-      setActiveSchoolState(schoolMatch);
-      localStorage.setItem("devgyan_user_session", JSON.stringify(sessionUser));
-      return { success: true };
-    }
-
-    if (schoolMatch && (clean.includes("PR") || clean.includes("PRIN"))) {
-      const principalSession: UserSession = {
-        id: `PRIN-${Date.now().toString().slice(-6)}`,
-        name: "Dr. R. K. Sharma",
-        designation: "Principal",
-        email: `principal@${schoolMatch.domain}`,
-        role: "PRINCIPAL",
-        schoolId: schoolMatch.id,
-        schoolName: schoolMatch.name,
-        assignedClasses: [],
-      };
-      setCurrentUser(principalSession);
-      setActiveSchoolState(schoolMatch);
-      localStorage.setItem("devgyan_user_session", JSON.stringify(principalSession));
-      return { success: true };
-    }
-
-    return { success: false, message: "Unrecognized Security Token." };
+      if (!isDeveloperToken) {
+        localStorage.setItem("devgyan_token_onboarding", JSON.stringify({ code: clean, role: resolvedRole, schoolId: tenantSchool.id, claimedAt: new Date().toISOString() }));
+      }
+    } catch {}
+    return { success: true };
   };
+
 const logout = () => {
     setCurrentUser(null);
     localStorage.removeItem('devgyan_user_session');
@@ -285,10 +288,101 @@ const logout = () => {
       {children}
     </TenantContext.Provider>
   );
+
 };
+
+
+export type ErpModuleKey =
+  | "dashboard"
+  | "students"
+  | "paper_generator"
+  | "staff_management"
+  | "exam_controller"
+  | "inventory"
+  | "root_cockpit"
+  | "blueprint_studio";
+
+const ROLE_MODULE_ACCESS: Record<string, ReadonlySet<ErpModuleKey>> = {
+  DEVELOPER: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "staff_management",
+    "exam_controller",
+    "inventory",
+    "root_cockpit",
+    "blueprint_studio",
+  ]),
+  SUPER_ADMIN: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "staff_management",
+    "exam_controller",
+    "inventory",
+    "root_cockpit",
+    "blueprint_studio",
+  ]),
+  DIRECTOR: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "staff_management",
+    "exam_controller",
+    "inventory",
+  ]),
+  PRINCIPAL: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "staff_management",
+    "exam_controller",
+  ]),
+  VICE_PRINCIPAL: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "staff_management",
+    "exam_controller",
+  ]),
+  COORDINATOR: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "exam_controller",
+  ]),
+  TEACHER: new Set<ErpModuleKey>([
+    "dashboard",
+    "students",
+    "paper_generator",
+    "exam_controller",
+  ]),
+  STAFF: new Set<ErpModuleKey>(["dashboard", "inventory"]),
+};
+
+export function canUserAccessModule(
+  user: { email?: string; name?: string; role?: string } | null | undefined,
+  mod: ErpModuleKey
+): boolean {
+  if (!user) return false;
+  const email = String(user.email || "").trim().toLowerCase();
+  const name = String(user.name || "").trim().toLowerCase();
+  const role = String(user.role || "").trim().toUpperCase();
+  if (
+    email === "nitin920580@gmail.com" ||
+    name === "nitin tripathi" ||
+    role === "DEVELOPER" ||
+    role === "SUPER_ADMIN"
+  ) {
+    return true;
+  }
+  return ROLE_MODULE_ACCESS[role]?.has(mod) ?? false;
+}
 
 export const useTenant = () => {
   const context = useContext(TenantContext);
   if (!context) throw new Error('useTenant must be used within TenantProvider');
   return context;
+
 };
+

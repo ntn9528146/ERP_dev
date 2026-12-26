@@ -1,11 +1,12 @@
 "use client";
 
 import TenantPaywallLock from "@/components/TenantPaywallLock";
+import { resolveDisplayName } from "@/lib/staffDirectory";
 import BillingEnforcementGuard from "@/components/BillingEnforcementGuard";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTenant } from '../context/TenantContext';
+import { useTenant , canUserAccessModule } from '../context/TenantContext';
 
 
 function performFullSignOut() {
@@ -30,9 +31,55 @@ function performFullSignOut() {
   window.location.replace("/");
 }
 
+function readSavedProfileName(schoolId?: string): string {
+  if (typeof window === "undefined" || !schoolId) return "";
+  try {
+    const raw = localStorage.getItem("devgyan_session_profile_v1_" + schoolId);
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.name === "string" ? parsed.name.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { activeSchool, availableSchools, setActiveSchool, currentUser, isAuthenticated, logout } = useTenant();
+  const [shellProfileName, setShellProfileName] = React.useState("");
+  React.useEffect(() => {
+    const sid = activeSchool?.id || "jais-haldwani";
+    const sync = () => {
+      if (!isAuthenticated || !currentUser) {
+        setShellProfileName("");
+        return;
+      }
+      const direct = readSavedProfileName(sid);
+      if (direct) {
+        setShellProfileName(direct);
+        return;
+      }
+      setShellProfileName("");
+    };
+    sync();
+    window.addEventListener("devgyan-staff-registry-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("devgyan-staff-registry-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [activeSchool?.id]);
+  const [headerTick, setHeaderTick] = React.useState(0);
+  React.useEffect(() => {
+    const bump = () => setHeaderTick((n) => n + 1);
+    window.addEventListener("devgyan-staff-registry-updated", bump);
+    window.addEventListener("storage", bump);
+    return () => {
+      window.removeEventListener("devgyan-staff-registry-updated", bump);
+      window.removeEventListener("storage", bump);
+    };
+  }, []);
+  void headerTick;
   const [mounted, setMounted] = useState(false);
   const [modulesDropdownOpen, setModulesDropdownOpen] = useState(false);
 
@@ -187,9 +234,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span>Paper Generator</span>
             </Link>
 
-            <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
               Staff Mgmt
-            </Link>
+            </Link>}
             <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
               Exam Controller
             </Link>
@@ -197,9 +244,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               Inventory
             </Link>
             {isSuperAdmin && (
-              <Link href="/admin/cockpit" className={`${pathname === '/admin/cockpit' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
-                Root Cockpit
-              </Link>
+                <Link href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"}>Root Cockpit</Link>
             )}
           </nav>
 
