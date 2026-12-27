@@ -1,6 +1,7 @@
 "use client";
 
 import DossierUploadField, { UploadedDocItem } from "../../components/DossierUploadField";
+import AttendanceRegisterPanel from "@/components/AttendanceRegisterPanel";
 import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ALL_CBSE_CLASSES } from '../../lib/academicCurriculum';
@@ -866,7 +867,14 @@ export default function StudentManagementPage() {
             </div>
           )}
         </div>
-      </div>
+      
+      <AttendanceRegisterPanel
+        schoolId={'jai-arihant-haldwani'}
+        entityType="STUDENT"
+        title="Student Attendance Register & Session History"
+        entities={(Array.isArray(students) ? students : []).map((st: any) => ({ id: String(st?.admissionNo || st?.rollNo || st?.id || st?.email || Math.random()), name: String(st?.name || st?.fullName || 'Student'), meta: [st?.className || st?.class || '', st?.section || ''].filter(Boolean).join(' ') }))}
+      />
+    </div>
     </ConfidentialGuard>
   );
 }

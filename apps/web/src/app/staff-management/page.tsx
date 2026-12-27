@@ -29,6 +29,7 @@ function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
 }
 
 import TeacherProfileWorkspace from "../../components/TeacherProfileWorkspace";
+import AttendanceRegisterPanel from "@/components/AttendanceRegisterPanel";
 import PrincipalAuthorityConsole from "@/components/PrincipalAuthorityConsole";
 import PrincipalEmployeeHrDesk from "@/components/PrincipalEmployeeHrDesk";
 import CampusStaffLedger from "@/components/CampusStaffLedger";
@@ -963,7 +964,14 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
           )}
 
         </div>
-      </div>
+      
+      <AttendanceRegisterPanel
+        schoolId={activeSchool.id}
+        entityType="STAFF"
+        title="Teacher & Staff Attendance Register & Session History"
+        entities={(Array.isArray(staffList) ? staffList : []).map((m: any) => ({ id: String(m?.employeeId || m?.id || m?.email || Math.random()), name: String(m?.name || m?.fullName || 'Staff'), meta: [m?.department || '', m?.role || m?.designation || ''].filter(Boolean).join(' • ') }))}
+      />
+    </div>
     </ConfidentialGuard>
   );
 }
