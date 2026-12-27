@@ -16,7 +16,7 @@ export function middleware(req: NextRequest) {
   }
 
   // Never show internal vault lock card to Principal/Teacher; send to their workspace
-  if (pathname.startsWith("/admin/cockpit") && role !== "ARCHITECT") {
+  if (pathname.startsWith("/admin/cockpit") && !["ARCHITECT", "DEVELOPER", "SUPER_ADMIN"].includes(String(role || "").toUpperCase())) {
     const url = req.nextUrl.clone();
     url.pathname = "/staff-management";
     return NextResponse.redirect(url);
