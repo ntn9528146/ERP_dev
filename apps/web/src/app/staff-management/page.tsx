@@ -60,17 +60,17 @@ interface StaffMember {
 function FacultyWorkspaceScreen() {
   const { activeSchool, currentUser } = useTenant();
   const [campus, setCampus] = React.useState(activeSchool?.name || "Active School");
-  const [userName, setUserName] = React.useState(sessionObj?.name || "Faculty Member");
-  const [designation, setDesignation] = React.useState(sessionObj?.designation || sessionObj?.role || "TEACHER");
+  const [userName, setUserName] = React.useState(currentUser?.name || "Faculty Member");
+  const [designation, setDesignation] = React.useState(currentUser?.designation || currentUser?.role || "TEACHER");
   const [department, setDepartment] = React.useState("Science");
-  const [email, setEmail] = React.useState(sessionObj?.email || "");
+  const [email, setEmail] = React.useState(currentUser?.email || "");
 
   React.useEffect(() => {
     setCampus(activeSchool?.name || "Active School");
-    setUserName(sessionObj?.name || "");
-    setDesignation(sessionObj?.designation || sessionObj?.role || "");
-    setEmail(sessionObj?.email || "");
-  }, [currentUser?.id, sessionObj?.name, sessionObj?.email, sessionObj?.role, sessionObj?.designation, activeSchool?.id, activeSchool?.name]);
+    setUserName(currentUser?.name || "");
+    setDesignation(currentUser?.designation || currentUser?.role || "");
+    setEmail(currentUser?.email || "");
+  }, [currentUser?.id, currentUser?.name, currentUser?.email, currentUser?.role, currentUser?.designation, activeSchool?.id, activeSchool?.name]);
 
   React.useEffect(() => {
     try {
@@ -238,7 +238,7 @@ function FacultyWorkspaceScreen() {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || (sessionObj?.role || "ST").slice(0, 2).toUpperCase();
+    .join("") || (currentUser?.role || "ST").slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#040914] text-slate-100 px-4 py-6 md:px-8">
@@ -371,7 +371,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {sessionObj?.name || sessionObj?.name || 'My Profile'}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {currentUser?.name || currentUser?.name || 'My Profile'}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -587,28 +587,11 @@ const [__teacherSession, set__teacherSession] = React.useState<{
             }
           } catch {}
         }
-        let name = sessionObj?.name || "Faculty Member";
-        let designation = sessionObj?.designation || sessionObj?.role || "TEACHER";
-        let department = "Science";
-        let email = sessionObj?.email || "";
-        let campusName = activeSchool?.name || "Active School";
-
-        for (const raw of allValues) {
-          if (!raw.trim().startsWith("{")) continue;
-          try {
-            const parsed = JSON.parse(raw);
-            const u = parsed?.user || parsed?.profile || parsed;
-            if (u?.name && /teacher|faculty/i.test(String(u?.role || "") + " " + String(u?.name || ""))) {
-              name = u.name;
-              designation = u.designation || designation;
-              department = u.department || department;
-              email = u.email || email;
-              campusName = u.tenantName || u.campusName || campusName;
-              break;
-            }
-          } catch {}
-        }
-
+        const name = sessionObj?.name || "Faculty Member";
+        const designation = sessionObj?.designation || sessionObj?.role || "TEACHER";
+        const department = sessionObj?.department || "Science";
+        const email = sessionObj?.email || "";
+        const campusName = sessionObj?.campusName || sessionObj?.tenantName || "Active School";
         set__teacherSession({ name, designation, department, email, campusName });
       }
     } catch {}
@@ -639,18 +622,18 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
 
   // Permission Check: Leadership (Principal, VP, Director) and Developer (Nitin) have full Add/Edit power
   const canManageStaff =
-    sessionObj?.role === 'DEVELOPER' ||
-    sessionObj?.role === 'SUPER_ADMIN' ||
-    sessionObj?.role === 'PRINCIPAL' ||
-    sessionObj?.role === 'DIRECTOR' ||
-    sessionObj?.role === 'COORDINATOR';
+    currentUser?.role === 'DEVELOPER' ||
+    currentUser?.role === 'SUPER_ADMIN' ||
+    currentUser?.role === 'PRINCIPAL' ||
+    currentUser?.role === 'DIRECTOR' ||
+    currentUser?.role === 'COORDINATOR';
 
   const [staffList, setStaffList] = useState<StaffMember[]>([
     { id: 'DG-FAC-101', name: 'Dr. Rajesh Sharma', designation: 'Head of Department', dept: 'Computer Science & AI', email: 'rajesh.sharma@example.com', phone: '+91 98765 11001', workload: '18 Hrs/Wk', exp: '12 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
-    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: {(activeSchool as any)?.principalEmail || "Principal desk"}, phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
+    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: "principal@jaiarihant.edu", phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant' },
   ]);
 
@@ -670,7 +653,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     status: 'On Duty' as StaffMember['status'],
   });
 
-  const isSuperAdmin = sessionObj?.role === 'DEVELOPER' || sessionObj?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
   const targetSchoolId = isSuperAdmin ? activeSchool.id : (currentUser?.schoolId || activeSchool.id);
 
   // Strict School Isolation
