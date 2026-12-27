@@ -10,8 +10,8 @@ import {
   loadStaffRegistry,
   resolveDisplayName,
 } from "@/lib/staffDirectory";
-import TokenProfileOnboarding from "@/components/TokenProfileOnboarding";
 import SelfProfileEditorModal from "@/components/SelfProfileEditorModal";
+import HomeEmployeeDashboardHub from "@/components/HomeEmployeeDashboardHub";
 import PrincipalAuthorityConsole from "@/components/PrincipalAuthorityConsole";
 import CampusPlanCard from "@/components/CampusPlanCard";
 
@@ -188,6 +188,15 @@ export default function HomeWorkspaceBanner() {
           schoolName={schoolName}
           role={roleUpper}
           actorName={displayName}
+        />
+      )}
+      {mounted && (
+        <HomeEmployeeDashboardHub
+          schoolId={schoolId}
+          schoolName={schoolName}
+          role={roleUpper}
+          userEmail={profile?.email || currentUser?.email || ""}
+          userName={displayName}
         />
       )}
     </section>

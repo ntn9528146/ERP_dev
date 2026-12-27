@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTenant } from '../context/TenantContext';
+import { useTenant , canUserAccessModule } from '../context/TenantContext';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -85,16 +85,14 @@ export default function Navbar() {
           <Link href="/student-management" className={`${pathname === '/student-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
             Student Mgmt
           </Link>
-          <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+          {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
             Staff Mgmt
-          </Link>
+          </Link>}
           <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
             Exam Controller
           </Link>
           {isSuperAdmin && (
-            <Link href="/admin/cockpit" className={`${pathname === '/admin/cockpit' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
-              Root Cockpit
-            </Link>
+              <Link href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"}>Root Cockpit</Link>
           )}
         </nav>
 
