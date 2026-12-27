@@ -18,10 +18,10 @@ function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
     const headerText = document.querySelector("header")?.textContent || "";
     const combined = (blobs + " " + headerText).toLowerCase();
 
-    if (/nitin tripathi|system architect|chief developer|principal|virendra joshi/i.test(combined) && !/pgt|faculty|teacher/i.test(headerText)) {
+    if (/nitin tripathi|system architect|chief developer|principal/i.test(combined) && !/pgt|faculty|teacher/i.test(headerText)) {
       return "ADMIN";
     }
-    if (/pgt|tgt|prt|faculty|teacher|meenakshi bisht/i.test(combined)) {
+    if (/pgt|tgt|prt|faculty|teacher/i.test(combined)) {
       return "FACULTY";
     }
   } catch {}
@@ -64,6 +64,13 @@ function FacultyWorkspaceScreen() {
   const [designation, setDesignation] = React.useState(currentUser?.designation || currentUser?.role || "TEACHER");
   const [department, setDepartment] = React.useState("Science");
   const [email, setEmail] = React.useState(currentUser?.email || "");
+
+  React.useEffect(() => {
+    setCampus(activeSchool?.name || "Active School");
+    setUserName(currentUser?.name || "");
+    setDesignation(currentUser?.designation || currentUser?.role || "");
+    setEmail(currentUser?.email || "");
+  }, [currentUser?.id, currentUser?.name, currentUser?.email, currentUser?.role, currentUser?.designation, activeSchool?.id, activeSchool?.name]);
 
   React.useEffect(() => {
     try {
@@ -111,6 +118,7 @@ function FacultyWorkspaceScreen() {
   const [resumeName, setResumeName] = React.useState("");
   const [idProofName, setIdProofName] = React.useState("");
   const [degreeName, setDegreeName] = React.useState("");
+  const [experienceLetterName, setExperienceLetterName] = React.useState("");
   const [photoData, setPhotoData] = React.useState("");
 
   const DEPARTMENTS = [
@@ -229,7 +237,7 @@ function FacultyWorkspaceScreen() {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || "MB";
+    .join("") || (currentUser?.role || "ST").slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#040914] text-slate-100 px-4 py-6 md:px-8">
@@ -362,7 +370,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {sessionUser?.name || currentUser?.name || 'My Profile'}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {currentUser?.name || currentUser?.name || 'My Profile'}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -488,14 +496,15 @@ function FacultyWorkspaceScreen() {
                         const reader = new FileReader();
                         reader.onload = () => {
                           try {
-                            const key = `devgyan_exp_letter_${sessionUser?.id || currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
+                            const key = `devgyan_exp_letter_${currentUser?.id || currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
                             localStorage.setItem(key, JSON.stringify({ name: f.name, dataUrl: reader.result, updatedAt: new Date().toISOString() }));
+                            setExperienceLetterName(f.name);
                           } catch {}
                         };
                         reader.readAsDataURL(f);
                       }}
-                      className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
-                    />
+                      className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500" />
+                    <div className="text-[11px] text-slate-400">{experienceLetterName || "No file selected"}</div>
                   </div>
                 </div>
               )}
@@ -558,16 +567,16 @@ const [__teacherSession, set__teacherSession] = React.useState<{
       const headerText = document.querySelector("header")?.textContent || "";
 
       const isArchitect = /nitin tripathi|system architect|chief developer|root/i.test(joined + " " + headerText);
-      const isPrincipal = /principal@|virendra joshi|principal\s*\(/i.test(headerText);
+      const isPrincipal = /principal@|principal\s*\(/i.test(headerText);
       const isTeacher =
         !isArchitect &&
         !isPrincipal &&
         (/meenakshi|pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
 
       if (isTeacher) {
-    const { activeSchool: tenantSchool, currentUser: sessionUser } = useTenant();
+    const { activeSchool: tenantSchool, currentUser: currentUser } = useTenant();
     const activeSchool = tenantSchool;
-    const currentUser = sessionUser;
+    const currentUser = currentUser;
         let name = currentUser?.name || "Faculty Member";
         let designation = currentUser?.designation || currentUser?.role || "TEACHER";
         let department = "Science";
