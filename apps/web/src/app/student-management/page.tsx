@@ -851,6 +851,17 @@ export default function StudentManagementPage() {
                         }}
                         className="px-5 py-2 rounded-xl bg-cyan-500 text-black font-bold"
                       >
+
+          {/* SAVE_STUDENT_DOSSIER_BTN_V3 */}
+          <button
+            type="button"
+            onClick={() => {
+              void handleSaveStudent({ preventDefault: () => {} } as unknown as React.FormEvent);
+            }}
+            className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white"
+          >
+            Save / Update Dossier
+          </button>
                         Next Tab →
                       </button>
                     ) : (
