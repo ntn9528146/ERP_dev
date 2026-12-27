@@ -60,17 +60,17 @@ interface StaffMember {
 function FacultyWorkspaceScreen() {
   const { activeSchool, currentUser } = useTenant();
   const [campus, setCampus] = React.useState(activeSchool?.name || "Active School");
-  const [userName, setUserName] = React.useState(currentUser?.name || "Faculty Member");
-  const [designation, setDesignation] = React.useState(currentUser?.designation || currentUser?.role || "TEACHER");
+  const [userName, setUserName] = React.useState(sessionObj?.name || "Faculty Member");
+  const [designation, setDesignation] = React.useState(sessionObj?.designation || sessionObj?.role || "TEACHER");
   const [department, setDepartment] = React.useState("Science");
-  const [email, setEmail] = React.useState(currentUser?.email || "");
+  const [email, setEmail] = React.useState(sessionObj?.email || "");
 
   React.useEffect(() => {
     setCampus(activeSchool?.name || "Active School");
-    setUserName(currentUser?.name || "");
-    setDesignation(currentUser?.designation || currentUser?.role || "");
-    setEmail(currentUser?.email || "");
-  }, [currentUser?.id, currentUser?.name, currentUser?.email, currentUser?.role, currentUser?.designation, activeSchool?.id, activeSchool?.name]);
+    setUserName(sessionObj?.name || "");
+    setDesignation(sessionObj?.designation || sessionObj?.role || "");
+    setEmail(sessionObj?.email || "");
+  }, [currentUser?.id, sessionObj?.name, sessionObj?.email, sessionObj?.role, sessionObj?.designation, activeSchool?.id, activeSchool?.name]);
 
   React.useEffect(() => {
     try {
@@ -194,6 +194,7 @@ function FacultyWorkspaceScreen() {
         if (parsed?.resumeName) setResumeName(String(parsed.resumeName));
         if (parsed?.idProofName) setIdProofName(String(parsed.idProofName));
         if (parsed?.degreeName) setDegreeName(String(parsed.degreeName));
+        if (parsed?.experienceLetterName) setExperienceLetterName(String(parsed.experienceLetterName));
         if (parsed?.photoData) setPhotoData(String(parsed.photoData));
       }
     } catch {}
@@ -237,7 +238,7 @@ function FacultyWorkspaceScreen() {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || (currentUser?.role || "ST").slice(0, 2).toUpperCase();
+    .join("") || (sessionObj?.role || "ST").slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#040914] text-slate-100 px-4 py-6 md:px-8">
@@ -370,7 +371,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {currentUser?.name || currentUser?.name || 'My Profile'}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {sessionObj?.name || sessionObj?.name || 'My Profile'}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -571,16 +572,25 @@ const [__teacherSession, set__teacherSession] = React.useState<{
       const isTeacher =
         !isArchitect &&
         !isPrincipal &&
-        (/meenakshi|pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
+        (/pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
 
       if (isTeacher) {
-        const fallbackSession = (() => { try { return JSON.parse(window.localStorage.getItem('devgyan_session') || window.localStorage.getItem('devgyan_user') || '{}'); } catch { return {}; } })();
-        const currentUser = fallbackSession?.user || fallbackSession || {};
-        const activeSchool = { name: fallbackSession?.campusName || fallbackSession?.tenantName || 'Active School' };
-let name = currentUser?.name || "Faculty Member";
-        let designation = currentUser?.designation || currentUser?.role || "TEACHER";
+        let sessionObj: any = {};
+        for (const raw of allValues) {
+          if (!raw.trim().startsWith("{")) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            const u = parsed?.user || parsed?.profile || parsed;
+            if (u && (u.email || u.name || u.role)) {
+              sessionObj = u;
+              break;
+            }
+          } catch {}
+        }
+        let name = sessionObj?.name || "Faculty Member";
+        let designation = sessionObj?.designation || sessionObj?.role || "TEACHER";
         let department = "Science";
-        let email = currentUser?.email || "";
+        let email = sessionObj?.email || "";
         let campusName = activeSchool?.name || "Active School";
 
         for (const raw of allValues) {
@@ -588,7 +598,7 @@ let name = currentUser?.name || "Faculty Member";
           try {
             const parsed = JSON.parse(raw);
             const u = parsed?.user || parsed?.profile || parsed;
-            if (u?.name && /meenakshi|teacher|faculty/i.test(String(u?.role || "") + " " + String(u?.name || ""))) {
+            if (u?.name && /teacher|faculty/i.test(String(u?.role || "") + " " + String(u?.name || ""))) {
               name = u.name;
               designation = u.designation || designation;
               department = u.department || department;
@@ -629,11 +639,11 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
 
   // Permission Check: Leadership (Principal, VP, Director) and Developer (Nitin) have full Add/Edit power
   const canManageStaff =
-    currentUser?.role === 'DEVELOPER' ||
-    currentUser?.role === 'SUPER_ADMIN' ||
-    currentUser?.role === 'PRINCIPAL' ||
-    currentUser?.role === 'DIRECTOR' ||
-    currentUser?.role === 'COORDINATOR';
+    sessionObj?.role === 'DEVELOPER' ||
+    sessionObj?.role === 'SUPER_ADMIN' ||
+    sessionObj?.role === 'PRINCIPAL' ||
+    sessionObj?.role === 'DIRECTOR' ||
+    sessionObj?.role === 'COORDINATOR';
 
   const [staffList, setStaffList] = useState<StaffMember[]>([
     { id: 'DG-FAC-101', name: 'Dr. Rajesh Sharma', designation: 'Head of Department', dept: 'Computer Science & AI', email: 'rajesh.sharma@example.com', phone: '+91 98765 11001', workload: '18 Hrs/Wk', exp: '12 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
@@ -660,7 +670,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     status: 'On Duty' as StaffMember['status'],
   });
 
-  const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = sessionObj?.role === 'DEVELOPER' || sessionObj?.role === 'SUPER_ADMIN';
   const targetSchoolId = isSuperAdmin ? activeSchool.id : (currentUser?.schoolId || activeSchool.id);
 
   // Strict School Isolation
