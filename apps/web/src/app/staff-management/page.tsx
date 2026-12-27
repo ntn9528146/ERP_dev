@@ -273,7 +273,8 @@ function FacultyWorkspaceScreen() {
               onClick={() => { setProfileSaved(""); setEditingProfile(true); }}
               className="rounded-lg border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 px-4 py-2 text-xs font-semibold text-amber-200"
             >
-              Edit My Profile
+              Edit My Profile</button>
+            <button type="button" onClick={() => document.getElementById("staff-attendance-register")?.scrollIntoView({ behavior: "smooth" })} className="rounded-lg border border-cyan-700 bg-cyan-950/60 px-3 py-1.5 text-xs font-semibold text-cyan-300">Attendance Tab
             </button>
           </div>
         </div>
@@ -332,9 +333,9 @@ function FacultyWorkspaceScreen() {
               <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">
                 Principal & Academic Head
               </div>
-              <div className="mt-1 text-base font-bold text-white">Virendra Joshi</div>
+              <div className="mt-1 text-base font-bold text-white">Campus Head</div>
               <div className="text-xs text-slate-400 mt-1">{(activeSchool as any)?.principalEmail || "Principal desk"}</div>
-              <div className="text-xs text-slate-500">+91 98765 22001</div>
+              <div className="text-xs text-slate-500"></div>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-[#071122] p-5">
               <div className="text-sm font-semibold text-white">Account Security</div>
@@ -480,7 +481,28 @@ function FacultyWorkspaceScreen() {
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
                 <button type="button" onClick={() => setEditingProfile(false)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancel</button>
-                <button type="submit" className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">Save Changes</button>
+                <button type="submit" className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">
+      <div className="mt-3 rounded-xl border border-slate-700 bg-slate-950/70 p-3 space-y-2 text-xs">
+        <label className="block font-semibold text-cyan-300">Experience Letter (PDF / JPG / PNG)</label>
+        <input
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const key = `devgyan_exp_letter_${currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
+                localStorage.setItem(key, JSON.stringify({ name: f.name, dataUrl: reader.result, updatedAt: new Date().toISOString() }));
+              } catch {}
+            };
+            reader.readAsDataURL(f);
+          }}
+          className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
+        />
+      </div>
+      Save Changes</button>
               </div>
             </form>
           </div>
@@ -610,7 +632,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
-    { id: 'DG-FAC-201', name: 'Virendra Joshi', designation: 'Principal & Academic Head', dept: 'Administration', email: '{(activeSchool as any)?.principalEmail || "Principal desk"}', phone: '+91 98765 22001', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'dps-nainital' },
+    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: '{(activeSchool as any)?.principalEmail || "Principal desk"}', phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant' },
   ]);
 
@@ -965,12 +987,12 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
 
         </div>
       
-      <AttendanceRegisterPanel
+      <div id="staff-attendance-register"><AttendanceRegisterPanel
         schoolId={activeSchool.id}
         entityType="STAFF"
         title="Teacher & Staff Attendance Register & Session History"
         entities={(Array.isArray(staffList) ? staffList : []).map((m: any) => ({ id: String(m?.employeeId || m?.id || m?.email || Math.random()), name: String(m?.name || m?.fullName || 'Staff'), meta: [m?.department || '', m?.role || m?.designation || ''].filter(Boolean).join(' • ') }))}
-      />
+      /></div>
     </div>
     </ConfidentialGuard>
   );

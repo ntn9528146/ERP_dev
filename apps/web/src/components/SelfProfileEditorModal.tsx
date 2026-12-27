@@ -162,7 +162,25 @@ export default function SelfProfileEditorModal({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-3 text-xs">
+        <form onSubmit={(e) => {
+    const el = e.currentTarget as HTMLFormElement;
+    const fd = new FormData(el);
+    const rawPhone = String(fd.get("phone") || fd.get("mobile") || phone || "");
+    const digits = rawPhone.replace(/\D/g, "");
+    const p1 = String(fd.get("password") || "");
+    const p2 = String(fd.get("retypePassword") || "");
+    if (digits.length !== 10) {
+      e.preventDefault();
+      alert("Phone number must be exactly 10 digits.");
+      return;
+    }
+    if (p1 && p1 !== p2) {
+      e.preventDefault();
+      alert("Password and Re-type Password must match.");
+      return;
+    }
+    (handleSave)(e);
+  }} className="space-y-3 text-xs">
           <label className="block space-y-1">
             <span className="text-slate-300">Full Name *</span>
             <input
@@ -189,18 +207,27 @@ export default function SelfProfileEditorModal({
               <span className="text-slate-300">
                 Department {canEditOps ? "" : "(Locked)"}
               </span>
-              <select
-                disabled={!canEditOps}
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className={canEditOps ? activeInputCls : lockedInputCls}
-              >
-                <option value="Administration">Administration</option>
-                <option value="Computer Science & AI">Computer Science & AI</option>
-                <option value="Accounts & Finance">Accounts & Finance</option>
-                <option value="Academics">Academics</option>
-                <option value="Support Staff">Support Staff</option>
-              </select>
+              <select className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
+            <option value="Administration">Administration</option>
+            <option value="Academics">Academics</option>
+            <option value="Computer Science & AI">Computer Science & AI</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science (Physics / Chemistry / Biology)">Science (Physics / Chemistry / Biology)</option>
+            <option value="English & Languages">English & Languages</option>
+            <option value="Social Science & Humanities">Social Science & Humanities</option>
+            <option value="Commerce & Economics">Commerce & Economics</option>
+            <option value="Accounts & Finance">Accounts & Finance</option>
+            <option value="Human Resources (HR)">Human Resources (HR)</option>
+            <option value="Admissions & Front Desk">Admissions & Front Desk</option>
+            <option value="Examination & CBSE Cell">Examination & CBSE Cell</option>
+            <option value="Robotics & IoT Lab">Robotics & IoT Lab</option>
+            <option value="Library & Media">Library & Media</option>
+            <option value="Sports & Physical Education">Sports & Physical Education</option>
+            <option value="Transport & Fleet">Transport & Fleet</option>
+            <option value="IT & ERP Support">IT & ERP Support</option>
+            <option value="Security & Housekeeping">Security & Housekeeping</option>
+            <option value="Support Staff">Support Staff</option>
+          </select>
             </label>
           </div>
 

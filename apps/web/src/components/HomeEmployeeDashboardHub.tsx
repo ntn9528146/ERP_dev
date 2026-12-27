@@ -25,6 +25,9 @@ export default function HomeEmployeeDashboardHub({
   userEmail = "",
   userName = "",
 }: HomeEmployeeDashboardHubProps) {
+  const [showCredPass, setShowCredPass] = React.useState(false);
+  const [confirmCredPass, setConfirmCredPass] = React.useState("");
+  const [showOtpNewPass, setShowOtpNewPass] = React.useState(false);
   const [accounts, setAccounts] = useState<VaultCredentialRecord[]>([]);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
   const [username, setUsername] = useState("");
@@ -156,7 +159,7 @@ export default function HomeEmployeeDashboardHub({
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username (e.g. shipra.principal)"
+              placeholder="Username (e.g. teacher.name)"
               className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
             />
             <input
@@ -167,6 +170,16 @@ export default function HomeEmployeeDashboardHub({
               placeholder="Set / Confirm Password (min 6 chars)"
               className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
             />
+      <button type="button" onClick={() => setShowCredPass((v) => !v)} className="mt-1 text-[11px] text-cyan-300 underline">
+        {showCredPass ? "Hide Password" : "Show Password"}
+      </button>
+      <input
+        type={showCredPass ? "text" : "password"}
+        value={confirmCredPass}
+        onChange={(e) => setConfirmCredPass(e.target.value)}
+        placeholder="Re-type Password (must match)"
+        className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+      />
             <button
               type="submit"
               className="rounded bg-cyan-500 px-4 py-2 font-semibold text-slate-950 hover:bg-cyan-400"
@@ -210,6 +223,9 @@ export default function HomeEmployeeDashboardHub({
                 placeholder="New Password"
                 className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-white"
               />
+      <button type="button" onClick={() => setShowOtpNewPass((v) => !v)} className="mt-1 text-[11px] text-cyan-300 underline">
+        {showOtpNewPass ? "Hide" : "Show"}
+      </button>
             </div>
             <button
               type="submit"

@@ -21,6 +21,7 @@ export interface UserSession {
   schoolId: string;
   schoolName: string;
   assignedClasses?: string[];
+  profileCompleted?: boolean;
 }
 
 interface TenantContextType {
@@ -37,7 +38,7 @@ interface TenantContextType {
 
 export const INITIAL_SCHOOLS: SchoolTenant[] = [
   { id: 'jai-arihant-haldwani', name: 'Jai Arihant International School, Haldwani', code: 'JAIS', domain: 'jaiarihant.edu', city: 'Haldwani' },
-  { id: 'dps-nainital', name: 'Delhi Public School (Nainital)', code: 'DPS-NTL', domain: 'dpsnainital.edu', city: 'Nainital' },
+  { id: 'activeSchool?.id || "jai-arihant-haldwani"', name: 'Delhi Public School (Nainital)', code: 'DPS-NTL', domain: 'dpsnainital.edu', city: 'Nainital' },
 ];
 
 const REGISTERED_STAFF_PROFILES = [
@@ -45,8 +46,8 @@ const REGISTERED_STAFF_PROFILES = [
   { email: 'pooja.math@arden.edu', name: 'Pooja Bhatt', designation: 'Senior Faculty Mathematics', role: 'TEACHER', schoolId: 'jai-arihant-haldwani', classes: ['Class 10', 'Class 12 (Science)'] },
   { email: 'rajesh.cs@arden.edu', name: 'Dr. Rajesh Sharma', designation: 'HOD Computer Science', role: 'TEACHER', schoolId: 'jai-arihant-haldwani', classes: ['Class 11 (Science)', 'Class 12 (Science)'] },
   { email: 'principal@arden.edu', name: 'Dr. R. K. Sharma', designation: 'Principal & Academic Head', role: 'PRINCIPAL', schoolId: 'jai-arihant-haldwani', classes: [] },
-  { email: 'meenakshi@dpsnainital.edu', name: 'Meenakshi Bisht', designation: 'PGT Science', role: 'TEACHER', schoolId: 'dps-nainital', classes: ['Class 9', 'Class 10'] },
-  { email: 'principal@dpsnainital.edu', name: 'Virendra Joshi', designation: 'Principal', role: 'PRINCIPAL', schoolId: 'dps-nainital', classes: [] },
+  { email: '', name: 'Meenakshi Bisht', designation: 'PGT Science', role: 'TEACHER', schoolId: 'activeSchool?.id || "jai-arihant-haldwani"', classes: ['Class 9', 'Class 10'] },
+  { email: 'principal@dpsnainital.edu', name: 'Virendra Joshi', designation: 'Principal', role: 'PRINCIPAL', schoolId: 'activeSchool?.id || "jai-arihant-haldwani"', classes: [] },
   { email: 'director@jaiarihant.edu', name: 'Pooja Pandey', designation: 'Managing Director', role: 'DIRECTOR', schoolId: 'jai-arihant-haldwani', classes: [] },
 ];
 
@@ -291,13 +292,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
     const sessionUser: UserSession = {
       id: `TOK-${Date.now().toString().slice(-6)}`,
-      name: (readSavedProfile(activeSchool?.id)?.name?.trim() || readSavedProfile("jais-haldwani")?.name?.trim()) || String(matchedCockpit?.assignedName ?? "").trim() || `${resolvedRole} (Pending Setup)`,
+      name: `${resolvedRole} (Profile Pending)`,
       designation: resolvedRole,
-      email: readSavedProfile(activeSchool?.id)?.email?.trim() || String(matchedCockpit?.assignedEmail ?? "").trim() || `onboarding-${clean.toLowerCase()}@${tenantSchool.domain}`,
+      email: "",
       role: resolvedRole,
       schoolId: tenantSchool.id,
       schoolName: tenantSchool.name,
       assignedClasses: [],
+      profileCompleted: false,
     };
     setCurrentUser(sessionUser);
     setActiveSchoolState(tenantSchool);

@@ -20,8 +20,8 @@ export default function TeacherProfileWorkspace({
   department,
   email,
   campusName,
-  principalName = "Virendra Joshi",
-  principalEmail = "principal@dpsnainital.edu",
+  principalName="",
+  principalEmail="",
   principalPhone = "+91 98765 22001",
 }: TeacherProfileProps) {
   const initials = name

@@ -1,16 +1,25 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useTenant } from "@/context/TenantContext";
 import {
   ACADEMIC_SESSIONS,
+  AttendanceAuditEntry,
+  AttendanceCellRecord,
   AttendanceEntity,
   AttendanceEntityType,
   AttendanceMonthMap,
   AttendanceStatus,
+  AuditActor,
+  canConfigureCampusGeo,
+  canMarkStaffAttendance,
+  canMarkStudentAttendance,
   computeEntityStats,
   loadSessionAttendance,
+  normalizeCell,
   saveSessionAttendance,
 } from "@/lib/attendanceStore";
+import SelfAttendanceGeoModal from "@/components/SelfAttendanceGeoModal";
 
 interface Props {
   schoolId: string;
@@ -34,12 +43,30 @@ export default function AttendanceRegisterPanel({
   title,
   entities,
 }: Props) {
+  const { currentUser } = useTenant();
+
+  const actor: AuditActor | null = currentUser
+    ? {
+        id: currentUser.id || currentUser.email,
+        name: currentUser.name,
+        role: currentUser.role,
+        schoolId: currentUser.schoolId,
+      }
+    : null;
+
   const [session, setSession] = useState("2026-27");
   const [selectedDate, setSelectedDate] = useState(TODAY);
   const [viewMode, setViewMode] = useState<"daily" | "summary">("daily");
   const [search, setSearch] = useState("");
   const [data, setData] = useState<AttendanceMonthMap>({});
   const [savedNotice, setSavedNotice] = useState("");
+  const [errorNotice, setErrorNotice] = useState("");
+  const [geoTargetEntity, setGeoTargetEntity] = useState<AttendanceEntity | null>(null);
+  const [showGeoSetupOnly, setShowGeoSetupOnly] = useState(false);
+  const [historyTarget, setHistoryTarget] = useState<{
+    name: string;
+    record: AttendanceCellRecord;
+  } | null>(null);
 
   useEffect(() => {
     setData(loadSessionAttendance(schoolId, entityType, session));
@@ -58,30 +85,106 @@ export default function AttendanceRegisterPanel({
     );
   }, [entities, search]);
 
-  const setStatus = (entityId: string, status: AttendanceStatus) => {
+  const commitCell = (
+    entityId: string,
+    status: AttendanceStatus,
+    mode: AttendanceAuditEntry["mode"],
+    extra?: { distanceMeters?: number; selfieDataUrl?: string }
+  ) => {
+    if (!actor) return;
+    const prev = normalizeCell(data[selectedDate]?.[entityId]);
+    const entry: AttendanceAuditEntry = {
+      status,
+      updatedById: actor.id,
+      updatedByName: actor.name,
+      updatedByRole: actor.role,
+      updatedAt: new Date().toLocaleString("en-IN"),
+      mode,
+      ...extra,
+    };
+    const nextCell: AttendanceCellRecord = {
+      ...entry,
+      history: prev ? [prev, ...(prev.history || [])].slice(0, 10) : [],
+    };
     const next: AttendanceMonthMap = {
       ...data,
       [selectedDate]: {
         ...(data[selectedDate] || {}),
-        [entityId]: status,
+        [entityId]: nextCell,
       },
     };
     setData(next);
     saveSessionAttendance(schoolId, entityType, session, next);
-    setSavedNotice(`Saved ${selectedDate}`);
-    setTimeout(() => setSavedNotice(""), 1500);
+    setErrorNotice("");
+    setSavedNotice(`Saved by ${actor.name} (${actor.id})`);
+    setTimeout(() => setSavedNotice(""), 2500);
+  };
+
+  const handleStatusClick = (entity: AttendanceEntity, status: AttendanceStatus) => {
+    setErrorNotice("");
+    if (!actor) {
+      setErrorNotice("Please sign in first to mark attendance.");
+      return;
+    }
+
+    if (entityType === "STUDENT") {
+      if (!canMarkStudentAttendance(actor, schoolId)) {
+        setErrorNotice("Only Teacher or higher post from this school can update student attendance.");
+        return;
+      }
+      commitCell(entity.id, status, "SENIOR_OVERRIDE");
+      return;
+    }
+
+    const perm = canMarkStaffAttendance(actor, schoolId, entity);
+    if (!perm.allowed) {
+      setErrorNotice(perm.reason || "Not authorized.");
+      return;
+    }
+
+    // Self attendance requires live Camera + 500m GPS verification
+    if (perm.isSelf && status === "P") {
+      setGeoTargetEntity(entity);
+      return;
+    }
+
+    commitCell(entity.id, status, perm.isSelf ? "SELF_CAM_GPS" : "SENIOR_OVERRIDE");
   };
 
   const markAll = (status: AttendanceStatus) => {
-    const dayObj: Record<string, AttendanceStatus> = { ...(data[selectedDate] || {}) };
+    if (!actor) {
+      setErrorNotice("Please sign in first.");
+      return;
+    }
+    if (entityType === "STUDENT" && !canMarkStudentAttendance(actor, schoolId)) {
+      setErrorNotice("Only Teacher or higher post from this school can bulk mark.");
+      return;
+    }
+    const dayObj = { ...(data[selectedDate] || {}) };
     for (const e of filtered) {
-      dayObj[e.id] = status;
+      if (entityType === "STAFF") {
+        const perm = canMarkStaffAttendance(actor, schoolId, e);
+        if (!perm.allowed || perm.isSelf) continue;
+      }
+      const prev = normalizeCell(dayObj[e.id]);
+      const entry: AttendanceAuditEntry = {
+        status,
+        updatedById: actor.id,
+        updatedByName: actor.name,
+        updatedByRole: actor.role,
+        updatedAt: new Date().toLocaleString("en-IN"),
+        mode: "BULK",
+      };
+      dayObj[e.id] = {
+        ...entry,
+        history: prev ? [prev, ...(prev.history || [])].slice(0, 10) : [],
+      };
     }
     const next: AttendanceMonthMap = { ...data, [selectedDate]: dayObj };
     setData(next);
     saveSessionAttendance(schoolId, entityType, session, next);
-    setSavedNotice(`Marked all ${status} for ${selectedDate}`);
-    setTimeout(() => setSavedNotice(""), 1800);
+    setSavedNotice(`Bulk updated by ${actor.name} (${actor.id})`);
+    setTimeout(() => setSavedNotice(""), 2500);
   };
 
   const exportCsv = () => {
@@ -97,10 +200,13 @@ export default function AttendanceRegisterPanel({
       "Session_A",
       "Session_L",
       "Session_%",
+      "Last_Updated_By",
     ];
     const rows = filtered.map((e) => {
       const m = computeEntityStats(data, e.id, monthPrefix);
       const y = computeEntityStats(data, e.id);
+      const rec = normalizeCell(data[selectedDate]?.[e.id]);
+      const audit = rec ? `${rec.updatedByName} (${rec.updatedById})` : "-";
       return [
         e.id,
         `"${e.name.replace(/"/g, '""')}"`,
@@ -113,6 +219,7 @@ export default function AttendanceRegisterPanel({
         y.A,
         y.L,
         `${y.pct}%`,
+        `"${audit}"`,
       ].join(",");
     });
     const blob = new Blob([[header.join(","), ...rows].join("\n")], {
@@ -121,7 +228,7 @@ export default function AttendanceRegisterPanel({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${entityType.toLowerCase()}_attendance_${session}_${monthPrefix}.csv`;
+    a.download = `${schoolId}_${entityType.toLowerCase()}_attendance_${session}_${monthPrefix}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -132,7 +239,7 @@ export default function AttendanceRegisterPanel({
         <div>
           <h2 className="text-base font-bold text-cyan-300">{title}</h2>
           <p className="text-xs text-slate-400">
-            Session-wise register & full year history ({session}) • Total: {entities.length}
+            School-isolated ({schoolId}) • Session {session} • Audit Logged (ID + Name + Role) • Student: Teacher+ | Staff: Self (Cam+500m GPS) or Senior Post
           </p>
         </div>
 
@@ -164,7 +271,41 @@ export default function AttendanceRegisterPanel({
             {viewMode === "daily" ? "View Session Summary" : "Back to Daily Mark"}
           </button>
 
-          <button
+                    {entityType === "STAFF" && actor && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowGeoSetupOnly(false);
+                setGeoTargetEntity({
+                  id: actor.id,
+                  name: actor.name,
+                  role: actor.role,
+                  meta: "Self Attendance",
+                });
+              }}
+              className="rounded-lg border border-amber-600 bg-amber-950/50 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-900/50"
+            >
+              Self Check-In (Cam + 500m GPS)
+            </button>
+          )}
+          {entityType === "STAFF" && actor && canConfigureCampusGeo(actor, schoolId) && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowGeoSetupOnly(true);
+                setGeoTargetEntity({
+                  id: actor.id,
+                  name: actor.name,
+                  role: actor.role,
+                  meta: "Geo Config",
+                });
+              }}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-cyan-500"
+            >
+              School Geo Setup
+            </button>
+          )}
+<button
             type="button"
             onClick={exportCsv}
             className="rounded-lg border border-emerald-700 bg-emerald-950/50 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-900/50"
@@ -183,7 +324,8 @@ export default function AttendanceRegisterPanel({
           className="w-full max-w-xs rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-white"
         />
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {errorNotice && <span className="text-rose-400 font-semibold">{errorNotice}</span>}
           {savedNotice && <span className="text-emerald-400 font-mono">{savedNotice}</span>}
           {viewMode === "daily" && (
             <>
@@ -219,7 +361,10 @@ export default function AttendanceRegisterPanel({
                 <th className="py-2 pr-3">Name</th>
                 <th className="py-2 pr-3">Details</th>
                 {viewMode === "daily" ? (
-                  <th className="py-2 pr-3">Status ({selectedDate})</th>
+                  <>
+                    <th className="py-2 pr-3">Status ({selectedDate})</th>
+                    <th className="py-2 pr-3">Updated By (Audit Trail)</th>
+                  </>
                 ) : (
                   <>
                     <th className="py-2 pr-3">Month ({monthPrefix}) P/A/L</th>
@@ -232,7 +377,8 @@ export default function AttendanceRegisterPanel({
             </thead>
             <tbody>
               {filtered.map((e) => {
-                const dayStatus = data[selectedDate]?.[e.id];
+                const cellRec = normalizeCell(data[selectedDate]?.[e.id]);
+                const dayStatus = cellRec?.status;
                 const mStats = computeEntityStats(data, e.id, monthPrefix);
                 const yStats = computeEntityStats(data, e.id);
                 return (
@@ -241,24 +387,51 @@ export default function AttendanceRegisterPanel({
                     <td className="py-2 pr-3 font-semibold text-white">{e.name}</td>
                     <td className="py-2 pr-3 text-slate-400">{e.meta || "-"}</td>
                     {viewMode === "daily" ? (
-                      <td className="py-2 pr-3">
-                        <div className="flex items-center gap-1.5">
-                          {(["P", "A", "L", "H"] as AttendanceStatus[]).map((st) => (
-                            <button
-                              key={st}
-                              type="button"
-                              onClick={() => setStatus(e.id, st)}
-                              className={`rounded border px-2 py-0.5 font-bold transition-all ${
-                                dayStatus === st
-                                  ? STATUS_BADGE[st]
-                                  : "border-slate-700 bg-slate-900 text-slate-400 hover:text-white"
-                              }`}
-                            >
-                              {st}
-                            </button>
-                          ))}
-                        </div>
-                      </td>
+                      <>
+                        <td className="py-2 pr-3">
+                          <div className="flex items-center gap-1.5">
+                            {(["P", "A", "L", "H"] as AttendanceStatus[]).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                onClick={() => handleStatusClick(e, st)}
+                                className={`rounded border px-2 py-0.5 font-bold transition-all ${
+                                  dayStatus === st
+                                    ? STATUS_BADGE[st]
+                                    : "border-slate-700 bg-slate-900 text-slate-400 hover:text-white"
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-2 pr-3">
+                          {cellRec ? (
+                            <div className="flex items-center gap-2">
+                              <div>
+                                <div className="text-[11px] text-cyan-300 font-semibold">
+                                  {cellRec.updatedByName} ({cellRec.updatedById})
+                                </div>
+                                <div className="text-[10px] text-slate-400">
+                                  {cellRec.updatedByRole} • {cellRec.mode === "SELF_CAM_GPS" ? `CAM+GPS ${cellRec.distanceMeters ?? 0}m` : cellRec.mode} • {cellRec.updatedAt}
+                                </div>
+                              </div>
+                              {cellRec.history && cellRec.history.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setHistoryTarget({ name: e.name, record: cellRec })}
+                                  className="rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-amber-300 hover:border-amber-500"
+                                >
+                                  Log ({cellRec.history.length})
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-500 text-[11px]">Not marked yet</span>
+                          )}
+                        </td>
+                      </>
                     ) : (
                       <>
                         <td className="py-2 pr-3 font-mono text-slate-200">
@@ -276,6 +449,52 @@ export default function AttendanceRegisterPanel({
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {geoTargetEntity && actor && (
+        <SelfAttendanceGeoModal
+          schoolId={schoolId}
+          actorId={actor.id}
+          actorName={actor.name}
+          canEditConfig={canConfigureCampusGeo(actor, schoolId)}
+          onClose={() => setGeoTargetEntity(null)}
+          onVerifiedMark={({ distanceMeters, selfieDataUrl }) => {
+            commitCell(geoTargetEntity.id, "P", "SELF_CAM_GPS", {
+              distanceMeters,
+              selfieDataUrl,
+            });
+            setGeoTargetEntity(null);
+          }}
+        />
+      )}
+
+      {historyTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#0B1120] p-5 text-xs space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h4 className="font-bold text-cyan-300">Audit History — {historyTarget.name}</h4>
+              <button
+                type="button"
+                onClick={() => setHistoryTarget(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {[historyTarget.record, ...(historyTarget.record.history || [])].map((h, i) => (
+                <div key={i} className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+                  <div className="font-semibold text-white">
+                    Status: <span className="text-cyan-300">{h.status}</span> • By {h.updatedByName} ({h.updatedById}) [{h.updatedByRole}]
+                  </div>
+                  <div className="text-slate-400">
+                    {h.mode} {h.distanceMeters !== undefined ? `• ${h.distanceMeters}m` : ""} • {h.updatedAt}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>
