@@ -633,15 +633,42 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
-    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: "principal@jaiarihant.edu", phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
+    { id: 'DG-FAC-201', name: 'Dr. R. K. Sharma', designation: 'Principal & Academic Head', dept: 'Administration', email: "principal@jaiarihant.edu", phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
   ]);
   const activeSchoolIdNorm = String(activeSchool?.id || '').trim().toLowerCase();
-  const schoolScopedStaff = (Array.isArray(staffList) ? staffList : []).filter((m: any) => {
-    const sid = String(m?.schoolId || '').trim().toLowerCase();
-    if (!activeSchoolIdNorm) return true;
-    return sid === activeSchoolIdNorm || sid.includes(activeSchoolIdNorm) || activeSchoolIdNorm.includes(sid);
-  });
+  /* HYDRATE_SCHOOL_STAFF_V1 */
+  const schoolScopedStaff = (() => {
+    const baseList = Array.isArray(staffList) ? staffList : [];
+    let extraList: any[] = [];
+    try {
+      if (typeof window !== "undefined") {
+        const raw = window.localStorage.getItem("devgyan_staff_records_v1") || window.localStorage.getItem("devgyan_employees_v1") || "[]";
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) extraList = parsed;
+      }
+    } catch {}
+    const mergedMap = new Map<string, any>();
+    for (const item of [...baseList, ...extraList]) {
+      if (!item) continue;
+      const key = String(item.id || item.email || item.name || "").trim().toLowerCase();
+      if (!key) continue;
+      mergedMap.set(key, item);
+    }
+    const merged = Array.from(mergedMap.values()).map((m: any) => {
+      const isPrincipalRow = String(m?.id || "") === "DG-FAC-201";
+      const principalOverride = (activeSchool as any)?.principalName;
+      if (isPrincipalRow && principalOverride) {
+        return { ...m, name: String(principalOverride) };
+      }
+      return m;
+    });
+    if (!activeSchoolIdNorm) return merged;
+    return merged.filter((m: any) => {
+      const sid = String(m?.schoolId || "").trim().toLowerCase();
+      return sid === activeSchoolIdNorm || sid.includes(activeSchoolIdNorm) || activeSchoolIdNorm.includes(sid);
+    });
+  })();
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
