@@ -73,9 +73,17 @@ export default function SelfProfileEditorModal({
     );
     const base = { ...match, ...prof };
 
+  /* STRICT_SESSION_ISOLATION_V2 */
   const __sessionEmail = String(currentEmail || "").trim().toLowerCase();
+  const __sessionSchool = String(schoolId || "").trim().toLowerCase();
   const __baseEmail = String(base?.email || "").trim().toLowerCase();
-  const isProfileEmailMismatch = Boolean(__sessionEmail && __baseEmail && __sessionEmail !== __baseEmail);
+  const __baseSchool = String(base?.schoolId || "").trim().toLowerCase();
+  const __nameLooksSeeded = /shipras*jain|vidhan|meenakshi/i.test(String(base?.name || match?.name || ""));
+  const isProfileEmailMismatch = Boolean(
+    __nameLooksSeeded ||
+    (__sessionEmail && __baseEmail && __sessionEmail !== __baseEmail) ||
+    (__sessionSchool && __baseSchool && __sessionSchool !== __baseSchool)
+  );
   const safeBase = isProfileEmailMismatch ? null : base;
   const safeMatch = isProfileEmailMismatch ? undefined : match;
     const cleanName =
@@ -88,7 +96,7 @@ export default function SelfProfileEditorModal({
     setTab("ROLE");
     setRecordId(match?.id || base?.id || `${lockedRole}-${schoolId}-SELF`);
     setEmployeeId(match?.employeeId || base?.employeeId || `${lockedRole.slice(0, 3)}-001`);
-    setName(cleanName);
+    setName(isProfileEmailMismatch ? (currentName || "") : (cleanName));
     setDesignation(
       safeBase?.designation ||
         (["DIRECTOR", "MANAGING_DIRECTOR"].includes(String(lockedRole || "").toUpperCase())
@@ -100,7 +108,7 @@ export default function SelfProfileEditorModal({
     setDepartment(safeBase?.department || (lockedRole === "PRINCIPAL" ? "Administration" : "Computer Science & AI"));
     setPhone(safeBase?.phone || "");
     setSecondaryPhone("");
-    setEmail(safeBase?.email || currentEmail || "");
+    setEmail(isProfileEmailMismatch ? (currentEmail || "") : (safeBase?.email || currentEmail || ""));
     setWorkload(safeBase?.workload || (lockedRole === "PRINCIPAL" ? "Campus-Wide" : "28 Hrs/Wk"));
     setExperience(safeBase?.experience || "5+ Yrs");
     setStatus(safeBase?.status === "On Leave" ? "On Leave" : "Active");
