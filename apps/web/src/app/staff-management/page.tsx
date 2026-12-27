@@ -29,6 +29,10 @@ function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
 }
 
 import TeacherProfileWorkspace from "../../components/TeacherProfileWorkspace";
+import PrincipalAuthorityConsole from "@/components/PrincipalAuthorityConsole";
+import PrincipalEmployeeHrDesk from "@/components/PrincipalEmployeeHrDesk";
+import CampusStaffLedger from "@/components/CampusStaffLedger";
+import TokenProfileOnboarding from "@/components/TokenProfileOnboarding";
 import PrincipalAuthorityDesk from "@/components/PrincipalAuthorityDesk";
 import ClassesOverview from "@/components/ClassesOverview";
 import LeavePanel from "@/components/LeavePanel";

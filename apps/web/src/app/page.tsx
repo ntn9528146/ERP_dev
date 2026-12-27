@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import HomeWorkspaceBanner from "@/components/HomeWorkspaceBanner";
 import Link from 'next/link';
 
 export default function HomePage() {
@@ -81,6 +82,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-[#030712] text-white selection:bg-cyan-500 selection:text-black">
+      <HomeWorkspaceBanner />
       
       {/* 1. HERO SECTION WITH ATTRACTIVE VECTOR DASHBOARD MOCKUP */}
       <section className="relative pt-20 pb-28 px-6 overflow-hidden">
