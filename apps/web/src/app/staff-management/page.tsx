@@ -640,7 +640,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
-    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: '{(activeSchool as any)?.principalEmail || "Principal desk"}', phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
+    { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: {(activeSchool as any)?.principalEmail || "Principal desk"}, phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant' },
   ]);
 
