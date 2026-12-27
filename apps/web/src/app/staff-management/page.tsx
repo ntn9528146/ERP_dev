@@ -362,7 +362,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {userName}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {sessionUser?.name || currentUser?.name || 'My Profile'}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -476,32 +476,33 @@ function FacultyWorkspaceScreen() {
                     <input type="file" accept=".pdf,image/*" onChange={(e) => handleDocPick(e, setDegreeName)} className="block w-full text-[11px] text-slate-300" />
                     <div className="text-[11px] text-slate-400">{degreeName || "No file selected"}</div>
                   </div>
+
+                  <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2 text-xs">
+                    <div className="font-semibold text-white">Experience Letter (PDF / JPG / PNG)</div>
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          try {
+                            const key = `devgyan_exp_letter_${sessionUser?.id || currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
+                            localStorage.setItem(key, JSON.stringify({ name: f.name, dataUrl: reader.result, updatedAt: new Date().toISOString() }));
+                          } catch {}
+                        };
+                        reader.readAsDataURL(f);
+                      }}
+                      className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
+                    />
+                  </div>
                 </div>
               )}
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
                 <button type="button" onClick={() => setEditingProfile(false)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancel</button>
                 <button type="submit" className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">
-      <div className="mt-3 rounded-xl border border-slate-700 bg-slate-950/70 p-3 space-y-2 text-xs">
-        <label className="block font-semibold text-cyan-300">Experience Letter (PDF / JPG / PNG)</label>
-        <input
-          type="file"
-          accept=".pdf,.jpg,.jpeg,.png"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              try {
-                const key = `devgyan_exp_letter_${currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
-                localStorage.setItem(key, JSON.stringify({ name: f.name, dataUrl: reader.result, updatedAt: new Date().toISOString() }));
-              } catch {}
-            };
-            reader.readAsDataURL(f);
-          }}
-          className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
-        />
-      </div>
       Save Changes</button>
               </div>
             </form>
