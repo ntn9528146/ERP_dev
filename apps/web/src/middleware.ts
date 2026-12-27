@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const COCKPIT_ROLES = new Set([
+  "ARCHITECT",
+  "SYSTEM_ARCHITECT",
+  "CHIEF_DEVELOPER",
+  "DEVELOPER",
+  "SUPER_ADMIN",
+  "ROOT",
+]);
+
 export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const role = (req.cookies.get("devgyan_role")?.value || "").toUpperCase();
-  if (role === "ARCHITECT" || role === "ROOT") return NextResponse.next();
-  const billingStatus = (req.cookies.get("devgyan_billing_status")?.value || "").toUpperCase();
+  const url = req.nextUrl.clone();
+  const { pathname } = url;
+  const role = (req.cookies.get("devgyan_role")?.value || "").trim().toUpperCase();
+  const billingStatus = (req.cookies.get("devgyan_billing_status")?.value || "")
+    .trim()
+    .toUpperCase();
 
   if (
     pathname.startsWith("/_next") ||
@@ -15,16 +26,22 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Never show internal vault lock card to Principal/Teacher; send to their workspace
-  if (pathname.startsWith("/admin/cockpit") && !["ARCHITECT", "SYSTEM_ARCHITECT", "CHIEF_DEVELOPER", "DEVELOPER", "SUPER_ADMIN"].includes(String(role || "").toUpperCase())) {
-    const url = req.nextUrl.clone();
+  if (role === "ARCHITECT" || role === "ROOT") {
+    return NextResponse.next();
+  }
+
+  // Only redirect away from /admin/cockpit if a non-privileged role cookie is explicitly present.
+  // When the cookie is absent (client-only session), let /admin/cockpit/page.tsx handle auth.
+  if (pathname.startsWith("/admin/cockpit") && role && !COCKPIT_ROLES.has(role)) {
     url.pathname = "/staff-management";
     return NextResponse.redirect(url);
   }
 
-  // Hard-lock suspended schools across all modules (except /billing-locked & Architect)
-  if (billingStatus === "SUSPENDED" && !["ARCHITECT", "SYSTEM_ARCHITECT", "CHIEF_DEVELOPER", "DEVELOPER", "SUPER_ADMIN", "ROOT"].includes(role) && !pathname.startsWith("/billing-locked")) {
-    const url = req.nextUrl.clone();
+  if (
+    billingStatus === "SUSPENDED" &&
+    !COCKPIT_ROLES.has(role) &&
+    !pathname.startsWith("/billing-locked")
+  ) {
     url.pathname = "/billing-locked";
     return NextResponse.redirect(url);
   }
