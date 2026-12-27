@@ -72,6 +72,12 @@ export default function SelfProfileEditorModal({
         (prof?.name && r.name.toLowerCase() === prof.name.toLowerCase() && r.role === lockedRole)
     );
     const base = { ...match, ...prof };
+
+  const __sessionEmail = String(currentEmail || "").trim().toLowerCase();
+  const __baseEmail = String(base?.email || "").trim().toLowerCase();
+  const isProfileEmailMismatch = Boolean(__sessionEmail && __baseEmail && __sessionEmail !== __baseEmail);
+  const safeBase = isProfileEmailMismatch ? null : base;
+  const safeMatch = isProfileEmailMismatch ? undefined : match;
     const cleanName =
       base?.name && !base.name.toLowerCase().includes("pending setup")
         ? base.name
@@ -84,20 +90,20 @@ export default function SelfProfileEditorModal({
     setEmployeeId(match?.employeeId || base?.employeeId || `${lockedRole.slice(0, 3)}-001`);
     setName(cleanName);
     setDesignation(
-      base?.designation ||
+      safeBase?.designation ||
         (["DIRECTOR", "MANAGING_DIRECTOR"].includes(String(lockedRole || "").toUpperCase())
           ? "Director & Campus Leadership"
           : lockedRole === "PRINCIPAL"
             ? "Principal & Head of Institution"
             : "Teacher / Faculty")
     );
-    setDepartment(base?.department || (lockedRole === "PRINCIPAL" ? "Administration" : "Computer Science & AI"));
-    setPhone(base?.phone || "");
+    setDepartment(safeBase?.department || (lockedRole === "PRINCIPAL" ? "Administration" : "Computer Science & AI"));
+    setPhone(safeBase?.phone || "");
     setSecondaryPhone("");
-    setEmail(base?.email || currentEmail || "");
-    setWorkload(base?.workload || (lockedRole === "PRINCIPAL" ? "Campus-Wide" : "28 Hrs/Wk"));
-    setExperience(base?.experience || "5+ Yrs");
-    setStatus(base?.status === "On Leave" ? "On Leave" : "Active");
+    setEmail(safeBase?.email || currentEmail || "");
+    setWorkload(safeBase?.workload || (lockedRole === "PRINCIPAL" ? "Campus-Wide" : "28 Hrs/Wk"));
+    setExperience(safeBase?.experience || "5+ Yrs");
+    setStatus(safeBase?.status === "On Leave" ? "On Leave" : "Active");
     setIsClassTeacher(Boolean(base?.classesAssigned));
     setQualification(base?.qualification || "");
     setGrossSalary(
