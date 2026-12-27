@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { verifyCredentials } from "@/lib/credentialVault";
 import { resolveDisplayName } from "@/lib/staffDirectory";
 
 export interface SchoolTenant {
@@ -177,6 +178,46 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return { success: true };
     }
 
+        const vaultUser = verifyCredentials(cleanId, pass) || (() => {
+      if (typeof window === "undefined") return null;
+      try {
+        const raw = localStorage.getItem("devgyan_credential_vault_v1");
+        const list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) return null;
+        return (
+          list.find((r: any) => {
+            const idMatch =
+              String(r?.email || "").trim().toLowerCase() === cleanId ||
+              String(r?.username || "").trim().toLowerCase() === cleanId ||
+              String(r?.employeeId || "").trim().toLowerCase() === cleanId;
+            const passMatch = String(r?.password || "").trim() === pass.trim();
+            return idMatch && passMatch;
+          }) || null
+        );
+      } catch {
+        return null;
+      }
+    })();
+    if (vaultUser) {
+      const vaultSession = {
+        id: vaultUser.id,
+        name: vaultUser.name,
+        email: vaultUser.email,
+        role: vaultUser.role,
+        designation: vaultUser.designation,
+        schoolId: vaultUser.schoolId,
+        schoolName: vaultUser.schoolName || "Jai Arihant International School, Haldwani",
+      };
+      setCurrentUser(vaultSession as never);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("devgyan_user_session", JSON.stringify(vaultSession));
+        localStorage.setItem("devgyan_current_user", JSON.stringify(vaultSession));
+        localStorage.setItem("devgyan_session_profile_v1_" + vaultUser.schoolId, JSON.stringify(vaultUser));
+        window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("devgyan-staff-registry-updated"));
+      }
+      return { success: true, user: vaultSession };
+    }
     return { success: false, message: 'Invalid login credentials. Please check your ID and password.' };
   };
 
