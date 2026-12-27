@@ -634,8 +634,14 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-104', name: 'Ramesh Singh', designation: 'Campus Maintenance & Sanitation Staff', dept: 'Support & Sanitation', email: 'ramesh.support@arden.edu', phone: '+91 98765 11004', workload: 'Full Time', exp: '5 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-201', name: 'Campus Head', designation: 'Principal & Academic Head', dept: 'Administration', email: "principal@jaiarihant.edu", phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
-    { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant' },
+    { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
   ]);
+  const activeSchoolIdNorm = String(activeSchool?.id || '').trim().toLowerCase();
+  const schoolScopedStaff = (Array.isArray(staffList) ? staffList : []).filter((m: any) => {
+    const sid = String(m?.schoolId || '').trim().toLowerCase();
+    if (!activeSchoolIdNorm) return true;
+    return sid === activeSchoolIdNorm || sid.includes(activeSchoolIdNorm) || activeSchoolIdNorm.includes(sid);
+  });
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
@@ -992,7 +998,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
         schoolId={activeSchool.id}
         entityType="STAFF"
         title="Teacher & Staff Attendance Register & Session History"
-        entities={(Array.isArray(staffList) ? staffList : []).map((m: any) => ({ id: String(m?.employeeId || m?.id || m?.email || Math.random()), name: String(m?.name || m?.fullName || 'Staff'), meta: [m?.department || '', m?.role || m?.designation || ''].filter(Boolean).join(' • ') }))}
+        entities={schoolScopedStaff.map((m: any) => ({ id: String(m?.employeeId || m?.id || m?.email || Math.random()), name: String(m?.name || m?.fullName || 'Staff'), meta: [m?.department || '', m?.role || m?.designation || ''].filter(Boolean).join(' • ') }))}
       /></div>
     </div>
     </ConfidentialGuard>
