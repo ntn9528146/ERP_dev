@@ -243,7 +243,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               Inventory
             </Link>
             {isSuperAdmin && (
-                <Link href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"}>Root Cockpit</Link>
+                <a href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"} onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
             )}
           </nav>
 

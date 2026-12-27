@@ -192,7 +192,7 @@ export const Header: React.FC = () => {
             </div>
 
             <Link href="/faculty/studio" className="hover:text-cyan-400 transition-colors">CBSE Studio</Link>
-            <Link href="/admin/cockpit" className="hover:text-cyan-400 transition-colors">Root Cockpit</Link>
+            <a href="/admin/cockpit" className="hover:text-cyan-400 transition-colors" onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
           </nav>
 
           <div className="flex items-center gap-3">
