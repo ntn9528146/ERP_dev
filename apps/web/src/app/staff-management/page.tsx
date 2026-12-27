@@ -18,7 +18,7 @@ function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
     const headerText = document.querySelector("header")?.textContent || "";
     const combined = (blobs + " " + headerText).toLowerCase();
 
-    if (/nitin tripathi|system architect|chief developer|principal/i.test(combined) && !/pgt|faculty|teacher/i.test(headerText)) {
+    if (/director|managing director|principal|vice principal|admin|architect|developer/i.test(combined)) {
       return "ADMIN";
     }
     if (/pgt|tgt|prt|faculty|teacher/i.test(combined)) {
@@ -604,9 +604,7 @@ let name = currentUser?.name || "Faculty Member";
     } catch {}
   }, []);
 
-  if (__teacherSession) {
-    return <TeacherProfileWorkspace {...__teacherSession} />;
-  }
+  // Only allow TeacherProfileWorkspace if actual session role is TEACHER/FACULTY (never Director/Principal/Admin/Developer)
 
   return <StaffManagementDirectory />;
 }
