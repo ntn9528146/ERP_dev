@@ -23,7 +23,7 @@ export function middleware(req: NextRequest) {
   }
 
   // Hard-lock suspended schools across all modules (except /billing-locked & Architect)
-  if (billingStatus === "SUSPENDED" && role !== "ARCHITECT" && !pathname.startsWith("/billing-locked")) {
+  if (billingStatus === "SUSPENDED" && !["ARCHITECT", "SYSTEM_ARCHITECT", "CHIEF_DEVELOPER", "DEVELOPER", "SUPER_ADMIN", "ROOT"].includes(role) && !pathname.startsWith("/billing-locked")) {
     const url = req.nextUrl.clone();
     url.pathname = "/billing-locked";
     return NextResponse.redirect(url);
