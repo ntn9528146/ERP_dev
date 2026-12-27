@@ -574,10 +574,10 @@ const [__teacherSession, set__teacherSession] = React.useState<{
         (/meenakshi|pgt|faculty|teacher/i.test(headerText) || /"role"s*:s*"(TEACHER|FACULTY|PGT)"/i.test(joined));
 
       if (isTeacher) {
-    const { activeSchool: tenantSchool, currentUser: currentUser } = useTenant();
-    const activeSchool = tenantSchool;
-    const currentUser = currentUser;
-        let name = currentUser?.name || "Faculty Member";
+        const fallbackSession = (() => { try { return JSON.parse(window.localStorage.getItem('devgyan_session') || window.localStorage.getItem('devgyan_user') || '{}'); } catch { return {}; } })();
+        const currentUser = fallbackSession?.user || fallbackSession || {};
+        const activeSchool = { name: fallbackSession?.campusName || fallbackSession?.tenantName || 'Active School' };
+let name = currentUser?.name || "Faculty Member";
         let designation = currentUser?.designation || currentUser?.role || "TEACHER";
         let department = "Science";
         let email = currentUser?.email || "";
