@@ -100,6 +100,8 @@ export default function StudentManagementPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formTab, setFormTab] = useState<'academic' | 'personal' | 'parents' | 'residence'>('academic');
+  const [savingStudent, setSavingStudent] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -833,45 +835,43 @@ export default function StudentManagementPage() {
                     </div>
                   )}
 
-                  <div className="pt-4 flex justify-between items-center border-t border-gray-800">
+                  {saveMessage && (
+                    <div className={`rounded-lg border px-3 py-2 text-xs ${saveMessage.type === 'ok' ? 'border-emerald-500/40 bg-emerald-950/50 text-emerald-300' : 'border-rose-500/40 bg-rose-950/50 text-rose-300'}`}>
+                      {saveMessage.text}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-4 pt-4 mt-2 border-t border-gray-800">
                     <button
                       type="button"
-                      onClick={() => setShowModal(false)}
-                      className="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 font-semibold"
+                      disabled={savingStudent}
+                      onClick={() => { setShowModal(false); setSaveMessage(null); }}
+                      className="rounded-lg border border-gray-700 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 px-4 py-2 text-xs font-medium text-gray-300 transition-colors"
                     >
                       Cancel
                     </button>
-                    {formTab !== 'residence' ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (formTab === 'academic') setFormTab('personal');
-                          else if (formTab === 'personal') setFormTab('parents');
-                          else if (formTab === 'parents') setFormTab('residence');
-                        }}
-                        className="px-5 py-2 rounded-xl bg-cyan-500 text-black font-bold"
-                      >
-
-          {/* SAVE_STUDENT_DOSSIER_BTN_V3 */}
-          <button
-            type="button"
-            onClick={() => {
-              void handleSaveStudent({ preventDefault: () => {} } as unknown as React.FormEvent);
-            }}
-            className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white"
-          >
-            Save / Update Dossier
-          </button>
-                        Next Tab →
-                      </button>
-                    ) : (
+                    <div className="flex items-center gap-3">
                       <button
                         type="submit"
-                        className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-extrabold"
+                        disabled={savingStudent}
+                        className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors"
                       >
-                        {isEditing ? 'Update Dossier' : 'Save Student'}
+                        {savingStudent ? 'Saving...' : isEditing ? 'Update Dossier' : 'Save Dossier'}
                       </button>
-                    )}
+                      {formTab !== 'residence' && (
+                        <button
+                          type="button"
+                          disabled={savingStudent}
+                          onClick={() => {
+                            const order = ['academic', 'personal', 'parents', 'residence'] as const;
+                            const idx = order.indexOf(formTab);
+                            if (idx >= 0 && idx < order.length - 1) setFormTab(order[idx + 1]);
+                          }}
+                          className="rounded-lg border border-cyan-500/40 bg-cyan-950/60 hover:bg-cyan-900/70 disabled:opacity-50 px-4 py-2 text-xs font-semibold text-cyan-200 transition-colors"
+                        >
+                          Next Tab &rarr;
+                        </button>
+                      )}
+                    </div>
                   </div>
                   </form>
               </div>
