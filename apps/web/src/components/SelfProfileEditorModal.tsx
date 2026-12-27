@@ -85,7 +85,11 @@ export default function SelfProfileEditorModal({
     setName(cleanName);
     setDesignation(
       base?.designation ||
-        (lockedRole === "PRINCIPAL" ? "Principal & Head of Institution" : "Teacher / Faculty")
+        (["DIRECTOR", "MANAGING_DIRECTOR"].includes(String(lockedRole || "").toUpperCase())
+          ? "Director & Campus Leadership"
+          : lockedRole === "PRINCIPAL"
+            ? "Principal & Head of Institution"
+            : "Teacher / Faculty")
     );
     setDepartment(base?.department || (lockedRole === "PRINCIPAL" ? "Administration" : "Computer Science & AI"));
     setPhone(base?.phone || "");

@@ -37,11 +37,13 @@ export default function TokenProfileOnboarding({
   const [email, setEmail] = useState(initialEmail || "");
   const [phone, setPhone] = useState("");
   const [designation, setDesignation] = useState(
-    lockedRole === "PRINCIPAL"
-      ? "Principal & Head of Institution"
-      : lockedRole === "DEVELOPER" || lockedRole === "SUPER_ADMIN"
-        ? "System Architect"
-        : "PGT Faculty"
+    ["DIRECTOR", "MANAGING_DIRECTOR"].includes(String(lockedRole || "").toUpperCase())
+      ? "Director & Campus Leadership"
+      : lockedRole === "PRINCIPAL"
+        ? "Principal & Head of Institution"
+        : lockedRole === "DEVELOPER" || lockedRole === "SUPER_ADMIN"
+          ? "System Architect"
+          : "PGT Faculty"
   );
   const [department, setDepartment] = useState(
     facilities.isAuthority ? "Administration & Academic Leadership" : "Computer Science"
