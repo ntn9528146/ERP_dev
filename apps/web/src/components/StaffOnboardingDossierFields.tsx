@@ -1,5 +1,6 @@
 "use client";
 
+import CameraFileInput from "./CameraFileInput";
 import React, { useState } from "react";
 import {
   CBSE_SCHOOL_DEPARTMENTS,
