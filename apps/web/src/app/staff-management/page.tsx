@@ -773,16 +773,33 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
               />
               <select
                 value={selectedDept}
-                onChange={(e) => setSelectedDept(e.target.value)}
-                className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-300 focus:outline-none focus:border-cyan-400"
-              >
-                <option value="All">All Departments</option>
-                <option value="Computer Science">Computer Science & AI</option>
-                <option value="Mathematics">Mathematics</option>
-                <option value="Robotics">Robotics</option>
-                <option value="Administration">Administration</option>
-                <option value="Support">Support & Sanitation</option>
-              </select>
+                  onChange={(e) => setFormData({ ...formData, dept: e.target.value })}>
+                  <option value="All">All Departments</option>
+                  <option value="Computer Science & AI">Computer Science & AI</option>
+                  <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
+                  <option value="Mathematics & Computing">Mathematics & Computing</option>
+                  <option value="Science Department">Science Department</option>
+                  <option value="Physics & Applied Science">Physics & Applied Science</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology & Biotech">Biology & Biotech</option>
+                  <option value="English & Languages">English & Languages</option>
+                  <option value="Hindi & Sanskrit">Hindi & Sanskrit</option>
+                  <option value="Social Science & Humanities">Social Science & Humanities</option>
+                  <option value="Commerce & Economics">Commerce & Economics</option>
+                  <option value="Physical Education & Sports">Physical Education & Sports</option>
+                  <option value="Robotics & Embedded Systems">Robotics & Embedded Systems</option>
+                  <option value="Robotics & ATL Lab">Robotics & ATL Lab</option>
+                  <option value="Fine Arts & Music">Fine Arts & Music</option>
+                  <option value="Library & Resource Centre">Library & Resource Centre</option>
+                  <option value="Administration">Administration</option>
+                  <option value="Executive Management">Executive Management</option>
+                  <option value="Accounts & Finance">Accounts & Finance</option>
+                  <option value="Admissions & Front Office">Admissions & Front Office</option>
+                  <option value="Examination & ERP Cell">Examination & ERP Cell</option>
+                  <option value="Transport & Fleet Operations">Transport & Fleet Operations</option>
+                  <option value="Security & Campus Safety">Security & Campus Safety</option>
+                  <option value="Support & Sanitation">Support & Sanitation</option>
+                </select>
             </div>
             <div className="text-xs text-gray-400 font-mono">
               Staff Count: <strong className="text-cyan-400">{filteredStaff.length}</strong> members
@@ -888,16 +905,32 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
                       <label className="block text-gray-300 font-semibold mb-1">Department</label>
                       <select
                         value={formData.dept}
-                        onChange={(e) => setFormData({ ...formData, dept: e.target.value })}
-                        className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white"
-                      >
-                        <option>Computer Science & AI</option>
-                        <option>Mathematics & Computing</option>
-                        <option>Science Department</option>
-                        <option>Administration</option>
-                        <option>Accounts & Finance</option>
-                        <option>Support & Sanitation</option>
-                      </select>
+                  onChange={(e) => setFormData({ ...formData, dept: e.target.value })}>
+                  <option value="Computer Science & AI">Computer Science & AI</option>
+                  <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
+                  <option value="Mathematics & Computing">Mathematics & Computing</option>
+                  <option value="Science Department">Science Department</option>
+                  <option value="Physics & Applied Science">Physics & Applied Science</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology & Biotech">Biology & Biotech</option>
+                  <option value="English & Languages">English & Languages</option>
+                  <option value="Hindi & Sanskrit">Hindi & Sanskrit</option>
+                  <option value="Social Science & Humanities">Social Science & Humanities</option>
+                  <option value="Commerce & Economics">Commerce & Economics</option>
+                  <option value="Physical Education & Sports">Physical Education & Sports</option>
+                  <option value="Robotics & Embedded Systems">Robotics & Embedded Systems</option>
+                  <option value="Robotics & ATL Lab">Robotics & ATL Lab</option>
+                  <option value="Fine Arts & Music">Fine Arts & Music</option>
+                  <option value="Library & Resource Centre">Library & Resource Centre</option>
+                  <option value="Administration">Administration</option>
+                  <option value="Executive Management">Executive Management</option>
+                  <option value="Accounts & Finance">Accounts & Finance</option>
+                  <option value="Admissions & Front Office">Admissions & Front Office</option>
+                  <option value="Examination & ERP Cell">Examination & ERP Cell</option>
+                  <option value="Transport & Fleet Operations">Transport & Fleet Operations</option>
+                  <option value="Security & Campus Safety">Security & Campus Safety</option>
+                  <option value="Support & Sanitation">Support & Sanitation</option>
+                </select>
                     </div>
                   </div>
 
