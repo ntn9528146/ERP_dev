@@ -448,6 +448,16 @@ function FacultyWorkspaceScreen() {
       if (name && typeof setPhotoName === "function") setPhotoName(name);
     }}
   />
+<div className="mt-2">
+  <CameraFileInput
+    label="Live Camera Capture"
+    accept="image/*"
+    onSelect={({ name, dataUrl }) => {
+      if (dataUrl && typeof setPhotoData === "function") setPhotoData(dataUrl);
+      if (name && typeof setPhotoName === "function") setPhotoName(name);
+    }}
+  />
+</div>
 </div>
                     <div className="text-[11px] text-slate-400">{experienceLetterName || "No file selected"}</div>
                   </div>
