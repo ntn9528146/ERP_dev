@@ -96,6 +96,37 @@ export const StaffOnboardingDossierFields: React.FC<Props> = ({
         onChange={(e) => handlePick(e, cb)}
         className="block w-full min-w-0 text-xs text-slate-300 file:mr-2.5 file:rounded-md file:border-0 file:bg-sky-600 hover:file:bg-sky-500 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white cursor-pointer"
       />
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-doc-camera-btn="1"
+          onClick={() => {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+            input.capture = "environment";
+            input.onchange = (ev: Event) => {
+              const target = ev.target as HTMLInputElement | null;
+              const file = target?.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                cb({
+                  name: file.name || `camera-${Date.now()}.jpg`,
+                  type: file.type || "image/jpeg",
+                  size: file.size || 0,
+                  dataUrl: String(reader.result || ""),
+                });
+              };
+              reader.readAsDataURL(file);
+            };
+            input.click();
+          }}
+          className="rounded-lg border border-cyan-500/40 bg-cyan-950/80 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-900"
+        >
+          Camera
+        </button>
+      </div>
 
       {doc ? (
         <div className="flex items-center gap-2 rounded-lg bg-slate-950/70 px-2.5 py-1.5 border border-slate-800">

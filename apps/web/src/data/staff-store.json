@@ -1,5 +1,24 @@
 [
   {
+    "id": "DG-STF-372",
+    "name": "Dinesh Arihnat",
+    "designation": "Teacher / Faculty",
+    "dept": "Computer Science & AI",
+    "email": "",
+    "phone": "123",
+    "workload": "20 Hrs/Wk",
+    "exp": "2 Yrs",
+    "status": "On Duty",
+    "schoolId": "jai-arihant-haldwani",
+    "tenantSchool": "Jai Arihant International School, Haldwani",
+    "staffCode": "DG-STF-812",
+    "schoolName": "Jai Arihant International School, Haldwani",
+    "grossSalary": 0,
+    "deductions": 0,
+    "payrollStatus": "Draft",
+    "updatedAt": "2026-12-28T07:25:04.865Z"
+  },
+  {
     "id": "DG-STF-989",
     "name": "ramesh",
     "designation": "Teacher / Faculty",
@@ -13,10 +32,10 @@
     "tenantSchool": "Delhi Public School (Nainital)",
     "staffCode": "DG-STF-596",
     "schoolName": "Delhi Public School (Nainital)",
-    "grossSalary": 0,
+    "grossSalary": 50000,
     "deductions": 0,
     "payrollStatus": "Draft",
-    "updatedAt": "2026-12-28T06:35:29.145Z"
+    "updatedAt": "2026-12-28T07:16:15.733Z"
   },
   {
     "id": "DG-STF-826",

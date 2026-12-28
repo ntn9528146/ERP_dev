@@ -15,8 +15,17 @@ interface PayrollRow {
   dept?: string;
   grossSalary?: number;
   deductions?: number;
+  deductionMode?: "auto" | "manual";
   payrollStatus?: string;
   schoolId?: string;
+}
+
+function calcIndustryDeduction(gross: number): { epf: number; total: number } {
+  const safeGross = Math.max(0, Number(gross) || 0);
+  // Standard Indian payroll benchmark: 50% basic assumption for EPF cap check, 12% EPF capped at ₹1,800
+  const assumedBasic = safeGross * 0.5;
+  const epf = safeGross > 0 ? Math.min(1800, Math.round(assumedBasic * 0.12)) : 0;
+  return { epf, total: epf };
 }
 
 export default function StaffPayrollPage() {
@@ -26,6 +35,7 @@ export default function StaffPayrollPage() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [grossSalary, setGrossSalary] = useState<string>("0");
   const [deductions, setDeductions] = useState<string>("0");
+  const [deductionMode, setDeductionMode] = useState<"auto" | "manual">("auto");
   const [payrollStatus, setPayrollStatus] = useState<string>("Approved");
   const [saving, setSaving] = useState(false);
 
@@ -40,14 +50,19 @@ export default function StaffPayrollPage() {
       setRows(list);
       if (list.length > 0) {
         const current = list.find((r) => r.id === selectedId) || list[0];
+        const g = Number(current.grossSalary ?? 0);
+        const mode: "auto" | "manual" = current.deductionMode === "manual" ? "manual" : "auto";
+        const autoDed = calcIndustryDeduction(g).total;
         setSelectedId(current.id);
-        setGrossSalary(String(current.grossSalary ?? 0));
-        setDeductions(String(current.deductions ?? 0));
+        setGrossSalary(String(g));
+        setDeductionMode(mode);
+        setDeductions(String(mode === "manual" ? Number(current.deductions ?? autoDed) : autoDed));
         setPayrollStatus(current.payrollStatus || "Draft");
       } else {
         setSelectedId("");
         setGrossSalary("0");
         setDeductions("0");
+        setDeductionMode("auto");
       }
     } catch {
       setRows([]);
@@ -65,10 +80,32 @@ export default function StaffPayrollPage() {
     setSelectedId(id);
     const emp = rows.find((r) => r.id === id);
     if (emp) {
-      setGrossSalary(String(emp.grossSalary ?? 0));
-      setDeductions(String(emp.deductions ?? 0));
+      const g = Number(emp.grossSalary ?? 0);
+      const mode: "auto" | "manual" = emp.deductionMode === "manual" ? "manual" : "auto";
+      const autoDed = calcIndustryDeduction(g).total;
+      setGrossSalary(String(g));
+      setDeductionMode(mode);
+      setDeductions(String(mode === "manual" ? Number(emp.deductions ?? autoDed) : autoDed));
       setPayrollStatus(emp.payrollStatus || "Draft");
     }
+  };
+
+  const handleGrossChange = (val: string) => {
+    setGrossSalary(val);
+    if (deductionMode === "auto") {
+      setDeductions(String(calcIndustryDeduction(Number(val) || 0).total));
+    }
+  };
+
+  const handleDeductionChange = (val: string) => {
+    setDeductionMode("manual");
+    setDeductions(val);
+  };
+
+  const handleResetAutoDeduction = () => {
+    const autoDed = calcIndustryDeduction(Number(grossSalary) || 0).total;
+    setDeductionMode("auto");
+    setDeductions(String(autoDed));
   };
 
   const handleSaveSalary = async (e: React.FormEvent) => {
@@ -84,6 +121,7 @@ export default function StaffPayrollPage() {
           schoolId,
           grossSalary: Number(grossSalary) || 0,
           deductions: Number(deductions) || 0,
+          deductionMode,
           payrollStatus,
         }),
       });
@@ -96,32 +134,43 @@ export default function StaffPayrollPage() {
 
   const grossNum = Number(grossSalary) || 0;
   const dedNum = Number(deductions) || 0;
+  const autoBreakdown = calcIndustryDeduction(grossNum);
   const netPayable = Math.max(0, grossNum - dedNum);
 
   return (
     <ConfidentialGuard>
       <div className="min-h-screen bg-[#030712] text-white py-8 px-6">
         <div className="max-w-7xl mx-auto space-y-6">
-          <div className="border-b border-gray-800 pb-4">
-            <span className="text-xs font-mono text-cyan-400">TENANT ISOLATED • {schoolId}</span>
-            <h1 className="text-2xl font-bold mt-1">Staff & Payroll Engine — {activeSchool?.name}</h1>
+          <div className="border-b border-gray-800 pb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span className="text-xs font-mono text-cyan-400">TENANT ISOLATED • {schoolId}</span>
+              <h1 className="text-2xl font-bold mt-1">Staff & Payroll Engine — {activeSchool?.name}</h1>
+            </div>
+            <div className="text-xs font-mono text-slate-400">
+              Industry Auto EPF (12% capped): ₹{autoBreakdown.epf.toLocaleString("en-IN")} • Mode: {deductionMode.toUpperCase()}
+            </div>
           </div>
 
-          <form onSubmit={handleSaveSalary} className="grid grid-cols-1 md:grid-cols-5 gap-3 rounded-xl border border-gray-800 bg-[#0B1120] p-4 text-xs">
+          <form onSubmit={handleSaveSalary} className="grid grid-cols-1 md:grid-cols-6 gap-3 rounded-xl border border-gray-800 bg-[#0B1120] p-4 text-xs">
             <select value={selectedId} onChange={(e) => handleSelectEmployee(e.target.value)} className="rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white">
               {rows.length === 0 && <option value="">No registered staff in this school</option>}
               {rows.map((r) => (
                 <option key={r.id} value={r.id}>{r.fullName || r.name} ({r.staffCode || r.id})</option>
               ))}
             </select>
-            <input type="number" min="0" value={grossSalary} onChange={(e) => setGrossSalary(e.target.value)} placeholder="Gross Salary" className="rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white" />
-            <input type="number" min="0" value={deductions} onChange={(e) => setDeductions(e.target.value)} placeholder="Deductions" className="rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white" />
+            <input type="number" min="0" value={grossSalary} onChange={(e) => handleGrossChange(e.target.value)} placeholder="Gross Salary" className="rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white" />
+            <div className="flex gap-1.5">
+              <input type="number" min="0" value={deductions} onChange={(e) => handleDeductionChange(e.target.value)} placeholder="Deductions" className="w-full rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white" />
+              <button type="button" onClick={handleResetAutoDeduction} className="shrink-0 rounded-lg border border-cyan-500/40 bg-cyan-950/70 px-2.5 py-2 font-semibold text-cyan-200 hover:bg-cyan-900">
+                Auto
+              </button>
+            </div>
             <select value={payrollStatus} onChange={(e) => setPayrollStatus(e.target.value)} className="rounded-lg border border-gray-700 bg-slate-950 px-3 py-2 text-white">
               <option value="Draft">Draft</option>
               <option value="Approved">Approved</option>
               <option value="Paid">Paid</option>
             </select>
-            <button type="submit" disabled={saving || !selectedId} className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-2 font-bold text-white">
+            <button type="submit" disabled={saving || !selectedId} className="md:col-span-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-2 font-bold text-white">
               {saving ? "Updating..." : "Update Salary"}
             </button>
           </form>
@@ -145,7 +194,7 @@ export default function StaffPayrollPage() {
                 ) : (
                   rows.map((r) => {
                     const g = Number(r.grossSalary ?? 0);
-                    const d = Number(r.deductions ?? 0);
+                    const d = r.deductionMode === "manual" ? Number(r.deductions ?? 0) : calcIndustryDeduction(g).total;
                     return (
                       <tr key={r.id} onClick={() => handleSelectEmployee(r.id)} className="cursor-pointer hover:bg-gray-800/30">
                         <td className="py-3 px-4 font-mono text-cyan-400">{r.staffCode || r.id}</td>
