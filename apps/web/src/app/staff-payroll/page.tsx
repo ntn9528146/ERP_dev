@@ -265,6 +265,7 @@ export default function StaffPayrollPage() {
   const [viewingSlip, setViewingSlip] = useState<PayrollRecord | null>(null);
   const [showRunPayrollModal, setShowRunPayrollModal] = useState(false);
 
+  // STRICT_PAYROLL_TENANT_SYNC
   useEffect(() => {
     const saved = loadPayrollArchive();
     if (saved.length > 0) setPayrollArchive(saved);

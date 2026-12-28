@@ -1,6 +1,7 @@
 "use client";
 
-
+import { FULL_SCHOOL_DEPARTMENTS, readUnifiedStaff, syncStaffWithApi, upsertUnifiedStaff } from "../../lib/schoolDirectorySync";
+import CameraFileInput from "../../components/CameraFileInput";
 function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
   if (typeof window === "undefined") return "ADMIN";
   try {
@@ -412,82 +413,14 @@ function FacultyWorkspaceScreen() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <label className="block text-slate-400 mb-1">Full Name *</label>
-                    <input value={userName} onChange={(e) => setUserName(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+                    <input
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
                   </div>
                   <div>
-                    <label className="block text-slate-400 mb-1">Designation *</label>
-                    <input value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Department</label>
-                    <select value={department} onChange={(e) => setDepartment(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white">
-                      {!DEPARTMENTS.includes(department) && department ? (
-                        <option value={department}>{department}</option>
-                      ) : null}
-                      {DEPARTMENTS.map((d) => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Phone Number *</label>
-                    <input value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Official Email</label>
-                    <input value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Qualification</label>
-                    <input value={qualification} onChange={(e) => setQualification(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Workload</label>
-                    <input value={workload} onChange={(e) => setWorkload(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Experience</label>
-                    <input value={experience} onChange={(e) => setExperience(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Joining Date</label>
-                    <input type="date" value={joiningDate} onChange={(e) => setJoiningDate(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-400 mb-1">Emergency Contact</label>
-                    <input value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="+91 ..." className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-slate-400 mb-1">Residential Address</label>
-                    <textarea rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full address" className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2">
-                    <div className="font-semibold text-slate-200">Teacher Photo (JPG, PNG, WEBP)</div>
-                    <input type="file" accept="image/*" onChange={(e) => handleDocPick(e, setPhotoName, true)} className="block w-full text-[11px] text-slate-300" />
-                    <div className="text-[11px] text-slate-400">{photoName || "No file selected"}</div>
-                    {photoData ? <img src={photoData} alt="Teacher" className="h-16 w-16 rounded-lg object-cover border border-slate-700" /> : null}
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2">
-                    <div className="font-semibold text-slate-200">Resume / CV (PDF, DOC, DOCX, Image)</div>
-                    <input type="file" accept=".pdf,.doc,.docx,image/*" onChange={(e) => handleDocPick(e, setResumeName)} className="block w-full text-[11px] text-slate-300" />
-                    <div className="text-[11px] text-slate-400">{resumeName || "No file selected"}</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2">
-                    <div className="font-semibold text-slate-200">ID Proof (Aadhaar / PAN)</div>
-                    <input type="file" accept=".pdf,image/*" onChange={(e) => handleDocPick(e, setIdProofName)} className="block w-full text-[11px] text-slate-300" />
-                    <div className="text-[11px] text-slate-400">{idProofName || "No file selected"}</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2">
-                    <div className="font-semibold text-slate-200">Highest Degree / Certificate</div>
-                    <input type="file" accept=".pdf,image/*" onChange={(e) => handleDocPick(e, setDegreeName)} className="block w-full text-[11px] text-slate-300" />
-                    <div className="text-[11px] text-slate-400">{degreeName || "No file selected"}</div>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2 text-xs">
-                    <div className="font-semibold text-white">Experience Letter (PDF / JPG / PNG)</div>
+                    <label className="block text-slate-400 mb-1">Experience Letter (PDF / JPG / PNG)</label>
                     <input
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
@@ -497,23 +430,23 @@ function FacultyWorkspaceScreen() {
                         const reader = new FileReader();
                         reader.onload = () => {
                           try {
-                            const key = `devgyan_exp_letter_${currentUser?.id || currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
+                            const key = `devgyan_exp_letter_${currentUser?.id || "user"}_${activeSchool?.id || "school"}`;
                             localStorage.setItem(key, JSON.stringify({ name: f.name, dataUrl: reader.result, updatedAt: new Date().toISOString() }));
                             setExperienceLetterName(f.name);
                           } catch {}
                         };
                         reader.readAsDataURL(f);
                       }}
-                      className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500" />
+                      className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
+                    />
                     <div className="text-[11px] text-slate-400">{experienceLetterName || "No file selected"}</div>
                   </div>
                 </div>
-              )}
+              ) : null}
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
                 <button type="button" onClick={() => setEditingProfile(false)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancel</button>
-                <button type="submit" className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">
-      Save Changes</button>
+                <button type="submit" className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">Save Changes</button>
               </div>
             </form>
           </div>
@@ -688,6 +621,40 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
 
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
   const targetSchoolId = isSuperAdmin ? activeSchool.id : (currentUser?.schoolId || activeSchool.id);
+  /* HYDRATE_API_STAFF_V1 */
+  React.useEffect(() => {
+    let active = true;
+    const sid = String(targetSchoolId || "").trim().toLowerCase();
+    if (!sid) return;
+    (async () => {
+      try {
+        const res = await fetch(`/api/staff?schoolId=${encodeURIComponent(sid)}&tenant=${encodeURIComponent(activeSchool?.name || "")}`, { cache: "no-store" });
+        const json = await res.json().catch(() => null);
+        if (active && json?.success && Array.isArray(json.data) && json.data.length > 0) {
+          setStaffList((prev) => {
+            const map = new Map<string, StaffMember>();
+            for (const item of prev) map.set(item.id, item);
+            for (const row of json.data) {
+              map.set(row.id, {
+                id: row.id,
+                name: row.name || row.fullName || "Staff",
+                designation: row.designation || "Teacher / Faculty",
+                dept: row.dept || row.department || "Administration",
+                email: row.email || "",
+                phone: row.phone || "",
+                workload: row.workload || "20 Hrs/Wk",
+                exp: row.exp || row.experience || "2 Yrs",
+                status: (row.status === "On Leave" || row.status === "Relieved" ? row.status : "On Duty"),
+                schoolId: row.schoolId || sid,
+              });
+            }
+            return Array.from(map.values());
+          });
+        }
+      } catch {}
+    })();
+    return () => { active = false; };
+  }, [targetSchoolId, activeSchool?.name]);
 
   // Strict School Isolation
   const filteredStaff = staffList.filter((s) => {
@@ -729,7 +696,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     setShowModal(true);
   };
 
-  const handleSaveStaff = (e: React.FormEvent) => {
+  const handleSaveStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone) {
       alert('Staff Name and Contact Phone are required!');
@@ -744,7 +711,17 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
         ...formData,
         schoolId: targetSchoolId,
       };
-      setStaffList([newStaff, ...staffList]);
+      const nextList = [newStaff, ...staffList];
+      setStaffList(nextList);
+      try {
+        localStorage.setItem("devgyan_staff_records_v1", JSON.stringify(nextList));
+        await fetch("/api/staff", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...newStaff, tenantSchool: activeSchool?.name, schoolId: targetSchoolId }),
+        });
+        window.dispatchEvent(new CustomEvent("devgyan:staff-updated", { detail: { schoolId: targetSchoolId } }));
+      } catch {}
     }
     setShowModal(false);
   };
