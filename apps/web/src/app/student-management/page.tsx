@@ -6,6 +6,8 @@ import React, { useState, useEffect } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ALL_CBSE_CLASSES } from '../../lib/academicCurriculum';
 import ConfidentialGuard from '../../components/ConfidentialGuard';
+
+import { canonicalSchoolKey } from '../../lib/tenantKey';
 import {
   generateRegistrationNumber,
   getCurrentSessionYear,
@@ -136,10 +138,19 @@ export default function StudentManagementPage() {
   const fetchStudents = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/students?tenant=${encodeURIComponent(currentSchoolName)}`);
+      const res = await fetch(`/api/students?tenant=${encodeURIComponent(currentSchoolName)}&schoolId=${encodeURIComponent(canonicalSchoolKey(currentSchoolName))}`);
       const json = await res.json();
-      if (json.success && json.data) {
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
         setStudents(json.data);
+      } else {
+        const key = canonicalSchoolKey(currentSchoolName);
+        try {
+          const cached = localStorage.getItem("devgyan_students_" + key);
+          if (cached) setStudents(JSON.parse(cached));
+          else if (json.success && Array.isArray(json.data)) setStudents(json.data);
+        } catch {
+          if (json.success && Array.isArray(json.data)) setStudents(json.data);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -229,7 +240,8 @@ export default function StudentManagementPage() {
     const effectivePrimary = primaryContact.trim() || formData.guardianPhone.trim();
 
     const payload = {
-      ...(isEditing ? { id: editingId } : { tenantSchool: currentSchoolName }),
+      ...(isEditing ? { id: editingId } : { tenantSchool: currentSchoolName,
+      schoolId: canonicalSchoolKey(currentSchoolName) }),
       ...formData,
       guardianPhone: effectivePrimary,
       primaryContact: effectivePrimary,
@@ -249,11 +261,12 @@ export default function StudentManagementPage() {
       });
       const data = await res.json();
       if (data.success && data.data) {
-        if (isEditing) {
-          setStudents(students.map((st) => (st.id === editingId ? data.data : st)));
-        } else {
-          setStudents([data.data, ...students]);
-        }
+        const key = canonicalSchoolKey(currentSchoolName);
+        const nextList = isEditing
+          ? students.map((st) => (st.id === editingId ? data.data : st))
+          : [data.data, ...students];
+        setStudents(nextList);
+        try { localStorage.setItem("devgyan_students_" + key, JSON.stringify(nextList)); } catch {}
         setShowModal(false);
       }
     } catch (err) {
