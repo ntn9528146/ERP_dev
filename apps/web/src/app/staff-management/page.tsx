@@ -439,6 +439,16 @@ function FacultyWorkspaceScreen() {
                       }}
                       className="block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:px-2.5 py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-cyan-500"
                     />
+<div className="mt-2">
+  <CameraFileInput
+    label="Live Camera Capture"
+    accept="image/*"
+    onSelect={({ name, dataUrl }) => {
+      if (dataUrl && typeof setPhotoData === "function") setPhotoData(dataUrl);
+      if (name && typeof setPhotoName === "function") setPhotoName(name);
+    }}
+  />
+</div>
                     <div className="text-[11px] text-slate-400">{experienceLetterName || "No file selected"}</div>
                   </div>
                 </div>
