@@ -23,6 +23,8 @@ import SelfAttendanceGeoModal from "@/components/SelfAttendanceGeoModal";
 
 interface Props {
   schoolId: string;
+  selectedClass?: string;
+  classStudents?: Array<{ id?: string; srNo?: string; admissionNo?: string; name?: string; className?: string; class?: string }>;
   entityType: AttendanceEntityType;
   title: string;
   entities: AttendanceEntity[];
@@ -42,7 +44,7 @@ export default function AttendanceRegisterPanel({
   entityType,
   title,
   entities,
-}: Props) {
+  selectedClass, classStudents }: Props) {
   const { currentUser } = useTenant();
 
   const actor: AuditActor | null = currentUser
@@ -72,18 +74,40 @@ export default function AttendanceRegisterPanel({
     setData(loadSessionAttendance(schoolId, entityType, session));
   }, [schoolId, entityType, session]);
 
+
+  const matchesSelectedClassRoster = (row: any) => {
+    if (entityType !== "STUDENT") return true;
+    const sel = String(selectedClass || "").trim().toLowerCase();
+    if (!sel || sel === "all" || sel.startsWith("all classes")) return true;
+    const roster = Array.isArray(classStudents) ? classStudents : [];
+    const rosterIds = new Set(
+      roster.flatMap((st: any) => [st?.id, st?.srNo, st?.admissionNo].filter(Boolean).map((v: any) => String(v).toLowerCase()))
+    );
+    const rosterNames = new Set(
+      roster.map((st: any) => String(st?.name || "").trim().toLowerCase()).filter(Boolean)
+    );
+    const rowIds = [row?.studentId, row?.id, row?.srNo, row?.admissionNo].filter(Boolean).map((v: any) => String(v).toLowerCase());
+    const rowName = String(row?.name || "").trim().toLowerCase();
+    const rowClass = String(row?.className || row?.class || row?.grade || "").trim().toLowerCase();
+    if (rosterIds.size > 0 || rosterNames.size > 0) {
+      return rowIds.some((id) => rosterIds.has(id)) || (rowName && rosterNames.has(rowName));
+    }
+    return rowClass ? rowClass.includes(sel) || sel.includes(rowClass) : false;
+  };
+
   const monthPrefix = selectedDate.slice(0, 7);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return entities;
-    return entities.filter(
+    const classScoped = entityType === "STUDENT" ? entities.filter((r: any) => matchesSelectedClassRoster(r)) : entities;
+    if (!q) return classScoped;
+    return classScoped.filter(
       (e) =>
         e.name.toLowerCase().includes(q) ||
         e.id.toLowerCase().includes(q) ||
         String(e.meta || "").toLowerCase().includes(q)
     );
-  }, [entities, search]);
+  }, [entities, search, entityType, selectedClass, classStudents]);
 
   const commitCell = (
     entityId: string,
@@ -232,6 +256,7 @@ export default function AttendanceRegisterPanel({
     a.click();
     URL.revokeObjectURL(url);
   };
+
 
   return (
     <div className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1120] p-5 text-slate-100 space-y-4">

@@ -339,6 +339,13 @@ export default function StudentManagementPage() {
             >
               + Register New Student
             </button>
+          <button
+            type="button"
+            onClick={() => setShowBulkAiIntake(true)}
+            className="rounded-xl border border-cyan-500/60 bg-cyan-950/60 px-4 py-2.5 text-sm font-semibold text-cyan-200 hover:bg-cyan-900/60"
+          >
+            Bulk AI / Camera Import
+          </button>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-900/40 p-3.5 rounded-xl border border-gray-800">
@@ -896,10 +903,10 @@ export default function StudentManagementPage() {
         </div>
       
       <AttendanceRegisterPanel
-        schoolId={'jai-arihant-haldwani'}
+        schoolId={schoolId}
         entityType="STUDENT"
         title="Student Attendance Register & Session History"
-        entities={(Array.isArray(students) ? students : []).map((st: any) => ({ id: String(st?.admissionNo || st?.rollNo || st?.id || st?.email || Math.random()), name: String(st?.name || st?.fullName || 'Student'), meta: [st?.className || st?.class || '', st?.section || ''].filter(Boolean).join(' ') }))}
+        entities={(Array.isArray(filteredStudents) ? filteredStudents : []).map((st: any) => ({ id: String(st?.admissionNo || st?.rollNo || st?.id || st?.email || Math.random()), name: String(st?.name || st?.fullName || 'Student'), meta: [st?.className || st?.class || st?.grade || '', st?.section || ''].map((v: any) => String(v || '').trim()).filter(Boolean).join(' - ') }))}
       />
     </div>
 <BulkAiIntakeModal open={showBulkAiIntake} onClose={() => setShowBulkAiIntake(false)} targetType="students" schoolId={String(activeSchool?.id || schoolId || "default")} schoolName={String(activeSchool?.name || "Campus")} onCommitted={() => { window.location.reload(); }} />
