@@ -1,5 +1,6 @@
 "use client";
 
+import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import DossierUploadField, { UploadedDocItem } from "../../components/DossierUploadField";
 import AttendanceRegisterPanel from "@/components/AttendanceRegisterPanel";
 import React, { useState, useEffect } from 'react';
@@ -82,6 +83,8 @@ export default function StudentManagementPage() {
   });
   const { activeSchool, currentUser } = useTenant();
   const [students, setStudents] = useState<FullStudent[]>([]);
+  const [showBulkAiIntake, setShowBulkAiIntake] = useState(false);
+  const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
 
   const initialSession = getCurrentSessionYear();
   const [sessionYear, setSessionYear] = useState<string>(initialSession);
@@ -899,6 +902,7 @@ export default function StudentManagementPage() {
         entities={(Array.isArray(students) ? students : []).map((st: any) => ({ id: String(st?.admissionNo || st?.rollNo || st?.id || st?.email || Math.random()), name: String(st?.name || st?.fullName || 'Student'), meta: [st?.className || st?.class || '', st?.section || ''].filter(Boolean).join(' ') }))}
       />
     </div>
+<BulkAiIntakeModal open={showBulkAiIntake} onClose={() => setShowBulkAiIntake(false)} targetType="students" schoolId={String(activeSchool?.id || schoolId || "default")} schoolName={String(activeSchool?.name || "Campus")} onCommitted={() => { window.location.reload(); }} />
     </ConfidentialGuard>
   );
 }

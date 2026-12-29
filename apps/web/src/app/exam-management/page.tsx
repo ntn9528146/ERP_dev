@@ -1,5 +1,6 @@
 "use client";
 
+import ReportCardTab from "../../components/ReportCardTab";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTenant } from "../../context/TenantContext";
 import ExamSchedulerModal from "../../components/ExamSchedulerModal";
@@ -37,6 +38,11 @@ const DEFAULT_CONFIG: SchedulerConfig = {
 };
 
 export default function ExamManagementPage() {
+  const [isScheduleOpen, setIsScheduleOpen] = React.useState(false);
+  const tenantCtx = typeof useTenant === "function" ? (useTenant as any)() : undefined;
+  const currentUser = (tenantCtx as any)?.user || (tenantCtx as any)?.currentUser || null;
+  const [activeWorkspaceTab, setActiveWorkspaceTab] = React.useState<"SCHEDULE" | "MATRIX" | "SEATING" | "DUTY" | "REPORT_CARDS">("SCHEDULE");
+  const [showScheduleDetails, setShowScheduleDetails] = React.useState(false);
   const { activeSchool } = useTenant();
 
   const initialSeed = useMemo(() => generateExamSchedule(DEFAULT_CONFIG), []);
@@ -118,7 +124,7 @@ export default function ExamManagementPage() {
 
     downloadWordDoc(
       `Datesheet-${label.replace(/\s+/g, "-")}.doc`,
-      `<div style="text-align:center;"><h2 style="margin:0;">${activeSchool.name.toUpperCase()}</h2><h3 style="margin:4px 0;">DATESHEET OF ${config.examTitle.toUpperCase()} (${label})</h3><p style="margin:2px 0;"><strong>TIMING:</strong> ${timingText}</p></div><table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;"><thead><tr><th style="border:1px solid #000;padding:5px;background:#e2e8f0;">DATE</th><th style="border:1px solid #000;padding:5px;background:#e2e8f0;">DAY</th>${ths}</tr></thead><tbody>${trs}</tbody></table><div style="margin-top:12px;font-size:11px;"><strong>NOTE:</strong><br/>1. School morning Time as usual.<br/>2. School ID Card must be carried on the day of examination.<br/>3. Unauthorized materials are prohibited.</div>`
+      `<div style="text-align:center;"><h2 style="margin:0;">${activeSchool.name.toUpperCase()}</h2><h3 style="margin:4px 0;">DATESHEET OF ${config.examTitle.toUpperCase()} (${label})</h3><p style="margin:2px 0;"><strong>TIMING:</strong> ${timingText}</p></div>{isScheduleOpen && (<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;"><thead><tr><th style="border:1px solid #000;padding:5px;background:#e2e8f0;">DATE</th><th style="border:1px solid #000;padding:5px;background:#e2e8f0;">DAY</th>${ths}</tr></thead><tbody>${trs}</tbody></table><div style="margin-top:12px;font-size:11px;"><strong>NOTE:</strong><br/>1. School morning Time as usual.<br/>2. School ID Card must be carried on the day of examination.<br/>3. Unauthorized materials are prohibited.</div>`
     );
   };
 
@@ -154,7 +160,20 @@ export default function ExamManagementPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#071122] px-4 py-3">
+        <div className="text-xs text-slate-300">
+          Exam Schedule, Date Sheet Matrix, Seating Chart &amp; Duty List
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsScheduleOpen((v) => !v)}
+          className="rounded-lg border border-cyan-500/40 bg-cyan-950/70 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-900"
+        >
+          {isScheduleOpen ? "Hide Exam Schedule Sheet" : "Open Detailed Schedule / Seating / Duty"}
+        </button>
+      </div>
+    <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowSchedulerModal(true)}
@@ -218,7 +237,7 @@ export default function ExamManagementPage() {
             ))}
           </div>
 
-          {activeTab === "DATESHEET" && (
+          {isScheduleOpen && activeTab === "DATESHEET" && (
             <select
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
@@ -232,7 +251,7 @@ export default function ExamManagementPage() {
           )}
         </div>
 
-        {activeTab === "DATESHEET" && (
+        {isScheduleOpen && activeTab === "DATESHEET" && (
           <div className="overflow-x-auto rounded-2xl border border-gray-800 bg-[#0B1120]">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#030712] text-gray-400 font-mono uppercase text-[11px] border-b border-gray-800">
@@ -257,11 +276,10 @@ export default function ExamManagementPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
-        )}
-
-        {activeTab === "MATRIX" && (
+          </table>
+        </div>
+      )}
+        {isScheduleOpen && activeTab === "MATRIX" && (
           <div className="bg-white text-black rounded-2xl p-6 shadow-xl overflow-x-auto">
             <div className="text-center mb-4">
               <h2 className="text-xl font-extrabold text-[#002060]">{activeSchool.name.toUpperCase()}</h2>
@@ -331,7 +349,7 @@ export default function ExamManagementPage() {
           </div>
         )}
 
-        {activeTab === "DUTY" && (
+        {isScheduleOpen && activeTab === "DUTY" && (
           <div className="space-y-4">
             <div className="flex items-center justify-center gap-3 print:hidden">
               <button
@@ -406,6 +424,18 @@ export default function ExamManagementPage() {
           saveExamSchedule(payload);
         }}
       />
+      <div className="mt-8">
+        
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setActiveWorkspaceTab("SCHEDULE")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${activeWorkspaceTab === "SCHEDULE" ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-200 border border-slate-700"}`}>Detailed Schedule</button>
+        <button type="button" onClick={() => setActiveWorkspaceTab("MATRIX")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${activeWorkspaceTab === "MATRIX" ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-200 border border-slate-700"}`}>Date Sheet Matrix</button>
+        <button type="button" onClick={() => setActiveWorkspaceTab("SEATING")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${activeWorkspaceTab === "SEATING" ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-200 border border-slate-700"}`}>Seating Chart</button>
+        <button type="button" onClick={() => setActiveWorkspaceTab("DUTY")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${activeWorkspaceTab === "DUTY" ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-200 border border-slate-700"}`}>Duty List</button>
+        <button type="button" onClick={() => setActiveWorkspaceTab("REPORT_CARDS")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${activeWorkspaceTab === "REPORT_CARDS" ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-200 border border-slate-700"}`}>Report Cards</button>
+      </div>
+      {activeWorkspaceTab === "REPORT_CARDS" && <ReportCardTab tenant={tenantCtx} sessionUser={currentUser} />}
+    
+      </div>
     </div>
   );
 }

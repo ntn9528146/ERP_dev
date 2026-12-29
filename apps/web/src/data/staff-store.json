@@ -13,10 +13,10 @@
     "tenantSchool": "Jai Arihant International School, Haldwani",
     "staffCode": "DG-STF-812",
     "schoolName": "Jai Arihant International School, Haldwani",
-    "grossSalary": 0,
-    "deductions": 0,
+    "grossSalary": 30000,
+    "deductions": 1800,
     "payrollStatus": "Draft",
-    "updatedAt": "2026-12-28T07:25:04.865Z"
+    "updatedAt": "2026-12-28T07:30:04.017Z"
   },
   {
     "id": "DG-STF-989",

@@ -1,5 +1,7 @@
 "use client";
 
+import { canonicalSchoolKey } from "../../lib/schoolDirectorySync";
+import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import { FULL_SCHOOL_DEPARTMENTS, readUnifiedStaff, syncStaffWithApi, upsertUnifiedStaff } from "../../lib/schoolDirectorySync";
 import CameraFileInput from "../../components/CameraFileInput";
 function detectStaffWorkspaceMode(): "FACULTY" | "ADMIN" {
@@ -59,6 +61,7 @@ interface StaffMember {
 
 
 function FacultyWorkspaceScreen() {
+  const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
   const { activeSchool, currentUser } = useTenant();
   const [campus, setCampus] = React.useState(activeSchool?.name || "Active School");
   const [userName, setUserName] = React.useState(currentUser?.name || "Faculty Member");
@@ -202,6 +205,7 @@ function FacultyWorkspaceScreen() {
   }, []);
 
   const saveSelfProfile = (e: React.FormEvent) => {
+    const [showBulkAiIntake, setShowBulkAiIntake] = useState(false);
     e.preventDefault();
     const payload = {
       name: userName.trim(),
@@ -278,7 +282,8 @@ function FacultyWorkspaceScreen() {
             >
               Student Roster
             </a>
-            <button
+            <button type="button" onClick={() => setShowBulkAiIntake(true)} className="rounded-lg border border-indigo-500/40 bg-indigo-950/70 px-3 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-900">Bulk AI Intake (Camera/Files)</button>
+<button
               type="button"
               onClick={() => { setProfileSaved(""); setEditingProfile(true); }}
               className="rounded-lg border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 px-4 py-2 text-xs font-semibold text-amber-200"
@@ -473,6 +478,7 @@ function FacultyWorkspaceScreen() {
         ) : null}
 
       </div>
+<BulkAiIntakeModal open={showBulkAiIntake} onClose={() => setShowBulkAiIntake(false)} targetType="staff" schoolId={String(activeSchool?.id || activeSchool?.name || "default")} schoolName={String(activeSchool?.name || "Campus")} onCommitted={() => { window.location.reload(); }} />
     </div>
   );
 }
@@ -496,6 +502,7 @@ function canManageStaffOnboarding(user: { email?: string; name?: string; role?: 
 }
 
 export default function StaffManagementPage() {
+  const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
 
 const [__teacherSession, set__teacherSession] = React.useState<{
     name: string;
@@ -556,10 +563,12 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 }
 
 function StaffManagementDirectory() {
+  const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
   const [mode, setMode] = React.useState<"FACULTY" | "ADMIN">("ADMIN");
   React.useEffect(() => { setMode(detectStaffWorkspaceMode()); }, []);
   const { activeSchool, currentUser } = useTenant();
   const [searchTerm, setSearchTerm] = useState('');
+  const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
   const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; used: boolean; createdAt: string }>>([]);
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
