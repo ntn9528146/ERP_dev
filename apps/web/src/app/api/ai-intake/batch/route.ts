@@ -91,26 +91,31 @@ export async function POST(req: NextRequest) {
           "fullName, rollNo, className, section, phone, email, subject, examType, marks, destination ('STUDENT_AND_MARKS' | 'EXAM_MARKS' | 'STUDENT').",
         ].join(" ");
 
-        const gemRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    { text: prompt },
-                    { inlineData: { mimeType: item.mimeType, data: item.base64 } },
-                  ],
-                },
-              ],
-              generationConfig: { responseMimeType: "application/json" },
-            }),
-          }
-        );
+        const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
+        let gemRes: Response | null = null;
+        for (const model of models) {
+          gemRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      { text: prompt },
+                      { inlineData: { mimeType: item.mimeType, data: item.base64 } },
+                    ],
+                  },
+                ],
+                generationConfig: { responseMimeType: "application/json" },
+              }),
+            }
+          );
+          if (gemRes.ok) break;
+        }
 
-        if (gemRes.ok) {
+        if (gemRes && gemRes.ok) {
           const gemJson = await gemRes.json();
           const rawText = gemJson?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
           const cleaned = rawText.replace(/^```(?:json)?\s*|\s*```$/gi, "").trim();
@@ -150,7 +155,7 @@ export async function POST(req: NextRequest) {
       // Draft row fallback so teacher can edit & preview instead of getting 0 rows
       extractedRecords.push({
         tempId: `draft-${Date.now()}-${extractedRecords.length}`,
-        fullName: item.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
+        fullName: "",
         rollNo: "",
         className: "Class 10",
         section: "A",
@@ -162,7 +167,8 @@ export async function POST(req: NextRequest) {
         destination: targetType === "students" ? "STUDENT_AND_MARKS" : "EXAM_MARKS",
         sourceName: item.name,
         confidence: "review",
-        selected: true,
+        isDraft: true,
+        selected: false,
       });
     }
 

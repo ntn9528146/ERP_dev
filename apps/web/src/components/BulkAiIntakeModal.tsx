@@ -103,7 +103,7 @@ export default function BulkAiIntakeModal({
           confidence: typeof r?.confidence === "number" ? r.confidence : 0.9,
           email: String(r?.email || "").trim(),
         }));
-      setRecords(extracted.map((r) => ({ ...r, selected: true })));
+      setRecords(extracted.map((r: any) => ({ ...r, selected: !r?.isDraft && Boolean(String(r?.fullName || "").trim()) })));
       const diag = Array.isArray(json?.diagnostics) && json.diagnostics.length > 0 ? ` (${json.diagnostics[0]})` : "";
       setStatusMsg(`Extracted ${extracted.length} record(s). Review & edit before saving.${diag}`);
     } catch {
@@ -159,7 +159,14 @@ export default function BulkAiIntakeModal({
         }
         window.dispatchEvent(new CustomEvent("devgyan:staff-updated", { detail: { schoolId } }));
       } else {
-        for (const r of selected) {
+        const seenKeys = new Set<string>();
+        const dedupedStudents = selected.filter((item) => {
+          const k = `${schoolId}|${String(item.className || "Class 10").toLowerCase()}|${String(item.rollNo || "").trim().toLowerCase() || item.fullName.trim().toLowerCase()}`;
+          if (seenKeys.has(k)) return false;
+          seenKeys.add(k);
+          return true;
+        });
+        for (const r of dedupedStudents) {
           await fetch("/api/students", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
