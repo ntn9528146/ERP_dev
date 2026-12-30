@@ -362,3 +362,61 @@ html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]) span:
   -webkit-text-fill-color: #0f172a !important;
   opacity: 1 !important;
 }
+
+/* devgyan-dark-ink-v27 */
+html[data-theme-mode="dark"] #faq button,
+html[data-theme-mode="dark"] [id*="faq"] button,
+html[data-theme-mode="dark"] #faq button *,
+html[data-theme-mode="dark"] [id*="faq"] button *,
+html[data-theme-mode="dark"] section button[aria-expanded],
+html[data-theme-mode="dark"] section button[aria-expanded] * {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] #faq button span:last-child,
+html[data-theme-mode="dark"] [id*="faq"] button span:last-child,
+html[data-theme-mode="dark"] section button[aria-expanded] span:last-child {
+  color: var(--dg-accent, #38bdf8) !important;
+  -webkit-text-fill-color: var(--dg-accent, #38bdf8) !important;
+}
+
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4,
+html[data-theme-mode="dark"] h5,
+html[data-theme-mode="dark"] h6,
+html[data-theme-mode="dark"] .dg-card h1,
+html[data-theme-mode="dark"] .dg-card h2,
+html[data-theme-mode="dark"] .dg-card h3,
+html[data-theme-mode="dark"] .dg-card h4,
+html[data-theme-mode="dark"] article h1,
+html[data-theme-mode="dark"] article h2,
+html[data-theme-mode="dark"] article h3,
+html[data-theme-mode="dark"] article h4,
+html[data-theme-mode="dark"] [role="tab"] {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] .dg-faq-answer,
+html[data-theme-mode="dark"] .dg-faq-answer *,
+html[data-theme-mode="dark"] #faq p,
+html[data-theme-mode="dark"] [id*="faq"] p,
+html[data-theme-mode="dark"] .dg-card p,
+html[data-theme-mode="dark"] .dg-card li {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] #faq button:hover,
+html[data-theme-mode="dark"] [id*="faq"] button:hover,
+html[data-theme-mode="dark"] #faq button:hover *,
+html[data-theme-mode="dark"] [id*="faq"] button:hover * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
