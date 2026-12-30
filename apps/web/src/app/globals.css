@@ -37,3 +37,226 @@ html, body {
     min-height: 40px;
   }
 }
+/* devgyan-theme-tokens */
+:root {
+  --dg-accent: #0f766e;
+  --dg-accent-hover: #115e59;
+  --dg-accent-soft: rgba(15, 118, 110, 0.12);
+  --dg-ring: rgba(15, 118, 110, 0.35);
+  --dg-bg: #030712;
+  --dg-surface: #0b1220;
+  --dg-surface-2: #111827;
+  --dg-border: #1e293b;
+  --dg-text: #f8fafc;
+  --dg-muted: #94a3b8;
+}
+
+html[data-theme-mode="light"] {
+  --dg-bg: #f1f5f9;
+  --dg-surface: #ffffff;
+  --dg-surface-2: #f8fafc;
+  --dg-border: #cbd5e1;
+  --dg-text: #0f172a;
+  --dg-muted: #475569;
+  color-scheme: light;
+}
+
+html[data-theme-mode="dark"] {
+  --dg-bg: #030712;
+  --dg-surface: #0b1220;
+  --dg-surface-2: #111827;
+  --dg-border: #1e293b;
+  --dg-text: #f8fafc;
+  --dg-muted: #94a3b8;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--dg-bg);
+  color: var(--dg-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Light mode professional surface & contrast normalization */
+html[data-theme-mode="light"] body,
+html[data-theme-mode="light"] main {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] [class*="bg-[#030712]"],
+html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
+html[data-theme-mode="light"] [class*="bg-[#0b1120]"],
+html[data-theme-mode="light"] [class*="bg-gray-950"],
+html[data-theme-mode="light"] [class*="bg-slate-950"],
+html[data-theme-mode="light"] [class*="bg-gray-900"],
+html[data-theme-mode="light"] [class*="bg-slate-900"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme-mode="light"] header,
+html[data-theme-mode="light"] nav {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme-mode="light"] [class*="text-white"],
+html[data-theme-mode="light"] [class*="text-slate-100"],
+html[data-theme-mode="light"] [class*="text-gray-100"] {
+  color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] [class*="text-gray-300"],
+html[data-theme-mode="light"] [class*="text-gray-400"],
+html[data-theme-mode="light"] [class*="text-slate-400"] {
+  color: #475569 !important;
+}
+
+html[data-theme-mode="light"] [class*="border-gray-800"],
+html[data-theme-mode="light"] [class*="border-slate-800"],
+html[data-theme-mode="light"] [class*="border-slate-700"] {
+  border-color: #cbd5e1 !important;
+}
+
+/* Keep solid accent/primary CTA buttons readable in both modes */
+html[data-theme-mode="light"] button[class*="bg-emerald-500"],
+html[data-theme-mode="light"] button[class*="bg-cyan-500"],
+html[data-theme-mode="light"] button[class*="bg-blue-600"],
+html[data-theme-mode="light"] a[class*="bg-blue-600"],
+html[data-theme-mode="light"] [class*="from-blue-600"] {
+  color: #ffffff !important;
+}
+
+html[data-theme-mode="light"] input,
+html[data-theme-mode="light"] select,
+html[data-theme-mode="light"] textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme-mode="light"] .dg-theme-pill {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: var(--dg-accent) !important;
+}
+/* devgyan-schema-rules */
+html[data-theme-schema="base"] {
+  --dg-accent: #0d9488;
+  --dg-accent-hover: #0f766e;
+  --dg-accent-soft: rgba(13, 148, 136, 0.14);
+  --dg-accent-text: #0f766e;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(20, 184, 166, 0.42);
+}
+
+html[data-theme-schema="red"] {
+  --dg-accent: #dc2626;
+  --dg-accent-hover: #b91c1c;
+  --dg-accent-soft: rgba(220, 38, 38, 0.14);
+  --dg-accent-text: #dc2626;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(248, 113, 113, 0.42);
+}
+
+html[data-theme-schema="blue"] {
+  --dg-accent: #2563eb;
+  --dg-accent-hover: #1d4ed8;
+  --dg-accent-soft: rgba(37, 99, 235, 0.14);
+  --dg-accent-text: #2563eb;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(96, 165, 250, 0.42);
+}
+
+html[data-theme-schema="yellow"] {
+  --dg-accent: #d97706;
+  --dg-accent-hover: #b45309;
+  --dg-accent-soft: rgba(217, 119, 6, 0.16);
+  --dg-accent-text: #b45309;
+  --dg-accent-ink: #0f172a;
+  --dg-ring: rgba(251, 191, 36, 0.48);
+}
+
+html[data-theme-schema="cyan"] {
+  --dg-accent: #0284c7;
+  --dg-accent-hover: #0369a1;
+  --dg-accent-soft: rgba(2, 132, 199, 0.14);
+  --dg-accent-text: #0369a1;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(56, 189, 248, 0.42);
+}
+
+html[data-theme-schema="violet"] {
+  --dg-accent: #7c3aed;
+  --dg-accent-hover: #6d28d9;
+  --dg-accent-soft: rgba(124, 58, 237, 0.14);
+  --dg-accent-text: #6d28d9;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(167, 139, 250, 0.42);
+}
+
+html[data-theme-mode="dark"][data-theme-schema="yellow"] {
+  --dg-accent-text: #fbbf24;
+  --dg-accent-ink: #090d16;
+}
+html[data-theme-mode="dark"][data-theme-schema="base"] {
+  --dg-accent-text: #2dd4bf;
+}
+html[data-theme-mode="dark"][data-theme-schema="red"] {
+  --dg-accent-text: #f87171;
+}
+html[data-theme-mode="dark"][data-theme-schema="blue"] {
+  --dg-accent-text: #60a5fa;
+}
+html[data-theme-mode="dark"][data-theme-schema="cyan"] {
+  --dg-accent-text: #38bdf8;
+}
+html[data-theme-mode="dark"][data-theme-schema="violet"] {
+  --dg-accent-text: #c4b5fd;
+}
+
+/* Primary action buttons & active tabs follow selected schema */
+html[data-theme-schema] button[class*="bg-emerald-500"],
+html[data-theme-schema] button[class*="bg-cyan-500"],
+html[data-theme-schema] button[class*="bg-blue-600"],
+html[data-theme-schema] a[class*="bg-blue-600"],
+html[data-theme-schema] [class*="from-blue-600"] {
+  background-image: none !important;
+  background-color: var(--dg-accent) !important;
+  color: var(--dg-accent-ink) !important;
+  border-color: var(--dg-accent) !important;
+}
+
+html[data-theme-schema] button[class*="bg-emerald-500"]:hover,
+html[data-theme-schema] button[class*="bg-cyan-500"]:hover,
+html[data-theme-schema] button[class*="bg-blue-600"]:hover,
+html[data-theme-schema] a[class*="bg-blue-600"]:hover {
+  background-color: var(--dg-accent-hover) !important;
+}
+
+/* Accent text, badges & focus rings across ERP modules */
+html[data-theme-schema] [class*="text-cyan-400"],
+html[data-theme-schema] [class*="text-cyan-300"],
+html[data-theme-schema] [class*="text-emerald-400"] {
+  color: var(--dg-accent-text) !important;
+}
+
+html[data-theme-schema] [class*="border-cyan-800"],
+html[data-theme-schema] [class*="border-cyan-500"] {
+  border-color: var(--dg-accent) !important;
+}
+
+html[data-theme-schema] [class*="bg-cyan-950"] {
+  background-color: var(--dg-accent-soft) !important;
+}
+
+html[data-theme-schema] input:focus,
+html[data-theme-schema] select:focus,
+html[data-theme-schema] textarea:focus {
+  outline: none !important;
+  border-color: var(--dg-accent) !important;
+  box-shadow: 0 0 0 3px var(--dg-ring) !important;
+}

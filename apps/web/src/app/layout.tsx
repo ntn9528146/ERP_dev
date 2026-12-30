@@ -2,6 +2,8 @@ import './globals.css';
 import React from 'react';
 import { TenantProvider } from '../context/TenantContext';
 import AppShell from '../components/AppShell';
+import ThemeBootstrap from "@/components/ThemeBootstrap";
+import ThemeLauncher from "@/components/ThemeLauncher";
 
 export const metadata = {
   manifest: "/manifest.webmanifest",
@@ -24,6 +26,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="bg-[#030712] text-white min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
+        <ThemeBootstrap />
+        <ThemeLauncher />
         <TenantProvider>
           <AppShell>{children}</AppShell>
         </TenantProvider>

@@ -266,7 +266,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </div>
-      </header>
+        <button type="button" onClick={() => window.dispatchEvent(new Event("devgyan:open-theme"))} className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Theme</button>
+</header>
 
       {/* 3. MAIN CONTENT BODY */}
       <main className="flex-1">
