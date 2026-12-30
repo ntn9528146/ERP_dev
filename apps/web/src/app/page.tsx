@@ -384,8 +384,8 @@ export default function HomePage() {
               <button
                 onClick={() => setOpenFaq(openFaq === fIdx ? null : fIdx)}
                 className="w-full p-4 text-left font-semibold text-sm flex justify-between items-center text-slate-900 dark:text-slate-100 hover:text-[var(--dg-accent)]"
-              >
-                <span>{faq.q}</span>
+               data-faq-q="true">
+                <span className="dg-faq-text">{faq.q}</span>
                 <span className="text-cyan-400 font-bold ml-4">{openFaq === fIdx ? '−' : '+'}</span>
               </button>
               {openFaq === fIdx && (

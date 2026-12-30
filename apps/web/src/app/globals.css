@@ -420,3 +420,24 @@ html[data-theme-mode="dark"] [id*="faq"] button:hover * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* devgyan-faq-v28 */
+html[data-theme-mode="light"] [data-faq-q="true"],
+html[data-theme-mode="light"] .dg-faq-text {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] [data-faq-q="true"],
+html[data-theme-mode="dark"] .dg-faq-text {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] [data-faq-q="true"]:hover,
+html[data-theme-mode="dark"] [data-faq-q="true"]:hover .dg-faq-text {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
