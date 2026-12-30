@@ -67,7 +67,7 @@ export default function Navbar() {
               DG
             </div>
             <div>
-              <div className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
+              <div className="text-base font-black tracking-tight text-[var(--dg-ink)] flex items-center gap-1.5">
                 DEVGYAN <span className="text-cyan-400">INNOVATION</span>
               </div>
               <div className="text-[10px] text-gray-400 font-mono tracking-wider truncate max-w-[200px] sm:max-w-none">
@@ -79,20 +79,20 @@ export default function Navbar() {
 
         {/* Links */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-300">
-          <Link href="/" className={`${pathname === '/' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+          <Link href="/" className={`${pathname === '/' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
             Home
           </Link>
-          <Link href="/student-management" className={`${pathname === '/student-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+          <Link href="/student-management" className={`${pathname === '/student-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
             Student Mgmt
           </Link>
-          {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+          {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
             Staff Mgmt
           </Link>}
-          <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+          <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
             Exam Controller
           </Link>
           {isSuperAdmin && (
-              <a href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"} onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
+              <a href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-[var(--dg-accent)]"} onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
           )}
         </nav>
 

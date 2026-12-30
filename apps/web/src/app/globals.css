@@ -194,29 +194,42 @@ html[data-theme-mode="light"] [class*="bg-gray-800"] {
   border-color: var(--dg-accent-border) !important;
 }
 
-/* devgyan-headings-fix */
+/* devgyan-live-billing-fix */
+/* 1. Light mode: normalize dark wrappers & paywall surfaces (including /billing-locked) */
+html[data-theme-mode="light"] body,
+html[data-theme-mode="light"] main,
+html[data-theme-mode="light"] section,
+html[data-theme-mode="light"] [class*="min-h-screen"],
+html[data-theme-mode="light"] [class*="bg-[#030712]"],
+html[data-theme-mode="light"] [class*="bg-[#020617]"],
+html[data-theme-mode="light"] [class*="bg-[#060b16]"],
+html[data-theme-mode="light"] [class*="bg-[#0b1220]"],
+html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
+html[data-theme-mode="light"] [class*="bg-slate-950"],
+html[data-theme-mode="light"] [class*="bg-gray-950"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* 2. Cards & paywall panels in Light mode: pure white with crisp border */
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article,
+html[data-theme-mode="light"] [class*="rounded-2xl"][class*="border"],
+html[data-theme-mode="light"] [class*="rounded-3xl"][class*="border"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+}
+
+/* 3. Headings & titles: always high-contrast against their surface */
 html[data-theme-mode="light"] h1,
 html[data-theme-mode="light"] h2,
 html[data-theme-mode="light"] h3,
-html[data-theme-mode="light"] h4,
-html[data-theme-mode="light"] .dg-card h2,
-html[data-theme-mode="light"] .dg-card h3,
-html[data-theme-mode="light"] article h2,
-html[data-theme-mode="light"] article h3 {
+html[data-theme-mode="light"] h4 {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
   background-image: none !important;
-}
-
-html[data-theme-mode="light"] header a,
-html[data-theme-mode="light"] nav a {
-  -webkit-text-fill-color: currentColor;
-}
-
-html[data-theme-mode="light"] .dg-card [class*="text-cyan-"],
-html[data-theme-mode="light"] .dg-card [class*="text-teal-"],
-html[data-theme-mode="light"] .dg-card [class*="text-emerald-"] {
-  color: var(--dg-accent-hover, #115e59) !important;
 }
 
 html[data-theme-mode="dark"] h1,
@@ -228,98 +241,18 @@ html[data-theme-mode="dark"] h4 {
   background-image: none !important;
 }
 
-/* devgyan-card-hover-polish */
-.dg-card,
-article[class*="rounded"] {
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-}
-
-html[data-theme-mode="light"] .dg-card:hover,
-html[data-theme-mode="light"] article[class*="rounded"]:hover {
-  transform: translateY(-2px);
-  border-color: var(--dg-accent, #0f766e);
-  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--dg-accent-border, rgba(15, 118, 110, 0.35));
-}
-
-html[data-theme-mode="dark"] .dg-card:hover,
-html[data-theme-mode="dark"] article[class*="rounded"]:hover {
-  transform: translateY(-2px);
-  border-color: var(--dg-accent, #14b8a6);
-  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--dg-accent-border, rgba(45, 212, 191, 0.35));
-}
-
-/* devgyan-pricing-light-fix */
-/* 1. Eliminate black side rails on pricing / landing wrappers in Light mode */
-html[data-theme-mode="light"] body > div,
-html[data-theme-mode="light"] #__next,
-html[data-theme-mode="light"] [class*="max-w-"] {
-  background-color: transparent;
-}
-html[data-theme-mode="light"] main,
-html[data-theme-mode="light"] section {
-  background-color: var(--dg-bg, #f8fafc) !important;
-}
-
-/* 2. Keep dark/featured cards (like RECOMMENDED pricing card) readable in Light mode */
-html[data-theme-mode="light"] [class*="bg-slate-900"],
-html[data-theme-mode="light"] [class*="bg-gray-900"],
-html[data-theme-mode="light"] [class*="bg-[#0b1220]"],
-html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
-html[data-theme-mode="light"] [class*="bg-[#030712]"] {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-
-/* 3. Ensure headings & prices inside any card stay high-contrast */
-html[data-theme-mode="light"] [class*="bg-slate-900"] h1,
-html[data-theme-mode="light"] [class*="bg-slate-900"] h2,
-html[data-theme-mode="light"] [class*="bg-slate-900"] h3,
-html[data-theme-mode="light"] [class*="bg-gray-900"] h1,
-html[data-theme-mode="light"] [class*="bg-gray-900"] h2,
-html[data-theme-mode="light"] [class*="bg-gray-900"] h3 {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-
-/* devgyan-editorial-cards */
-html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article[class*="rounded"] {
-  position: relative;
-  background-color: #ffffff;
-  border: 1px solid #dbe3ee;
-  border-top: 3px solid var(--dg-accent, #0f766e);
-  border-radius: 16px;
-  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.14);
-}
-
-html[data-theme-mode="light"] .dg-card:hover,
-html[data-theme-mode="light"] article[class*="rounded"]:hover {
-  transform: translateY(-3px);
-  border-color: var(--dg-accent, #0f766e);
-  border-top-color: var(--dg-accent-hover, #115e59);
-  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.22);
-}
-
-/* Crisp tinted category pills across all 6 color schemas */
-html[data-theme-mode="light"] [class*="rounded-md"][class*="uppercase"],
-html[data-theme-mode="light"] [class*="rounded-full"][class*="uppercase"],
-html[data-theme-mode="light"] .dg-chip {
+/* 4. Tinted badges & active schema buttons */
+html[data-theme-mode="light"] .dg-chip,
+html[data-theme-mode="light"] .dg-card [class*="uppercase"],
+html[data-theme-mode="light"] article [class*="uppercase"] {
   background-color: var(--dg-accent-soft, #f0fdfa) !important;
   color: var(--dg-accent-hover, #115e59) !important;
-  border: 1px solid var(--dg-accent-border, #99f6e4) !important;
-  font-weight: 700;
+  border: 1px solid var(--dg-accent-border, #5eead4) !important;
+  font-weight: 700 !important;
 }
 
-/* Keep navbar utility strip & primary CTAs balanced */
-html[data-theme-mode="light"] header {
-  box-shadow: 0 1px 0 #e2e8f0;
-}
-
-html[data-theme-mode="dark"] .dg-card,
-html[data-theme-mode="dark"] article[class*="rounded"] {
-  background-color: #0b1220;
-  border: 1px solid #1e293b;
-  border-top: 3px solid var(--dg-accent, #14b8a6);
-  border-radius: 16px;
+html[data-theme-mode="light"] .dg-card:hover,
+html[data-theme-mode="light"] article:hover {
+  transform: translateY(-2px);
+  border-color: var(--dg-accent, #0f766e) !important;
 }

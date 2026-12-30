@@ -87,7 +87,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!mounted) {
-    return <div className="min-h-screen dg-shell text-white">{children}</div>;
+    return <div className="min-h-screen dg-shell text-[var(--dg-ink)]">{children}</div>;
   }
 
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
@@ -107,7 +107,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen dg-shell text-white flex flex-col relative">
+    <div className="min-h-screen dg-shell text-[var(--dg-ink)] flex flex-col relative">
       
       {/* 1. TOP HEADER & TENANT BAR */}
       <header className="border-b border-gray-800 dg-topbar/95 backdrop-blur sticky top-0 z-40">
@@ -172,7 +172,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               DG
             </div>
             <div>
-              <div className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
+              <div className="text-base font-black tracking-tight text-[var(--dg-ink)] flex items-center gap-1.5">
                 DEVGYAN <span className="text-cyan-400">INNOVATION</span>
               </div>
               <div className="text-[10px] text-gray-400 font-mono tracking-wider truncate max-w-[200px] sm:max-w-none">
@@ -182,7 +182,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-gray-300">
-            <Link href="/" className={`${pathname === '/' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            <Link href="/" className={`${pathname === '/' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
               Home
             </Link>
 
@@ -190,7 +190,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="relative">
               <button
                 onClick={() => setModulesDropdownOpen(!modulesDropdownOpen)}
-                className="hover:text-white flex items-center gap-1 focus:outline-none"
+                className="hover:text-[var(--dg-accent)] flex items-center gap-1 focus:outline-none"
               >
                 <span>ERP Modules</span>
                 <span className="text-[10px]">▾</span>
@@ -216,7 +216,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <Link href="/student-management" className={`${pathname === '/student-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            <Link href="/student-management" className={`${pathname === '/student-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
               Student Mgmt
             </Link>
 
@@ -233,17 +233,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span>Paper Generator</span>
             </Link>
 
-            {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            {canUserAccessModule(currentUser, "staff_management") && <Link href="/staff-management" className={`${pathname === '/staff-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
               Staff Mgmt
             </Link>}
-            <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            <Link href="/exam-management" className={`${pathname === '/exam-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
               Exam Controller
             </Link>
-            <Link href="/inventory-management" className={`${pathname === '/inventory-management' ? 'text-cyan-400 font-bold' : 'hover:text-white'}`}>
+            <Link href="/inventory-management" className={`${pathname === '/inventory-management' ? 'text-cyan-400 font-bold' : 'hover:text-[var(--dg-accent)]'}`}>
               Inventory
             </Link>
             {isSuperAdmin && (
-                <a href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-white"} onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
+                <a href="/admin/cockpit" className={pathname === "/admin/cockpit" ? "text-cyan-400 font-bold" : "hover:text-[var(--dg-accent)]"} onClick={(e) => { e.preventDefault(); window.location.assign("/admin/cockpit"); }} style={{ pointerEvents: "auto", position: "relative", zIndex: 50 }}>Root Cockpit</a>
             )}
           </nav>
 
@@ -273,13 +273,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">
         <BillingEnforcementGuard>
         {!isPublicPage && !isAuthenticated ? (
-          <div className="min-h-[85vh] dg-shell text-white py-12 px-6">
+          <div className="min-h-[85vh] dg-shell text-[var(--dg-ink)] py-12 px-6">
             <div className="max-w-6xl mx-auto space-y-12">
               <div className="text-center space-y-4 max-w-3xl mx-auto">
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/60 px-3 py-1 rounded-full border border-cyan-800/60">
                   NEXT-GEN CBSE K-12 ENTERPRISE PLATFORM
                 </span>
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--dg-ink)] leading-tight">
                   Intelligent School Operations & Cloud Automation
                 </h1>
                 <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
@@ -310,7 +310,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-black text-black text-sm">
                 DG
               </div>
-              <span className="font-extrabold text-base tracking-tight text-white">DEVGYAN INNOVATION</span>
+              <span className="font-extrabold text-base tracking-tight text-[var(--dg-ink)]">DEVGYAN INNOVATION</span>
             </div>
             <p className="text-gray-400 text-xs leading-relaxed max-w-xs">
               Enterprise K-12 Institutional Management Platform with strict multi-tenant boundary, CBSE curriculum engine and biometric cloud sync.
@@ -321,7 +321,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+            <h4 className="font-bold text-[var(--dg-ink)] uppercase text-xs tracking-wider flex items-center gap-2">
               <span className="w-1 h-3.5 bg-cyan-400 rounded-sm inline-block"></span>
               ACADEMIC CORE
             </h4>
@@ -336,7 +336,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+            <h4 className="font-bold text-[var(--dg-ink)] uppercase text-xs tracking-wider flex items-center gap-2">
               <span className="w-1 h-3.5 bg-blue-500 rounded-sm inline-block"></span>
               OPERATIONS & LIVING
             </h4>
@@ -351,7 +351,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+            <h4 className="font-bold text-[var(--dg-ink)] uppercase text-xs tracking-wider flex items-center gap-2">
               <span className="w-1 h-3.5 bg-purple-500 rounded-sm inline-block"></span>
               PORTALS & GOVERNANCE
             </h4>
