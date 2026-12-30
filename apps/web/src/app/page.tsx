@@ -81,7 +81,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="bg-[#030712] text-white selection:bg-cyan-500 selection:text-black">
+    <div className="dg-shell min-h-screen selection:bg-[var(--dg-accent)] selection:text-white">
       <HomeWorkspaceBanner />
       
       {/* 1. HERO SECTION WITH ATTRACTIVE VECTOR DASHBOARD MOCKUP */}
@@ -125,7 +125,7 @@ export default function HomePage() {
           {/* Unique Vector Dashboard Mockup (100% Custom SVG/CSS, No Copyright Image) */}
           <div className="mt-14 max-w-5xl mx-auto p-4 sm:p-6 rounded-3xl bg-gradient-to-b from-gray-800/60 to-gray-950/90 border border-gray-700/60 shadow-2xl backdrop-blur-xl">
             {/* Window Topbar */}
-            <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-rose-500/80"></span>
                 <span className="w-3 h-3 rounded-full bg-amber-500/80"></span>
@@ -137,22 +137,22 @@ export default function HomePage() {
 
             {/* Dashboard Mockup Grid */}
             <div className="pt-6 grid grid-cols-1 md:grid-cols-4 gap-4 text-left">
-              <div className="p-4 rounded-xl bg-gray-900/80 border border-gray-800">
+              <div className="p-4 rounded-xl dg-card border border-slate-200 dark:border-slate-800">
                 <div className="text-xs text-gray-400">Today Attendance</div>
                 <div className="text-2xl font-bold text-cyan-400 mt-1">96.4%</div>
                 <div className="text-[11px] text-emerald-400 mt-1">↑ +2.1% than avg</div>
               </div>
-              <div className="p-4 rounded-xl bg-gray-900/80 border border-gray-800">
+              <div className="p-4 rounded-xl dg-card border border-slate-200 dark:border-slate-800">
                 <div className="text-xs text-gray-400">Fee Realized This Term</div>
                 <div className="text-2xl font-bold text-white mt-1">₹4.82 Cr</div>
                 <div className="text-[11px] text-cyan-400 mt-1">87% Targets Met</div>
               </div>
-              <div className="p-4 rounded-xl bg-gray-900/80 border border-gray-800">
+              <div className="p-4 rounded-xl dg-card border border-slate-200 dark:border-slate-800">
                 <div className="text-xs text-gray-400">Faculty On Duty</div>
                 <div className="text-2xl font-bold text-amber-400 mt-1">142 / 146</div>
                 <div className="text-[11px] text-gray-400 mt-1">4 Approved Leaves</div>
               </div>
-              <div className="p-4 rounded-xl bg-gray-900/80 border border-gray-800">
+              <div className="p-4 rounded-xl dg-card border border-slate-200 dark:border-slate-800">
                 <div className="text-xs text-gray-400">Fleet Active GPS</div>
                 <div className="text-2xl font-bold text-emerald-400 mt-1">28 Buses</div>
                 <div className="text-[11px] text-emerald-400 mt-1">All Routes Clear</div>
@@ -160,7 +160,7 @@ export default function HomePage() {
             </div>
 
             {/* Simulated Live Activity Graph */}
-            <div className="mt-4 p-5 rounded-xl bg-gray-900/50 border border-gray-800 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="mt-4 p-5 rounded-xl dg-card border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="w-full md:w-1/2 space-y-2">
                 <div className="text-xs font-semibold text-gray-300">Biometric Gate Sync Telemetry (Live Stream)</div>
                 <div className="h-2.5 w-full bg-gray-800 rounded-full overflow-hidden">
@@ -192,7 +192,7 @@ export default function HomePage() {
       </section>
 
       {/* 2. STATS BAR */}
-      <section className="border-y border-gray-800/80 bg-gray-950/70 py-10 px-6">
+      <section className="border-y border-[var(--dg-accent-border)] dg-surface py-10 px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {stats.map((st, idx) => (
             <div key={idx} className="space-y-1">
@@ -216,7 +216,7 @@ export default function HomePage() {
 
         {/* Tab Controls */}
         <div className="flex justify-center mb-8">
-          <div className="p-1 rounded-xl bg-gray-900 border border-gray-800 inline-flex">
+          <div className="p-1 rounded-xl bg-gray-900 border border-slate-200 dark:border-slate-800 inline-flex">
             {(['admin', 'teachers', 'students'] as const).map((tab) => (
               <button
                 key={tab}
@@ -232,7 +232,7 @@ export default function HomePage() {
         </div>
 
         {/* Tab Display Card */}
-        <div className="p-8 rounded-3xl bg-gray-900/60 border border-gray-800 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div className="p-8 rounded-3xl dg-card border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="space-y-4">
             <span className="text-xs font-mono font-semibold text-cyan-400 uppercase">
               {activeTab === 'admin' ? 'EXECUTIVE CONTROL' : activeTab === 'teachers' ? 'ACADEMIC COPILOT' : 'STUDENT EMPOWERMENT'}
@@ -264,16 +264,16 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#030712] border border-gray-800 space-y-4 font-mono text-xs">
-            <div className="flex justify-between items-center text-gray-400 border-b border-gray-800 pb-3">
+          <div className="p-6 rounded-2xl dg-surface border border-slate-200 dark:border-slate-800 space-y-4 font-mono text-xs">
+            <div className="flex justify-between items-center text-gray-400 border-b border-slate-200 dark:border-slate-800 pb-3">
               <span>ACTIVE USER LEVEL</span>
               <span className="text-emerald-400">AUTH: VERIFIED</span>
             </div>
             <div className="space-y-2 text-gray-300">
-              <div className="p-3 bg-gray-900/80 rounded border border-gray-800">
+              <div className="p-3 dg-card rounded border border-slate-200 dark:border-slate-800">
                 <span className="text-cyan-400">Action:</span> {activeTab === 'admin' ? 'Approve Monthly Staff Payroll Voucher' : activeTab === 'teachers' ? 'Publish Class 10th Midterm Biology Results' : 'Download Term-1 Official Fee Receipt'}
               </div>
-              <div className="p-3 bg-gray-900/80 rounded border border-gray-800">
+              <div className="p-3 dg-card rounded border border-slate-200 dark:border-slate-800">
                 <span className="text-cyan-400">Status:</span> Executed with 0 errors via Go-Lang Worker Microservice
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. COMPLETE 15 ERP MODULES DIRECTORY GRID */}
-      <section id="modules-grid" className="py-24 px-6 bg-[#02050e] border-t border-gray-900">
+      <section id="modules-grid" className="py-24 px-6 dg-surface border-t border-gray-900">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span className="text-xs font-bold text-cyan-400 tracking-widest uppercase">Modular Enterprise Architecture</span>
@@ -295,7 +295,7 @@ export default function HomePage() {
               <Link
                 key={i}
                 href={mod.link}
-                className="group p-6 rounded-2xl bg-gray-900/40 border border-gray-800/80 hover:border-cyan-400/50 hover:bg-gray-900/80 transition-all flex flex-col justify-between"
+                className="dg-card group p-6 rounded-2xl border transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-center mb-3">
@@ -333,7 +333,7 @@ export default function HomePage() {
               className={`p-8 rounded-3xl flex flex-col justify-between transition-all ${
                 p.highlighted
                   ? 'bg-gradient-to-b from-gray-900 via-gray-900 to-gray-950 border-2 border-cyan-400/80 shadow-2xl shadow-cyan-500/10'
-                  : 'bg-gray-900/40 border border-gray-800'
+                  : 'dg-card border border-slate-200 dark:border-slate-800'
               }`}
             >
               <div className="space-y-5">
@@ -346,7 +346,7 @@ export default function HomePage() {
                   <span className="text-xs text-gray-400 font-mono">{p.period}</span>
                 </div>
                 <p className="text-gray-400 text-xs leading-relaxed">{p.desc}</p>
-                <div className="border-t border-gray-800 pt-5 space-y-2.5">
+                <div className="border-t border-slate-200 dark:border-slate-800 pt-5 space-y-2.5">
                   {p.features.map((feat, fIdx) => (
                     <div key={fIdx} className="flex items-center gap-2 text-xs text-gray-300">
                       <span className="text-cyan-400 font-bold">✓</span> {feat}
@@ -380,7 +380,7 @@ export default function HomePage() {
 
         <div className="space-y-3">
           {faqs.map((faq, fIdx) => (
-            <div key={fIdx} className="rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
+            <div key={fIdx} className="rounded-xl border border-slate-200 dark:border-slate-800 dg-card overflow-hidden">
               <button
                 onClick={() => setOpenFaq(openFaq === fIdx ? null : fIdx)}
                 className="w-full p-4 text-left font-semibold text-sm flex justify-between items-center text-gray-200 hover:text-white"
@@ -389,7 +389,7 @@ export default function HomePage() {
                 <span className="text-cyan-400 font-bold ml-4">{openFaq === fIdx ? '−' : '+'}</span>
               </button>
               {openFaq === fIdx && (
-                <div className="p-4 pt-0 text-xs text-gray-400 border-t border-gray-800/50 leading-relaxed">
+                <div className="p-4 pt-0 text-xs text-gray-400 border-t border-slate-200 dark:border-slate-800/50 leading-relaxed">
                   {faq.a}
                 </div>
               )}
@@ -400,7 +400,7 @@ export default function HomePage() {
 
       {/* 7. TECHNICAL INQUIRY & DEMO CAPTURE FORM */}
       <section id="demo-form" className="py-20 px-6 bg-gradient-to-b from-[#030712] to-[#02050e] border-t border-gray-900">
-        <div className="max-w-3xl mx-auto p-8 rounded-3xl bg-gray-900/60 border border-gray-800 text-center space-y-6">
+        <div className="max-w-3xl mx-auto p-8 rounded-3xl dg-card border border-slate-200 dark:border-slate-800 text-center space-y-6">
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold text-cyan-400 uppercase">Direct Solutions Desk</span>
             <h3 className="text-2xl sm:text-3xl font-bold">Schedule Institutional Consultation</h3>
@@ -417,7 +417,7 @@ export default function HomePage() {
                   type="text"
                   required
                   placeholder="e.g. Hillview Public School"
-                  className="w-full bg-[#030712] border border-gray-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full dg-surface border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <div>
@@ -426,7 +426,7 @@ export default function HomePage() {
                   type="email"
                   required
                   placeholder="principal@institution.edu.in"
-                  className="w-full bg-[#030712] border border-gray-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full dg-surface border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
             </div>
@@ -438,12 +438,12 @@ export default function HomePage() {
                   type="tel"
                   required
                   placeholder="+91 98XXXXXXXX"
-                  className="w-full bg-[#030712] border border-gray-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full dg-surface border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1">Approx. Student Count</label>
-                <select className="w-full bg-[#030712] border border-gray-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <select className="w-full dg-surface border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400">
                   <option>Under 500 Students</option>
                   <option>500 - 1,500 Students</option>
                   <option>1,500 - 3,500 Students</option>
@@ -457,7 +457,7 @@ export default function HomePage() {
               <textarea
                 rows={3}
                 placeholder="Mention specific needs (e.g. Biometric device integration, CBSE grading)..."
-                className="w-full bg-[#030712] border border-gray-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                className="w-full dg-surface border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
 
