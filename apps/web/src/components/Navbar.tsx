@@ -12,9 +12,9 @@ export default function Navbar() {
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
 
   return (
-    <header className="border-b border-gray-800 bg-[#030712]/95 backdrop-blur sticky top-0 z-30">
+    <header className="border-b border-gray-800 dg-topbar/95 backdrop-blur sticky top-0 z-30">
       {/* Top Tenant & Support Bar */}
-      <div className="bg-[#020617] border-b border-gray-800/80 px-6 py-1.5 flex flex-wrap justify-between items-center text-[11px] font-mono">
+      <div className="dg-topbar border-b border-gray-800/80 px-6 py-1.5 flex flex-wrap justify-between items-center text-[11px] font-mono">
         <div className="flex items-center gap-3">
           <span className="text-cyan-400 font-bold tracking-wider">DEVGYAN INNOVATION</span>
           <span className="text-gray-600">|</span>
@@ -29,7 +29,7 @@ export default function Navbar() {
               className="bg-transparent text-cyan-300 font-bold border border-cyan-800/60 rounded px-1.5 py-0.5 focus:outline-none"
             >
               {availableSchools.map((s) => (
-                <option key={s.id} value={s.id} className="bg-gray-900 text-white">
+                <option key={s.id} value={s.id} className="dg-card">
                   {s.name}
                 </option>
               ))}

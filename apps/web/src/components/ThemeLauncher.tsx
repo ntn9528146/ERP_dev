@@ -52,13 +52,11 @@ export default function ThemeLauncher() {
         type="button"
         onClick={() => setOpen(true)}
         title="Theme Settings"
-        style={{
-          borderColor: "var(--dg-accent)",
-          }}
-        className="dg-theme-pill fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-xl backdrop-blur-md transition-transform hover:scale-105 active:scale-95 bg-[#0b1220]/95 text-white"
+        style={{ borderColor: "var(--accent)" }}
+        className="dg-theme-pill fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
       >
         <span
-          style={{ backgroundColor: "var(--dg-accent)" }}
+          style={{ backgroundColor: "var(--accent)" }}
           className="h-3 w-3 rounded-full ring-2 ring-white/30"
         />
         <span>Theme</span>

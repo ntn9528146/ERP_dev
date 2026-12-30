@@ -87,7 +87,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!mounted) {
-    return <div className="min-h-screen bg-[#030712] text-white">{children}</div>;
+    return <div className="min-h-screen dg-shell text-white">{children}</div>;
   }
 
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
@@ -107,11 +107,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white flex flex-col relative">
+    <div className="min-h-screen dg-shell text-white flex flex-col relative">
       
       {/* 1. TOP HEADER & TENANT BAR */}
-      <header className="border-b border-gray-800 bg-[#030712]/95 backdrop-blur sticky top-0 z-40">
-        <div className="bg-[#020617] border-b border-gray-800/80 px-6 py-1.5 flex flex-wrap justify-between items-center text-[11px] font-mono">
+      <header className="border-b border-gray-800 dg-topbar/95 backdrop-blur sticky top-0 z-40">
+        <div className="dg-topbar border-b border-gray-800/80 px-6 py-1.5 flex flex-wrap justify-between items-center text-[11px] font-mono">
           <div className="flex items-center gap-3">
             <span className="text-cyan-400 font-bold tracking-wider">DEVGYAN INNOVATION</span>
             <span className="text-gray-600">|</span>
@@ -125,7 +125,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       const s = availableSchools.find((x) => x.id === e.target.value);
                       if (s) setActiveSchool(s);
                     }}
-                    className="bg-[#030712] text-cyan-300 font-bold border border-cyan-800/60 rounded px-1.5 py-0.5 focus:outline-none"
+                    className="dg-card text-cyan-300 font-bold border border-cyan-800/60 rounded px-1.5 py-0.5 focus:outline-none"
                   >
                     {availableSchools.map((s) => (
                       <option key={s.id} value={s.id} className="bg-gray-900 text-white">
@@ -199,7 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               {modulesDropdownOpen && (
                 <div
                   onMouseLeave={() => setModulesDropdownOpen(false)}
-                  className="absolute top-full left-0 mt-2 w-64 bg-[#0B1120] border border-gray-800 rounded-2xl p-2 shadow-2xl space-y-1 z-50 text-left"
+                  className="absolute top-full left-0 mt-2 w-64 dg-card border border-gray-800 rounded-2xl p-2 shadow-2xl space-y-1 z-50 text-left"
                 >
                   {allErpModules.map((mod) => (
                     <Link
@@ -273,7 +273,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">
         <BillingEnforcementGuard>
         {!isPublicPage && !isAuthenticated ? (
-          <div className="min-h-[85vh] bg-[#030712] text-white py-12 px-6">
+          <div className="min-h-[85vh] dg-shell text-white py-12 px-6">
             <div className="max-w-6xl mx-auto space-y-12">
               <div className="text-center space-y-4 max-w-3xl mx-auto">
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/60 px-3 py-1 rounded-full border border-cyan-800/60">
@@ -303,7 +303,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* 4. FOOTER */}
-      <footer className="border-t border-gray-900 bg-[#020617] text-gray-300 pt-12 pb-8 px-6 mt-16 font-sans">
+      <footer className="border-t border-gray-900 dg-topbar text-gray-300 pt-12 pb-8 px-6 mt-16 font-sans">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-gray-900 text-xs">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
