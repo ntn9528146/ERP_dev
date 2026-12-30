@@ -175,3 +175,35 @@ div.fixed.inset-0 {
   background-color: rgba(15, 23, 42, 0.35) !important;
   backdrop-filter: none !important;
 }
+
+/* devgyan-faq-fix */
+html[data-theme-mode="light"] #faq button,
+html[data-theme-mode="light"] [id*="faq"] button,
+html[data-theme-mode="light"] section button[aria-expanded] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] #faq button span,
+html[data-theme-mode="light"] [id*="faq"] button span,
+html[data-theme-mode="light"] section button[aria-expanded] span {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] #faq p,
+html[data-theme-mode="light"] [id*="faq"] p,
+html[data-theme-mode="light"] section button[aria-expanded] + div,
+html[data-theme-mode="light"] section button[aria-expanded] + div p {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+html[data-theme-mode="dark"] #faq button,
+html[data-theme-mode="dark"] [id*="faq"] button,
+html[data-theme-mode="dark"] section button[aria-expanded] {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
