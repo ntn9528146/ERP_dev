@@ -14,142 +14,111 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-light-card-spec-v15 */
-:root,
-html,
-html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-border: #fde68a; --dg-accent-ink: #0f172a; }
-html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
-
-/* Light Mode Canvas & Topbar */
-html:not([data-theme-mode="dark"]),
-html[data-theme-mode="light"],
-html[data-theme-mode="light"] body,
-html[data-theme-mode="light"] main,
-html[data-theme-mode="light"] section,
-html[data-theme-mode="light"] .dg-shell {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html:not([data-theme-mode="dark"]) header,
-html:not([data-theme-mode="dark"]) nav,
-html:not([data-theme-mode="dark"]) .dg-topbar,
-html[data-theme-mode="light"] header,
-html[data-theme-mode="light"] nav,
-html[data-theme-mode="light"] .dg-topbar {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #e2e8f0 !important;
-}
-
-/* Light Mode Cards: solid #FFFFFF, 1px #CBD5E1 border, 3px top accent bar */
-html:not([data-theme-mode="dark"]) .dg-card,
-html:not([data-theme-mode="dark"]) article,
-html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article {
+/* devgyan-pricing-v16 */
+/* 1. Side Pricing Cards (Campus Starter & Autonomous University) in Light Mode */
+html:not([data-theme-mode="dark"]) .dg-pricing-card,
+html[data-theme-mode="light"] .dg-pricing-card,
+html[data-theme-mode="light"] [class*="pricing"] article:not([data-featured="true"]):not(.dg-card-featured) {
   background-color: #ffffff !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
-  border-top: 3px solid var(--dg-accent, #0284c7) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.08) !important;
 }
 
-html:not([data-theme-mode="dark"]) .dg-card:hover,
-html:not([data-theme-mode="dark"]) article:hover,
-html[data-theme-mode="light"] .dg-card:hover,
-html[data-theme-mode="light"] article:hover {
-  transform: translateY(-3px) !important;
-  border-color: #0284c7 !important;
-  border-top-color: #0284c7 !important;
-  box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.22) !important;
+html:not([data-theme-mode="dark"]) .dg-pricing-card [class*="uppercase"],
+html[data-theme-mode="light"] .dg-pricing-card [class*="uppercase"] {
+  background-color: #e0f2fe !important;
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+  border: 1px solid #bae6fd !important;
 }
 
-/* Light Mode Card Typography (prevents white-on-white washout) */
-html:not([data-theme-mode="dark"]) .dg-card h1,
-html:not([data-theme-mode="dark"]) .dg-card h2,
-html:not([data-theme-mode="dark"]) .dg-card h3,
-html:not([data-theme-mode="dark"]) .dg-card h4,
-html:not([data-theme-mode="dark"]) article h1,
-html:not([data-theme-mode="dark"]) article h2,
-html:not([data-theme-mode="dark"]) article h3,
-html:not([data-theme-mode="dark"]) article h4,
-html[data-theme-mode="light"] h1,
-html[data-theme-mode="light"] h2,
-html[data-theme-mode="light"] h3,
-html[data-theme-mode="light"] h4 {
+html:not([data-theme-mode="dark"]) .dg-pricing-card h2,
+html:not([data-theme-mode="dark"]) .dg-pricing-card h3,
+html:not([data-theme-mode="dark"]) .dg-pricing-card .dg-price,
+html[data-theme-mode="light"] .dg-pricing-card h2,
+html[data-theme-mode="light"] .dg-pricing-card h3,
+html[data-theme-mode="light"] .dg-pricing-card .dg-price {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
 
-html:not([data-theme-mode="dark"]) .dg-card p,
-html:not([data-theme-mode="dark"]) article p,
-html[data-theme-mode="light"] .dg-card p,
-html[data-theme-mode="light"] article p {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+html:not([data-theme-mode="dark"]) .dg-pricing-card li,
+html:not([data-theme-mode="dark"]) .dg-pricing-card p:not(.dg-price),
+html[data-theme-mode="light"] .dg-pricing-card li,
+html[data-theme-mode="light"] .dg-pricing-card p:not(.dg-price) {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
 }
 
-/* Corner Numbers (#01, #02) */
-html:not([data-theme-mode="dark"]) .dg-card [class*="font-mono"],
-html:not([data-theme-mode="dark"]) article [class*="font-mono"],
-html[data-theme-mode="light"] .dg-card [class*="font-mono"],
-html[data-theme-mode="light"] article [class*="font-mono"] {
-  color: #94a3b8 !important;
-  -webkit-text-fill-color: #94a3b8 !important;
+html:not([data-theme-mode="dark"]) .dg-pricing-card button:not(.dg-btn-primary),
+html:not([data-theme-mode="dark"]) .dg-pricing-card a:not(.dg-btn-primary),
+html[data-theme-mode="light"] .dg-pricing-card button:not(.dg-btn-primary),
+html[data-theme-mode="light"] .dg-pricing-card a:not(.dg-btn-primary) {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
 }
 
-/* Top Badge (#E0F2FE bg + #0369A1 text) */
-html:not([data-theme-mode="dark"]) .dg-chip,
-html:not([data-theme-mode="dark"]) .dg-card [class*="uppercase"],
-html:not([data-theme-mode="dark"]) article [class*="uppercase"],
-html[data-theme-mode="light"] .dg-chip,
-html[data-theme-mode="light"] .dg-card [class*="uppercase"],
-html[data-theme-mode="light"] article [class*="uppercase"] {
-  background-color: #e0f2fe !important;
-  color: #0369a1 !important;
-  -webkit-text-fill-color: #0369a1 !important;
-  border: 1px solid #bae6fd !important;
-  border-radius: 9999px !important;
-  font-weight: 700 !important;
-}
-
-/* Bottom Link (View Module Specification ->) */
-html:not([data-theme-mode="dark"]) .dg-card a,
-html:not([data-theme-mode="dark"]) article a,
-html[data-theme-mode="light"] .dg-card a,
-html[data-theme-mode="light"] article a {
-  color: #0284c7 !important;
-  -webkit-text-fill-color: #0284c7 !important;
-}
-
-/* Featured Enterprise Campus Card stays high-contrast dark navy */
-html[data-theme-mode="light"] [data-featured="true"],
-html[data-theme-mode="light"] .dg-card-featured {
+/* 2. Featured Middle Card (Enterprise Campus) */
+[data-featured="true"],
+.dg-card-featured {
   background-color: #0f172a !important;
   color: #ffffff !important;
   border: 2px solid #0284c7 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 38px -14px rgba(2, 132, 199, 0.32) !important;
 }
-html[data-theme-mode="light"] [data-featured="true"] h1,
-html[data-theme-mode="light"] [data-featured="true"] h2,
-html[data-theme-mode="light"] [data-featured="true"] h3,
-html[data-theme-mode="light"] [data-featured="true"] p,
-html[data-theme-mode="light"] [data-featured="true"] li,
-html[data-theme-mode="light"] .dg-card-featured h1,
-html[data-theme-mode="light"] .dg-card-featured h2,
-html[data-theme-mode="light"] .dg-card-featured h3,
-html[data-theme-mode="light"] .dg-card-featured p,
-html[data-theme-mode="light"] .dg-card-featured li {
+
+[data-featured="true"] h1,
+[data-featured="true"] h2,
+[data-featured="true"] h3,
+[data-featured="true"] .dg-price,
+.dg-card-featured h1,
+.dg-card-featured h2,
+.dg-card-featured h3,
+.dg-card-featured .dg-price {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Header Protected Login (#F59E0B amber) */
+[data-featured="true"] li,
+[data-featured="true"] p:not(.dg-price),
+.dg-card-featured li,
+.dg-card-featured p:not(.dg-price) {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+[data-featured="true"] svg,
+[data-featured="true"] .dg-check,
+.dg-card-featured svg,
+.dg-card-featured .dg-check {
+  color: #38bdf8 !important;
+}
+
+[data-featured="true"] button,
+[data-featured="true"] a.dg-cta,
+.dg-card-featured button,
+.dg-card-featured a.dg-cta {
+  background-image: none !important;
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #0284c7 !important;
+}
+
+/* 3. Keep Light Module Cards & Header Protected Login crisp */
+html:not([data-theme-mode="dark"]) .dg-card,
+html[data-theme-mode="light"] .dg-card {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-top: 3px solid var(--dg-accent, #0284c7) !important;
+}
+
 a[href*="login"],
 .dg-btn-login {
   background-image: none !important;
@@ -157,46 +126,4 @@ a[href*="login"],
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   border-color: #d97706 !important;
-}
-a[href*="login"]:hover,
-.dg-btn-login:hover {
-  background-color: #d97706 !important;
-}
-
-/* Dark Mode */
-html[data-theme-mode="dark"],
-html[data-theme-mode="dark"] body,
-html[data-theme-mode="dark"] main,
-html[data-theme-mode="dark"] section,
-html[data-theme-mode="dark"] .dg-shell {
-  background-color: #070b14 !important;
-  color: #f8fafc !important;
-}
-html[data-theme-mode="dark"] header,
-html[data-theme-mode="dark"] nav,
-html[data-theme-mode="dark"] .dg-topbar {
-  background-color: #0b1120 !important;
-  color: #f8fafc !important;
-  border-color: #1e293b !important;
-}
-html[data-theme-mode="dark"] .dg-card,
-html[data-theme-mode="dark"] article {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
-  border: 1px solid #1e293b !important;
-  border-top: 3px solid var(--dg-accent, #0284c7) !important;
-  border-radius: 14px !important;
-}
-html[data-theme-mode="dark"] h1,
-html[data-theme-mode="dark"] h2,
-html[data-theme-mode="dark"] h3,
-html[data-theme-mode="dark"] h4 {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-
-/* Clean non-milky modal backdrop */
-div.fixed.inset-0 {
-  background-color: rgba(15, 23, 42, 0.35) !important;
-  backdrop-filter: none !important;
 }
