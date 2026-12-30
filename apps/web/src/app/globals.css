@@ -247,3 +247,37 @@ html[data-theme-mode="dark"] article[class*="rounded"]:hover {
   border-color: var(--dg-accent, #14b8a6);
   box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--dg-accent-border, rgba(45, 212, 191, 0.35));
 }
+
+/* devgyan-pricing-light-fix */
+/* 1. Eliminate black side rails on pricing / landing wrappers in Light mode */
+html[data-theme-mode="light"] body > div,
+html[data-theme-mode="light"] #__next,
+html[data-theme-mode="light"] [class*="max-w-"] {
+  background-color: transparent;
+}
+html[data-theme-mode="light"] main,
+html[data-theme-mode="light"] section {
+  background-color: var(--dg-bg, #f8fafc) !important;
+}
+
+/* 2. Keep dark/featured cards (like RECOMMENDED pricing card) readable in Light mode */
+html[data-theme-mode="light"] [class*="bg-slate-900"],
+html[data-theme-mode="light"] [class*="bg-gray-900"],
+html[data-theme-mode="light"] [class*="bg-[#0b1220]"],
+html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
+html[data-theme-mode="light"] [class*="bg-[#030712]"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* 3. Ensure headings & prices inside any card stay high-contrast */
+html[data-theme-mode="light"] [class*="bg-slate-900"] h1,
+html[data-theme-mode="light"] [class*="bg-slate-900"] h2,
+html[data-theme-mode="light"] [class*="bg-slate-900"] h3,
+html[data-theme-mode="light"] [class*="bg-gray-900"] h1,
+html[data-theme-mode="light"] [class*="bg-gray-900"] h2,
+html[data-theme-mode="light"] [class*="bg-gray-900"] h3 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
