@@ -14,111 +14,69 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-pricing-v16 */
-/* 1. Side Pricing Cards (Campus Starter & Autonomous University) in Light Mode */
-html:not([data-theme-mode="dark"]) .dg-pricing-card,
-html[data-theme-mode="light"] .dg-pricing-card,
-html[data-theme-mode="light"] [class*="pricing"] article:not([data-featured="true"]):not(.dg-card-featured) {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.08) !important;
-}
-
-html:not([data-theme-mode="dark"]) .dg-pricing-card [class*="uppercase"],
-html[data-theme-mode="light"] .dg-pricing-card [class*="uppercase"] {
-  background-color: #e0f2fe !important;
-  color: #0284c7 !important;
-  -webkit-text-fill-color: #0284c7 !important;
-  border: 1px solid #bae6fd !important;
-}
-
-html:not([data-theme-mode="dark"]) .dg-pricing-card h2,
-html:not([data-theme-mode="dark"]) .dg-pricing-card h3,
-html:not([data-theme-mode="dark"]) .dg-pricing-card .dg-price,
-html[data-theme-mode="light"] .dg-pricing-card h2,
-html[data-theme-mode="light"] .dg-pricing-card h3,
-html[data-theme-mode="light"] .dg-pricing-card .dg-price {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-
-html:not([data-theme-mode="dark"]) .dg-pricing-card li,
-html:not([data-theme-mode="dark"]) .dg-pricing-card p:not(.dg-price),
-html[data-theme-mode="light"] .dg-pricing-card li,
-html[data-theme-mode="light"] .dg-pricing-card p:not(.dg-price) {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-}
-
-html:not([data-theme-mode="dark"]) .dg-pricing-card button:not(.dg-btn-primary),
-html:not([data-theme-mode="dark"]) .dg-pricing-card a:not(.dg-btn-primary),
-html[data-theme-mode="light"] .dg-pricing-card button:not(.dg-btn-primary),
-html[data-theme-mode="light"] .dg-pricing-card a:not(.dg-btn-primary) {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-/* 2. Featured Middle Card (Enterprise Campus) */
-[data-featured="true"],
-.dg-card-featured {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-  border: 2px solid #0284c7 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 20px 38px -14px rgba(2, 132, 199, 0.32) !important;
-}
-
-[data-featured="true"] h1,
-[data-featured="true"] h2,
-[data-featured="true"] h3,
-[data-featured="true"] .dg-price,
-.dg-card-featured h1,
-.dg-card-featured h2,
-.dg-card-featured h3,
-.dg-card-featured .dg-price {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-[data-featured="true"] li,
-[data-featured="true"] p:not(.dg-price),
-.dg-card-featured li,
-.dg-card-featured p:not(.dg-price) {
-  color: #e2e8f0 !important;
-  -webkit-text-fill-color: #e2e8f0 !important;
-}
-
-[data-featured="true"] svg,
-[data-featured="true"] .dg-check,
-.dg-card-featured svg,
-.dg-card-featured .dg-check {
-  color: #38bdf8 !important;
-}
-
-[data-featured="true"] button,
-[data-featured="true"] a.dg-cta,
-.dg-card-featured button,
-.dg-card-featured a.dg-cta {
+/* devgyan-hero-light-v17 */
+/* 1. Force full-page Light mode on hero, sections, and dark-coded wrappers */
+html[data-theme-mode="light"],
+html[data-theme-mode="light"] body,
+html[data-theme-mode="light"] main,
+html[data-theme-mode="light"] section,
+html[data-theme-mode="light"] .dg-shell,
+html[data-theme-mode="light"] [class*="bg-[#030712]"],
+html[data-theme-mode="light"] [class*="bg-[#020617]"],
+html[data-theme-mode="light"] [class*="bg-[#060b16]"],
+html[data-theme-mode="light"] [class*="bg-[#070b14]"],
+html[data-theme-mode="light"] [class*="bg-slate-950"],
+html[data-theme-mode="light"] [class*="bg-gray-950"] {
+  background-color: #f8fafc !important;
   background-image: none !important;
-  background-color: #0284c7 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid #0284c7 !important;
+  color: #0f172a !important;
 }
 
-/* 3. Keep Light Module Cards & Header Protected Login crisp */
-html:not([data-theme-mode="dark"]) .dg-card,
-html[data-theme-mode="light"] .dg-card {
+/* 2. Hero & terminal preview card in Light mode */
+html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-[#0b"],
+html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-[#0f"],
+html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-slate-9"],
+html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-gray-9"] {
   background-color: #ffffff !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
-  border-top: 3px solid var(--dg-accent, #0284c7) !important;
+  box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.16) !important;
 }
 
+/* 3. Hero headings & subcopy in Light mode */
+html[data-theme-mode="light"] h1,
+html[data-theme-mode="light"] h2,
+html[data-theme-mode="light"] h3,
+html[data-theme-mode="light"] h4 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background-image: none !important;
+}
+
+html[data-theme-mode="light"] section p {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+/* 4. Schema-synced buttons & badges (Base / Red / Blue / Yellow / Cyan / Violet) */
+html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-border: #fde68a; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
+
+html[data-theme-mode="light"] .dg-btn-primary,
+html[data-theme-mode="light"] button[class*="from-blue-"],
+html[data-theme-mode="light"] a[class*="from-blue-"] {
+  background-image: none !important;
+  background-color: var(--dg-accent) !important;
+  color: var(--dg-accent-ink) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink) !important;
+  border-color: var(--dg-accent) !important;
+}
+
+/* Protected Login stays high-contrast Amber */
 a[href*="login"],
 .dg-btn-login {
   background-image: none !important;
@@ -126,4 +84,33 @@ a[href*="login"],
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   border-color: #d97706 !important;
+}
+
+/* 5. Full Dark Mode when explicitly active */
+html[data-theme-mode="dark"],
+html[data-theme-mode="dark"] body,
+html[data-theme-mode="dark"] main,
+html[data-theme-mode="dark"] section,
+html[data-theme-mode="dark"] .dg-shell {
+  background-color: #070b14 !important;
+  color: #f8fafc !important;
+}
+html[data-theme-mode="dark"] .dg-card,
+html[data-theme-mode="dark"] article {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #1e293b !important;
+}
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4 {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* Clean backdrop */
+div.fixed.inset-0 {
+  background-color: rgba(15, 23, 42, 0.35) !important;
+  backdrop-filter: none !important;
 }
