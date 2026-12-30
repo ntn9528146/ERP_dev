@@ -14,7 +14,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-exact-spec-v14 */
+/* devgyan-light-card-spec-v15 */
 :root,
 html,
 html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
@@ -24,7 +24,7 @@ html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45
 html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
 html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
 
-/* Light Mode Canvas & Surfaces */
+/* Light Mode Canvas & Topbar */
 html:not([data-theme-mode="dark"]),
 html[data-theme-mode="light"],
 html[data-theme-mode="light"] body,
@@ -46,76 +46,116 @@ html[data-theme-mode="light"] .dg-topbar {
   border-color: #e2e8f0 !important;
 }
 
-/* Module & Pricing Cards in Light Mode (#FFFFFF + #E2E8F0 + soft shadow) */
+/* Light Mode Cards: solid #FFFFFF, 1px #CBD5E1 border, 3px top accent bar */
+html:not([data-theme-mode="dark"]) .dg-card,
+html:not([data-theme-mode="dark"]) article,
 html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article,
-html[data-theme-mode="light"] [class*="bg-gray-900"],
-html[data-theme-mode="light"] [class*="bg-slate-900"] {
+html[data-theme-mode="light"] article {
   background-color: #ffffff !important;
   color: #0f172a !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 16px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-top: 3px solid var(--dg-accent, #0284c7) !important;
+  border-radius: 14px !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
 }
 
-/* Featured middle Enterprise Campus card keeps high-contrast dark navy */
+html:not([data-theme-mode="dark"]) .dg-card:hover,
+html:not([data-theme-mode="dark"]) article:hover,
+html[data-theme-mode="light"] .dg-card:hover,
+html[data-theme-mode="light"] article:hover {
+  transform: translateY(-3px) !important;
+  border-color: #0284c7 !important;
+  border-top-color: #0284c7 !important;
+  box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.22) !important;
+}
+
+/* Light Mode Card Typography (prevents white-on-white washout) */
+html:not([data-theme-mode="dark"]) .dg-card h1,
+html:not([data-theme-mode="dark"]) .dg-card h2,
+html:not([data-theme-mode="dark"]) .dg-card h3,
+html:not([data-theme-mode="dark"]) .dg-card h4,
+html:not([data-theme-mode="dark"]) article h1,
+html:not([data-theme-mode="dark"]) article h2,
+html:not([data-theme-mode="dark"]) article h3,
+html:not([data-theme-mode="dark"]) article h4,
+html[data-theme-mode="light"] h1,
+html[data-theme-mode="light"] h2,
+html[data-theme-mode="light"] h3,
+html[data-theme-mode="light"] h4 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html:not([data-theme-mode="dark"]) .dg-card p,
+html:not([data-theme-mode="dark"]) article p,
+html[data-theme-mode="light"] .dg-card p,
+html[data-theme-mode="light"] article p {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+/* Corner Numbers (#01, #02) */
+html:not([data-theme-mode="dark"]) .dg-card [class*="font-mono"],
+html:not([data-theme-mode="dark"]) article [class*="font-mono"],
+html[data-theme-mode="light"] .dg-card [class*="font-mono"],
+html[data-theme-mode="light"] article [class*="font-mono"] {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+/* Top Badge (#E0F2FE bg + #0369A1 text) */
+html:not([data-theme-mode="dark"]) .dg-chip,
+html:not([data-theme-mode="dark"]) .dg-card [class*="uppercase"],
+html:not([data-theme-mode="dark"]) article [class*="uppercase"],
+html[data-theme-mode="light"] .dg-chip,
+html[data-theme-mode="light"] .dg-card [class*="uppercase"],
+html[data-theme-mode="light"] article [class*="uppercase"] {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  -webkit-text-fill-color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+/* Bottom Link (View Module Specification ->) */
+html:not([data-theme-mode="dark"]) .dg-card a,
+html:not([data-theme-mode="dark"]) article a,
+html[data-theme-mode="light"] .dg-card a,
+html[data-theme-mode="light"] article a {
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+
+/* Featured Enterprise Campus Card stays high-contrast dark navy */
 html[data-theme-mode="light"] [data-featured="true"],
 html[data-theme-mode="light"] .dg-card-featured {
   background-color: #0f172a !important;
   color: #ffffff !important;
   border: 2px solid #0284c7 !important;
 }
-
-html[data-theme-mode="light"] .dg-card:hover,
-html[data-theme-mode="light"] article:hover {
-  transform: translateY(-3px) !important;
-  border-color: #0284c7 !important;
-  box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.18) !important;
+html[data-theme-mode="light"] [data-featured="true"] h1,
+html[data-theme-mode="light"] [data-featured="true"] h2,
+html[data-theme-mode="light"] [data-featured="true"] h3,
+html[data-theme-mode="light"] [data-featured="true"] p,
+html[data-theme-mode="light"] [data-featured="true"] li,
+html[data-theme-mode="light"] .dg-card-featured h1,
+html[data-theme-mode="light"] .dg-card-featured h2,
+html[data-theme-mode="light"] .dg-card-featured h3,
+html[data-theme-mode="light"] .dg-card-featured p,
+html[data-theme-mode="light"] .dg-card-featured li {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Card Typography Hierarchy */
-html[data-theme-mode="light"] .dg-card h2,
-html[data-theme-mode="light"] .dg-card h3,
-html[data-theme-mode="light"] article h2,
-html[data-theme-mode="light"] article h3 {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-html[data-theme-mode="light"] .dg-card p,
-html[data-theme-mode="light"] article p {
-  color: #475569 !important;
-}
-
-/* Corner module numbers (#01, #02) */
-html[data-theme-mode="light"] .dg-card [class*="font-mono"],
-html[data-theme-mode="light"] article [class*="font-mono"] {
-  color: #94a3b8 !important;
-}
-
-/* Badge (#E0F2FE bg + #0369A1 text) */
-html[data-theme-mode="light"] .dg-chip,
-html[data-theme-mode="light"] .dg-card [class*="uppercase"],
-html[data-theme-mode="light"] article [class*="uppercase"] {
-  background-color: #e0f2fe !important;
-  color: #0369a1 !important;
-  border: 1px solid #bae6fd !important;
-  border-radius: 9999px !important;
-  font-weight: 700 !important;
-}
-
-/* Bottom link (View Module Specification ->) */
-html[data-theme-mode="light"] .dg-card a,
-html[data-theme-mode="light"] article a {
-  color: #0284c7 !important;
-}
-
-/* Header Protected Login button (#F59E0B amber) */
+/* Header Protected Login (#F59E0B amber) */
 a[href*="login"],
 .dg-btn-login {
   background-image: none !important;
   background-color: #f59e0b !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   border-color: #d97706 !important;
 }
 a[href*="login"]:hover,
@@ -123,7 +163,7 @@ a[href*="login"]:hover,
   background-color: #d97706 !important;
 }
 
-/* Dark Mode (single-click toggle) */
+/* Dark Mode */
 html[data-theme-mode="dark"],
 html[data-theme-mode="dark"] body,
 html[data-theme-mode="dark"] main,
@@ -144,6 +184,8 @@ html[data-theme-mode="dark"] article {
   background-color: #0f172a !important;
   color: #f8fafc !important;
   border: 1px solid #1e293b !important;
+  border-top: 3px solid var(--dg-accent, #0284c7) !important;
+  border-radius: 14px !important;
 }
 html[data-theme-mode="dark"] h1,
 html[data-theme-mode="dark"] h2,
