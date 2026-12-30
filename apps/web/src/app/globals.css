@@ -226,3 +226,63 @@ html[data-theme-mode="dark"] .dg-faq-a {
   -webkit-text-fill-color: #cbd5e1 !important;
   opacity: 1 !important;
 }
+
+/* devgyan-ink-v24 */
+/* FAQ answer text in Light Mode */
+html[data-theme-mode="light"] #faq div > div:nth-child(2),
+html[data-theme-mode="light"] #faq div > div:nth-child(2) p,
+html[data-theme-mode="light"] [id*="faq"] div > div:nth-child(2),
+html[data-theme-mode="light"] [id*="faq"] div > div:nth-child(2) p {
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+  opacity: 1 !important;
+}
+
+/* Pricing side cards: period, features, and button text in Light Mode */
+html[data-theme-mode="light"] .dg-pricing-card,
+html[data-theme-mode="light"] .dg-pricing-card span:not([class*="uppercase"]),
+html[data-theme-mode="light"] .dg-pricing-card li,
+html[data-theme-mode="light"] .dg-pricing-card p {
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+  opacity: 1 !important;
+}
+html[data-theme-mode="light"] .dg-pricing-card h2,
+html[data-theme-mode="light"] .dg-pricing-card h3,
+html[data-theme-mode="light"] .dg-pricing-card .dg-price {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+html[data-theme-mode="light"] .dg-pricing-card button,
+html[data-theme-mode="light"] .dg-pricing-card a,
+html[data-theme-mode="light"] .dg-pricing-card button *,
+html[data-theme-mode="light"] .dg-pricing-card a * {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Enterprise Campus featured card: title, price, period, description, features */
+[data-featured="true"] h1,
+[data-featured="true"] h2,
+[data-featured="true"] h3,
+[data-featured="true"] .dg-price,
+.dg-card-featured h1,
+.dg-card-featured h2,
+.dg-card-featured h3,
+.dg-card-featured .dg-price {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+[data-featured="true"] p,
+[data-featured="true"] li,
+[data-featured="true"] span:not([class*="uppercase"]),
+.dg-card-featured p,
+.dg-card-featured li,
+.dg-card-featured span:not([class*="uppercase"]) {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+  opacity: 1 !important;
+}

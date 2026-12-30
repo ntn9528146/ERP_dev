@@ -328,7 +328,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {pricingTiers.map((p, idx) => (
-            <div
+              <div data-featured={p.highlighted ? 'true' : undefined}
               key={idx}
               className={`p-8 rounded-3xl flex flex-col justify-between transition-all ${
                 p.highlighted
