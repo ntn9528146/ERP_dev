@@ -14,7 +14,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-pricing-ink-v19 */
+/* devgyan-contrast-lock-v20 */
 :root,
 html,
 html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
@@ -24,13 +24,15 @@ html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45
 html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
 html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
 
-/* Light Mode base */
+/* LIGHT MODE: crisp #F8FAFC canvas, #FFFFFF surfaces, dark #0F172A/#334155 ink */
 html[data-theme-mode="light"],
 html[data-theme-mode="light"] body,
 html[data-theme-mode="light"] main,
 html[data-theme-mode="light"] section,
-html[data-theme-mode="light"] .dg-shell {
+html[data-theme-mode="light"] .dg-shell,
+html[data-theme-mode="light"] .dg-surface {
   background-color: #f8fafc !important;
+  background-image: none !important;
   color: #0f172a !important;
 }
 
@@ -42,56 +44,97 @@ html[data-theme-mode="light"] .dg-topbar {
   border-color: #e2e8f0 !important;
 }
 
-/* Side pricing cards (Light Mode) */
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured),
-html[data-theme-mode="light"] .dg-card:not([data-featured="true"]):not(.dg-card-featured) {
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article,
+html[data-theme-mode="light"] [role="tabpanel"],
+html[data-theme-mode="light"] #faq button,
+html[data-theme-mode="light"] [id*="faq"] button {
   background-color: #ffffff !important;
+  background-image: none !important;
   color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.12) !important;
+  border-color: #cbd5e1 !important;
 }
 
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) h2,
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) h3,
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) .dg-price {
+html[data-theme-mode="light"] h1,
+html[data-theme-mode="light"] h2,
+html[data-theme-mode="light"] h3,
+html[data-theme-mode="light"] h4,
+html[data-theme-mode="light"] .dg-card h1,
+html[data-theme-mode="light"] .dg-card h2,
+html[data-theme-mode="light"] .dg-card h3,
+html[data-theme-mode="light"] #faq button,
+html[data-theme-mode="light"] #faq button span {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
+  background-image: none !important;
 }
 
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) li,
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) p:not(.dg-price),
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) span:not([class*="uppercase"]) {
+html[data-theme-mode="light"] p,
+html[data-theme-mode="light"] li,
+html[data-theme-mode="light"] #faq p,
+html[data-theme-mode="light"] .dg-card p,
+html[data-theme-mode="light"] .dg-card li {
   color: #334155 !important;
   -webkit-text-fill-color: #334155 !important;
 }
 
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) button,
-html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]):not(.dg-card-featured) a.dg-cta {
+/* DARK MODE: #070B14 canvas, #0F172A cards, crisp #F8FAFC/#CBD5E1 ink */
+html[data-theme-mode="dark"],
+html[data-theme-mode="dark"] body,
+html[data-theme-mode="dark"] main,
+html[data-theme-mode="dark"] section,
+html[data-theme-mode="dark"] .dg-shell,
+html[data-theme-mode="dark"] .dg-surface {
+  background-color: #070b14 !important;
   background-image: none !important;
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border-color: #0f172a !important;
+  color: #f8fafc !important;
 }
 
-/* Middle Featured Enterprise Card (#0F172A + #0284C7 border + crisp white ink) */
+html[data-theme-mode="dark"] header,
+html[data-theme-mode="dark"] nav,
+html[data-theme-mode="dark"] .dg-topbar {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+html[data-theme-mode="dark"] .dg-card,
+html[data-theme-mode="dark"] article,
+html[data-theme-mode="dark"] #faq button,
+html[data-theme-mode="dark"] [id*="faq"] button {
+  background-color: #0f172a !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4,
+html[data-theme-mode="dark"] #faq button,
+html[data-theme-mode="dark"] #faq button span {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  background-image: none !important;
+}
+
+html[data-theme-mode="dark"] p,
+html[data-theme-mode="dark"] li,
+html[data-theme-mode="dark"] #faq p,
+html[data-theme-mode="dark"] .dg-card p,
+html[data-theme-mode="dark"] .dg-card li {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+
+/* Featured Pricing Card keeps high-contrast dark navy */
 [data-featured="true"],
-.dg-card-featured,
-html[data-theme-mode="light"] [data-featured="true"],
-html[data-theme-mode="light"] .dg-card-featured {
+.dg-card-featured {
   background-color: #0f172a !important;
   color: #ffffff !important;
-  border: 2px solid #0284c7 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 22px 44px -16px rgba(2, 132, 199, 0.35) !important;
+  border: 2px solid var(--dg-accent, #0284c7) !important;
 }
-
-[data-featured="true"] *,
-.dg-card-featured * {
-  background-image: none !important;
-}
-
 [data-featured="true"] h1,
 [data-featured="true"] h2,
 [data-featured="true"] h3,
@@ -103,41 +146,15 @@ html[data-theme-mode="light"] .dg-card-featured {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
-
-[data-featured="true"] p:not(.dg-price),
 [data-featured="true"] li,
-[data-featured="true"] span,
-.dg-card-featured p:not(.dg-price),
+[data-featured="true"] p:not(.dg-price),
 .dg-card-featured li,
-.dg-card-featured span {
+.dg-card-featured p:not(.dg-price) {
   color: #e2e8f0 !important;
   -webkit-text-fill-color: #e2e8f0 !important;
 }
 
-[data-featured="true"] [class*="uppercase"],
-.dg-card-featured [class*="uppercase"] {
-  background-color: rgba(2, 132, 199, 0.22) !important;
-  color: #7dd3fc !important;
-  -webkit-text-fill-color: #7dd3fc !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
-}
-
-[data-featured="true"] svg,
-.dg-card-featured svg {
-  color: #38bdf8 !important;
-}
-
-[data-featured="true"] button,
-[data-featured="true"] a.dg-cta,
-.dg-card-featured button,
-.dg-card-featured a.dg-cta {
-  background-color: #0284c7 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid #0284c7 !important;
-}
-
-/* Header Protected Login (Amber) */
+/* Protected Login CTA stays Amber (#F59E0B) */
 a[href*="login"],
 .dg-btn-login {
   background-image: none !important;
@@ -147,63 +164,8 @@ a[href*="login"],
   border-color: #d97706 !important;
 }
 
-/* Dark Mode */
-html[data-theme-mode="dark"],
-html[data-theme-mode="dark"] body,
-html[data-theme-mode="dark"] main,
-html[data-theme-mode="dark"] section,
-html[data-theme-mode="dark"] .dg-shell {
-  background-color: #070b14 !important;
-  color: #f8fafc !important;
-}
-html[data-theme-mode="dark"] .dg-card,
-html[data-theme-mode="dark"] article {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
-  border: 1px solid #1e293b !important;
-}
-html[data-theme-mode="dark"] h1,
-html[data-theme-mode="dark"] h2,
-html[data-theme-mode="dark"] h3,
-html[data-theme-mode="dark"] h4 {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-
-/* Clean backdrop */
+/* Modal backdrop: clean dark scrim without grey washout */
 div.fixed.inset-0 {
-  background-color: rgba(15, 23, 42, 0.35) !important;
-  backdrop-filter: none !important;
-}
-
-/* devgyan-faq-fix */
-html[data-theme-mode="light"] #faq button,
-html[data-theme-mode="light"] [id*="faq"] button,
-html[data-theme-mode="light"] section button[aria-expanded] {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-
-html[data-theme-mode="light"] #faq button span,
-html[data-theme-mode="light"] [id*="faq"] button span,
-html[data-theme-mode="light"] section button[aria-expanded] span {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-
-html[data-theme-mode="light"] #faq p,
-html[data-theme-mode="light"] [id*="faq"] p,
-html[data-theme-mode="light"] section button[aria-expanded] + div,
-html[data-theme-mode="light"] section button[aria-expanded] + div p {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-}
-
-html[data-theme-mode="dark"] #faq button,
-html[data-theme-mode="dark"] [id*="faq"] button,
-html[data-theme-mode="dark"] section button[aria-expanded] {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
+  background-color: rgba(2, 6, 23, 0.55) !important;
+  backdrop-filter: blur(2px) !important;
 }
