@@ -335,7 +335,7 @@ export default function HomePage() {
                   ? 'bg-gradient-to-b from-gray-900 via-gray-900 to-gray-950 border-2 border-cyan-400/80 shadow-2xl shadow-cyan-500/10'
                   : 'dg-card border border-slate-200 dark:border-slate-800'
               }`}
-            >
+             data-featured={p.highlighted ? "true" : undefined} data-pricing-side={!p.highlighted ? "true" : undefined}>
               <div className="space-y-5">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">{p.badge}</span>

@@ -332,3 +332,33 @@ html[data-theme-mode="light"] .dg-faq-answer * {
   -webkit-text-fill-color: #0f172a !important;
   opacity: 1 !important;
 }
+
+/* devgyan-side-ink-v26 */
+html[data-theme-mode="light"] [data-pricing-side="true"],
+html[data-theme-mode="light"] [data-pricing-side="true"] li,
+html[data-theme-mode="light"] [data-pricing-side="true"] li span,
+html[data-theme-mode="light"] [data-pricing-side="true"] p,
+html[data-theme-mode="light"] [data-pricing-side="true"] span:not(.dg-badge-pill) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] [data-pricing-side="true"] a,
+html[data-theme-mode="light"] [data-pricing-side="true"] a *,
+html[data-theme-mode="light"] [data-pricing-side="true"] button,
+html[data-theme-mode="light"] [data-pricing-side="true"] button * {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Fallback if page.tsx uses .dg-pricing-card without data-pricing-side */
+html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]) li,
+html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]) li span,
+html[data-theme-mode="light"] .dg-pricing-card:not([data-featured="true"]) span:not(.dg-badge-pill) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
