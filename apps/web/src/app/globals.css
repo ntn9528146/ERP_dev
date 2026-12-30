@@ -281,3 +281,45 @@ html[data-theme-mode="light"] [class*="bg-gray-900"] h3 {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
+
+/* devgyan-editorial-cards */
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article[class*="rounded"] {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-top: 3px solid var(--dg-accent, #0f766e);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme-mode="light"] .dg-card:hover,
+html[data-theme-mode="light"] article[class*="rounded"]:hover {
+  transform: translateY(-3px);
+  border-color: var(--dg-accent, #0f766e);
+  border-top-color: var(--dg-accent-hover, #115e59);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.22);
+}
+
+/* Crisp tinted category pills across all 6 color schemas */
+html[data-theme-mode="light"] [class*="rounded-md"][class*="uppercase"],
+html[data-theme-mode="light"] [class*="rounded-full"][class*="uppercase"],
+html[data-theme-mode="light"] .dg-chip {
+  background-color: var(--dg-accent-soft, #f0fdfa) !important;
+  color: var(--dg-accent-hover, #115e59) !important;
+  border: 1px solid var(--dg-accent-border, #99f6e4) !important;
+  font-weight: 700;
+}
+
+/* Keep navbar utility strip & primary CTAs balanced */
+html[data-theme-mode="light"] header {
+  box-shadow: 0 1px 0 #e2e8f0;
+}
+
+html[data-theme-mode="dark"] .dg-card,
+html[data-theme-mode="dark"] article[class*="rounded"] {
+  background-color: #0b1220;
+  border: 1px solid #1e293b;
+  border-top: 3px solid var(--dg-accent, #14b8a6);
+  border-radius: 16px;
+}
