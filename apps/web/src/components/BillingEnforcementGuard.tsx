@@ -117,8 +117,8 @@ export default function BillingEnforcementGuard({ children }: { children: React.
       const effective = resolveCampusStatus(matched);
       if (effective === "ACTIVE") {
         // Keep cookie in sync with unlocked campus so stale SUSPENDED cookies don't re-lock
-        const anySuspended = list.some((r) => resolveCampusStatus(r) === "SUSPENDED");
-        document.cookie = `devgyan_billing_status=${anySuspended ? "SUSPENDED" : "ACTIVE"}; path=/; max-age=86400`;
+        const activeStatus = resolveCampusStatus(matched);
+      document.cookie = `devgyan_billing_status=${activeStatus === "SUSPENDED" ? "SUSPENDED" : "ACTIVE"}; path=/; max-age=86400; SameSite=Lax`;
         setLockedRecord(null);
         return;
       }

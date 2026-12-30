@@ -21,7 +21,7 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/login") ||
-    pathname.startsWith("/api/billing")
+    pathname.startsWith("/api/billing") || pathname.startsWith("/api/students") || pathname.startsWith("/api/tenant")
   ) {
     return NextResponse.next();
   }
