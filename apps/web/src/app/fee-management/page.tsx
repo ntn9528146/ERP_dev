@@ -1,4 +1,6 @@
 "use client";
+
+import { ALL_CBSE_CLASSES, fetchSchoolStudents , normalizeClassLabel, readCachedSchoolStudents } from "@/lib/studentRegistrySync";
 import FeeReceiptModal, { type FeeReceiptItem } from "../../components/FeeReceiptModal";
 
 import React, { useState } from 'react';
@@ -19,7 +21,7 @@ interface StudentFeeRecord {
   totalPayable: number;
   paidAmount: number;
   dueDate: string;
-  status: 'Paid' | 'Partial' | 'Overdue';
+  status: 'Paid' | 'Partial' | 'Overdue' | 'Pending';
   paymentMode?: 'UPI / QR' | 'Net Banking' | 'Debit Card' | 'Cash Counter';
   transactionRef?: string;
   paidOn?: string;
@@ -126,11 +128,205 @@ const initialFeeRecords: StudentFeeRecord[] = [
 ];
 
 export default function FeeManagementPage() {
+  const [syncedStudents, setSyncedStudents] = React.useState<any[]>(() => readCachedSchoolStudents("jai-arihant-haldwani"));
+
+    
+
+
+  const activeSchoolId =
+    (typeof window !== "undefined" &&
+      (localStorage.getItem("devgyan_active_school_id") ||
+        localStorage.getItem("activeSchoolId") ||
+        localStorage.getItem("schoolId"))) ||
+    "jai-arihant-haldwani";
+
+  React.useEffect(() => {
+    if (!Array.isArray(syncedStudents) || syncedStudents.length === 0) return;
+    setRecords((prev: StudentFeeRecord[]) => {
+      const base = Array.isArray(prev) ? prev : [];
+      const existingNames = new Set(
+        base.map((r) => String(r?.studentName || "").trim().toLowerCase())
+      );
+      const additions: StudentFeeRecord[] = syncedStudents
+        .filter((s: any) => {
+          const name = String(s?.fullName || s?.name || "").trim().toLowerCase();
+          return name && !existingNames.has(name);
+        })
+        .map((s: any, i: number) => ({
+          challanNo: s.srNo || s.admissionNo || `DG-SYNC-${activeSchoolId.slice(0, 4).toUpperCase()}-${i + 1}`,
+          studentId: String(s.id || s.rollNo || `STU-${i + 1}`),
+          studentName: String(s.fullName || s.name || "").trim(),
+          grade: normalizeClassLabel(String(s.className || s.class || "Class 10")),
+          section: String(s.section || "A").trim(),
+          guardianPhone: String(s.phone || "+91 00000 00000"),
+          tuitionFee: 24000,
+          labFee: 3500,
+          transportFee: 4500,
+          discountWaiver: 0,
+          fineLate: 0,
+          totalPayable: 32000,
+          paidAmount: 0,
+          dueDate: "2026-10-10",
+          status: "Overdue",
+        }));
+      return additions.length > 0 ? [...additions, ...base] : base;
+    });
+  }, [syncedStudents, activeSchoolId]);
+  const mergedFeeRows = React.useMemo(() => {
+    const base: any[] = [];
+    const seen = new Set<string>();
+    const extra = (Array.isArray(syncedStudents) ? syncedStudents : [])
+      .filter((s: any) => s?.fullName && !seen.has(String(s.fullName).trim().toLowerCase()))
+      .map((s: any, idx: number) => {
+        const key = String(s.fullName).trim().toLowerCase();
+        seen.add(key);
+        return {
+          id: s.id || `sync-${idx}`,
+          challanNo: s.srNo || s.admissionNo || `SYNC-${idx + 1}`,
+          studentName: s.fullName,
+          grade: normalizeClassLabel(s.className || "Class 10"),
+          section: s.section || "A",
+          tuition: 24000,
+          labBus: 8000,
+          fine: 0,
+          total: 32000,
+          paid: 0,
+          due: 32000,
+          status: "Pending",
+          dueDate: "2026-10-10",
+          isSyncedStudent: true,
+        };
+      });
+    return [...extra, ...base];
+  }, [syncedStudents]);
+
+  React.useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const rows = await fetchSchoolStudents(activeSchoolId);
+      if (active) setSyncedStudents(rows);
+    };
+    load();
+    const onUpdate = (ev: any) => {
+      const evSchool = ev?.detail?.schoolId;
+      if (!evSchool || evSchool === activeSchoolId) load();
+    };
+    window.addEventListener("devgyan:students-updated", onUpdate);
+    window.addEventListener("devgyan:school-changed", onUpdate);
+    window.addEventListener("focus", load);
+    return () => {
+      active = false;
+      window.removeEventListener("devgyan:students-updated", onUpdate);
+      window.removeEventListener("focus", load);
+    };
+  }, [activeSchoolId]);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptItems, setReceiptItems] = useState<FeeReceiptItem[]>([]);
   const { activeSchool } = useTenant();
+  const tenantSchoolId =
+    (activeSchool && ((activeSchool as any).id || (activeSchool as any).slug || (activeSchool as any).schoolId)) ||
+    activeSchoolId;
 
   const [records, setRecords] = useState<StudentFeeRecord[]>(initialFeeRecords);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const syncRoster = async () => {
+      const sid = String(tenantSchoolId || "jai-arihant-haldwani");
+      let rows = await fetchSchoolStudents(sid);
+      if ((!rows || rows.length === 0) && typeof window !== "undefined") {
+        const fallbackKeys = [
+          `devgyan_students_v1_${sid}`,
+          "devgyan_students_v1_jai-arihant-haldwani",
+          "devgyan_students_registry",
+          "devgyan_students",
+        ];
+        for (const k of fallbackKeys) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.students) ? parsed.students : [];
+            const filtered = arr.filter((s: any) => !s?.schoolId || String(s.schoolId) === sid);
+            if (filtered.length > 0) {
+              rows = filtered.map((s: any, i: number) => ({
+                id: s.id || s.studentId || `loc-${i}`,
+                srNo: s.srNo || s.admissionNo || "",
+                admissionNo: s.admissionNo || s.srNo || "",
+                fullName: String(s.fullName || s.name || s.studentName || "").trim(),
+                className: normalizeClassLabel(String(s.className || s.class || s.grade || "Class 10")),
+                section: String(s.section || "A").trim(),
+                rollNo: String(s.rollNo || s.roll || "").trim(),
+                phone: String(s.phone || s.guardianPhone || "").trim(),
+                schoolId: sid,
+              }));
+              break;
+            }
+          } catch {}
+        }
+      }
+      if (cancelled) return;
+      setSyncedStudents(rows);
+      setRecords((prev) => {
+        const current = Array.isArray(prev) ? prev : [];
+        const byKey = new Map<string, StudentFeeRecord>();
+        for (const r of current) {
+          const k = `${String(r.studentName).trim().toLowerCase()}|${String(r.grade).toLowerCase().replace(/^grade\s+/i, "class ").trim()}`;
+          byKey.set(k, r);
+        }
+        const merged: StudentFeeRecord[] = [];
+        const seenMerged = new Set<string>();
+        for (const s of rows) {
+          const normGrade = normalizeClassLabel(String(s.className || "Class 10"));
+          const name = String(s.fullName || "").trim();
+          if (!name) continue;
+          const k = `${name.toLowerCase()}|${normGrade.toLowerCase().replace(/^grade\s+/i, "class ").trim()}`;
+          seenMerged.add(k);
+          const existing = byKey.get(k);
+          if (existing) {
+            merged.push({ ...existing, grade: normGrade, section: s.section || existing.section || "A" });
+          } else {
+            merged.push({
+              challanNo: s.srNo || s.admissionNo || `DG-SYNC-${sid.slice(0, 4).toUpperCase()}-${merged.length + 1}`,
+              studentId: String(s.id || s.rollNo || `STU-${merged.length + 1}`),
+              studentName: name,
+              grade: normGrade,
+              section: String(s.section || "A").trim(),
+              guardianPhone: String(s.phone || "+91 00000 00000"),
+              tuitionFee: 24000,
+              labFee: 3500,
+              transportFee: 4500,
+              discountWaiver: 0,
+              fineLate: 0,
+              totalPayable: 32000,
+              paidAmount: 0,
+              dueDate: "2026-10-10",
+              status: "Pending",
+            });
+          }
+        }
+        for (const r of current) {
+          const k = `${String(r.studentName).trim().toLowerCase()}|${String(r.grade).toLowerCase().replace(/^grade\s+/i, "class ").trim()}`;
+          if (!seenMerged.has(k)) merged.push(r);
+        }
+        return merged;
+      });
+    };
+    syncRoster();
+    const onUpdate = (ev: any) => {
+      const evSchool = ev?.detail?.schoolId;
+      if (!evSchool || evSchool === tenantSchoolId) syncRoster();
+    };
+    window.addEventListener("devgyan:students-updated", onUpdate);
+    window.addEventListener("devgyan:school-changed", onUpdate);
+    window.addEventListener("focus", syncRoster);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("devgyan:students-updated", onUpdate);
+      window.removeEventListener("devgyan:school-changed", onUpdate);
+      window.removeEventListener("focus", syncRoster);
+    };
+  }, [tenantSchoolId]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedGrade, setSelectedGrade] = useState('All');
@@ -156,7 +352,11 @@ export default function FeeManagementPage() {
       r.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       r.challanNo.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = selectedStatus === 'All' || r.status === selectedStatus;
-    const matchesGrade = selectedGrade === 'All' || r.grade === selectedGrade;
+    const matchesGrade =
+    selectedGrade === 'All' ||
+    selectedGrade === 'All Grades' ||
+    String(r.grade || '').toLowerCase().replace(/^grade\s+/i, 'class ').trim() ===
+      String(selectedGrade || '').toLowerCase().replace(/^grade\s+/i, 'class ').trim();
     return matchesSearch && matchesStatus && matchesGrade;
   });
 
@@ -241,7 +441,7 @@ export default function FeeManagementPage() {
             <span className="text-xs text-gray-400 font-medium">Fee Realized This Quarter</span>
             <div className="text-2xl font-black text-emerald-400 mt-1">₹{totalCollected.toLocaleString('en-IN')}</div>
             <span className="text-xs text-emerald-500 font-mono mt-2 block">
-              {Math.round((totalCollected / totalExpected) * 100)}% Realization Rate
+              {totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0}% Realization Rate
             </span>
           </div>
 
@@ -324,6 +524,7 @@ export default function FeeManagementPage() {
                   <option value="Paid">Paid</option>
                   <option value="Partial">Partial</option>
                   <option value="Overdue">Overdue</option>
+                  <option value="Pending">Pending</option>
                 </select>
                 <select
                   value={selectedGrade}
@@ -331,11 +532,7 @@ export default function FeeManagementPage() {
                   className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-300 focus:outline-none focus:border-cyan-400"
                 >
                   <option value="All">All Grades</option>
-                  <option value="Grade 8">Grade 8</option>
-                  <option value="Grade 9">Grade 9</option>
-                  <option value="Grade 10">Grade 10</option>
-                  <option value="Grade 11">Grade 11</option>
-                  <option value="Grade 12">Grade 12</option>
+            {ALL_CBSE_CLASSES.map((cls) => (<option key={cls} value={cls}>{cls}</option>))}
                 </select>
               </div>
               <div className="text-xs text-gray-400 font-mono">

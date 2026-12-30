@@ -1,5 +1,6 @@
 "use client";
 
+import { broadcastStudentsUpdated } from "@/lib/studentRegistrySync";
 import { upsertSchoolMarks } from "@/lib/studentExamMarks";
 
 import React, { useRef, useState } from "react";
@@ -183,6 +184,7 @@ export default function BulkAiIntakeModal({
         }
       }
       await onCommitted();
+      broadcastStudentsUpdated(schoolId);
       setQueue([]);
       setRecords([]);
       setStatusMsg(`Saved ${selected.length} ${targetType} record(s) into ${schoolName}.`);
@@ -193,8 +195,8 @@ export default function BulkAiIntakeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="w-full max-w-4xl rounded-2xl border border-slate-700 bg-[#0B1120] p-5 text-white space-y-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-2 sm:p-4">
+      <div className="w-full max-w-4xl rounded-t-2xl sm:rounded-2xl border border-slate-700 bg-[#0B1120] p-3.5 sm:p-5 text-white space-y-3 sm:space-y-4 max-h-[92vh] sm:max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <div className="text-[11px] font-mono text-cyan-400">

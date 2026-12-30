@@ -4,8 +4,16 @@ import { TenantProvider } from '../context/TenantContext';
 import AppShell from '../components/AppShell';
 
 export const metadata = {
+  manifest: "/manifest.webmanifest",
   title: 'DevGyan Innovation - Enterprise School Cloud ERP',
   description: 'Next-Gen Multi-Tenant CBSE K-12 Institutional Management Platform',
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#030712",
 };
 
 export default function RootLayout({
