@@ -256,3 +256,63 @@ html[data-theme-mode="light"] article:hover {
   transform: translateY(-2px);
   border-color: var(--dg-accent, #0f766e) !important;
 }
+
+/* devgyan-saas-cards-v6 */
+/* 1. Crisp, high-contrast category pills (fixes CORE ACADEMIC / ACCOUNTS grey-on-teal clash) */
+html[data-theme-mode="light"] .dg-card [class*="uppercase"],
+html[data-theme-mode="light"] article [class*="uppercase"],
+html[data-theme-mode="light"] span[class*="uppercase"][class*="rounded"],
+html[data-theme-mode="light"] .dg-chip {
+  background-color: var(--dg-accent-soft, #ccfbf1) !important;
+  color: var(--dg-accent-hover, #0f766e) !important;
+  border: 1px solid var(--dg-accent-border, #5eead4) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  padding: 0.25rem 0.65rem !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+/* 2. Attractive Light-mode module cards with top accent bar & soft elevation */
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article[class*="rounded"] {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-top: 3px solid var(--dg-accent, #0f766e) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.1) !important;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+
+html[data-theme-mode="light"] .dg-card:hover,
+html[data-theme-mode="light"] article[class*="rounded"]:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--dg-accent, #0f766e) !important;
+  box-shadow: 0 18px 34px -14px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--dg-accent-border, rgba(15, 118, 110, 0.25)) !important;
+}
+
+/* 3. Sharp heading & readable body hierarchy inside cards */
+html[data-theme-mode="light"] .dg-card h2,
+html[data-theme-mode="light"] .dg-card h3,
+html[data-theme-mode="light"] article h2,
+html[data-theme-mode="light"] article h3 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme-mode="light"] .dg-card p,
+html[data-theme-mode="light"] article p {
+  color: #475569 !important;
+  line-height: 1.55 !important;
+}
+
+/* 4. Schema-synced link color & Dark mode balance */
+html[data-theme-mode="dark"] .dg-card [class*="uppercase"],
+html[data-theme-mode="dark"] article [class*="uppercase"],
+html[data-theme-mode="dark"] .dg-chip {
+  background-color: var(--dg-accent-soft, rgba(20, 184, 166, 0.16)) !important;
+  color: var(--dg-accent, #2dd4bf) !important;
+  border: 1px solid var(--dg-accent-border, rgba(45, 212, 191, 0.35)) !important;
+  border-radius: 9999px !important;
+}
