@@ -286,3 +286,49 @@ html[data-theme-mode="light"] .dg-pricing-card a * {
   -webkit-text-fill-color: #e2e8f0 !important;
   opacity: 1 !important;
 }
+
+/* devgyan-final-ink-v25 */
+html[data-theme-mode="light"] .dg-pricing-card,
+html[data-theme-mode="light"] .dg-pricing-card *:not(.dg-badge-pill) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] .dg-pricing-card button,
+html[data-theme-mode="light"] .dg-pricing-card a.dg-cta {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] .dg-card-featured,
+html[data-theme-mode="light"] [data-featured="true"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: 2px solid var(--dg-accent, #0284c7) !important;
+}
+
+html[data-theme-mode="light"] .dg-card-featured *:not(.dg-badge-pill),
+html[data-theme-mode="light"] [data-featured="true"] *:not(.dg-badge-pill) {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] .dg-card-featured button,
+html[data-theme-mode="light"] [data-featured="true"] button,
+html[data-theme-mode="light"] .dg-card-featured a.dg-cta,
+html[data-theme-mode="light"] [data-featured="true"] a.dg-cta {
+  background-color: var(--dg-accent, #0284c7) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme-mode="light"] .dg-faq-answer,
+html[data-theme-mode="light"] .dg-faq-answer * {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}

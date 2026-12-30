@@ -389,7 +389,7 @@ export default function HomePage() {
                 <span className="text-cyan-400 font-bold ml-4">{openFaq === fIdx ? '−' : '+'}</span>
               </button>
               {openFaq === fIdx && (
-                <div className="p-4 pt-0 text-xs text-gray-400 border-t border-slate-200 dark:border-slate-800/50 leading-relaxed">
+                <div className="dg-faq-answer p-4 pt-0 text-xs text-gray-400 border-t border-slate-200 dark:border-slate-800/50 leading-relaxed">
                   {faq.a}
                 </div>
               )}
