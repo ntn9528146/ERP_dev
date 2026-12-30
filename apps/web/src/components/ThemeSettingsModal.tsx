@@ -33,13 +33,58 @@ export default function ThemeSettingsModal({
 
   if (!open) return null;
 
-  const updateMode = (mode: ThemeMode) => {
+  
+const applyThemeDom = (mode: string, schema: string) => {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-theme-mode", mode);
+  root.setAttribute("data-theme-schema", schema);
+  root.classList.toggle("dark", mode === "dark");
+  window.dispatchEvent(new CustomEvent("devgyan-theme-change", { detail: { mode, schema } }));
+};
+
+
+const syncThemeEverywhere = (mode: string, schema: string) => {
+  if (typeof window === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-theme-mode", mode);
+  root.setAttribute("data-theme-schema", schema);
+  root.classList.toggle("dark", mode === "dark");
+  try {
+    localStorage.setItem("devgyan_theme_mode", mode);
+    localStorage.setItem("devgyan_theme_schema", schema);
+    localStorage.setItem("devgyan_theme_config", JSON.stringify({ mode, schema }));
+  } catch {}
+  window.dispatchEvent(new CustomEvent("devgyan-theme-change", { detail: { mode, schema } }));
+};
+
+
+// dg-single-click-sync
+const dgApplyNow = (mode: string, schema: string) => {
+  if (typeof window === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-theme-mode", mode);
+  root.setAttribute("data-theme-schema", schema);
+  root.classList.toggle("dark", mode === "dark");
+  try {
+    localStorage.setItem("devgyan_theme_config", JSON.stringify({ mode, schema }));
+  } catch {}
+  window.dispatchEvent(new CustomEvent("devgyan-theme-change", { detail: { mode, schema } }));
+};
+
+const updateMode = (mode: ThemeMode) => {
+  dgApplyNow(mode, config.schema);
+  syncThemeEverywhere(mode, config.schema);
+  applyThemeDom(mode, config.schema);
     const next: ThemeConfig = { ...config, mode };
     setConfig(next);
     applyThemeToDom(next, schoolId);
   };
 
   const updateSchema = (schema: ThemeSchema) => {
+  dgApplyNow(config.mode, schema);
+  syncThemeEverywhere(config.mode, schema);
+  applyThemeDom(config.mode, schema);
     const next: ThemeConfig = { ...config, schema };
     setConfig(next);
     applyThemeToDom(next, schoolId);

@@ -13,7 +13,19 @@ export default function ThemeLauncher() {
   useEffect(() => {
     const readSid = () => {
       try {
-        return (
+        
+  useEffect(() => {
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode?: string; schema?: string }>).detail;
+      if (detail?.mode && detail?.schema) {
+        setTheme((prev) => ({ ...prev, mode: detail.mode as any, schema: detail.schema as any }));
+      }
+    };
+    window.addEventListener("devgyan-theme-change", onThemeChange);
+    return () => window.removeEventListener("devgyan-theme-change", onThemeChange);
+  }, []);
+
+  return (
           localStorage.getItem("devgyan_active_school_id") ||
           localStorage.getItem("activeSchoolId") ||
           localStorage.getItem("schoolId") ||

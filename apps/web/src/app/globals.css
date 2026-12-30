@@ -14,305 +14,147 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-deterministic-theme */
-:root {
-  --dg-accent: #0f766e;
-  --dg-accent-hover: #115e59;
-  --dg-accent-soft: #f0fdfa;
-  --dg-accent-border: #99f6e4;
-  --dg-accent-ink: #ffffff;
-  --dg-ring: rgba(15, 118, 110, 0.25);
+/* devgyan-exact-spec-v14 */
+:root,
+html,
+html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-border: #fde68a; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
 
-  --dg-bg: #030712;
-  --dg-surface: #0b1220;
-  --dg-topbar: #060b16;
-  --dg-border: #1e293b;
-  --dg-ink: #f8fafc;
-  --dg-muted: #94a3b8;
-}
-
-html[data-theme-mode="light"] {
-  color-scheme: light;
-  --dg-bg: #f8fafc;
-  --dg-surface: #ffffff;
-  --dg-topbar: #ffffff;
-  --dg-border: #e2e8f0;
-  --dg-ink: #0f172a;
-  --dg-muted: #334155;
-}
-
-html[data-theme-schema="base"] { --dg-accent: #0f766e; --dg-accent-hover: #115e59; --dg-accent-soft: #f0fdfa; --dg-accent-border: #99f6e4; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="red"] { --dg-accent: #be123c; --dg-accent-hover: #9f1239; --dg-accent-soft: #fff1f2; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="blue"] { --dg-accent: #1d4ed8; --dg-accent-hover: #1e40af; --dg-accent-soft: #eff6ff; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="yellow"] { --dg-accent: #b45309; --dg-accent-hover: #92400e; --dg-accent-soft: #fffbeb; --dg-accent-border: #fde68a; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="cyan"] { --dg-accent: #0369a1; --dg-accent-hover: #075985; --dg-accent-soft: #f0f9ff; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="violet"] { --dg-accent: #6d28d9; --dg-accent-hover: #5b21b6; --dg-accent-soft: #f5f3ff; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
-
-html[data-theme-mode="dark"][data-theme-schema="base"] { --dg-accent: #14b8a6; --dg-accent-hover: #0d9488; --dg-accent-soft: rgba(20,184,166,0.16); --dg-accent-border: rgba(45,212,191,0.35); --dg-accent-ink: #042f2e; }
-html[data-theme-mode="dark"][data-theme-schema="red"] { --dg-accent: #fb7185; --dg-accent-hover: #f43f5e; --dg-accent-soft: rgba(251,113,133,0.16); --dg-accent-border: rgba(251,113,133,0.35); --dg-accent-ink: #1f060c; }
-html[data-theme-mode="dark"][data-theme-schema="blue"] { --dg-accent: #60a5fa; --dg-accent-hover: #3b82f6; --dg-accent-soft: rgba(96,165,250,0.16); --dg-accent-border: rgba(96,165,250,0.35); --dg-accent-ink: #091834; }
-html[data-theme-mode="dark"][data-theme-schema="yellow"] { --dg-accent: #fbbf24; --dg-accent-hover: #f59e0b; --dg-accent-soft: rgba(251,191,36,0.16); --dg-accent-border: rgba(251,191,36,0.38); --dg-accent-ink: #1c1303; }
-html[data-theme-mode="dark"][data-theme-schema="cyan"] { --dg-accent: #38bdf8; --dg-accent-hover: #0ea5e9; --dg-accent-soft: rgba(56,189,248,0.16); --dg-accent-border: rgba(56,189,248,0.35); --dg-accent-ink: #061d2b; }
-html[data-theme-mode="dark"][data-theme-schema="violet"] { --dg-accent: #a78bfa; --dg-accent-hover: #8b5cf6; --dg-accent-soft: rgba(167,139,250,0.16); --dg-accent-border: rgba(167,139,250,0.35); --dg-accent-ink: #170b36; }
-
-body {
-  background-color: var(--dg-bg);
-  color: var(--dg-ink);
-}
-
-/* Light mode: crisp white cards, dark readable copy, zero grey washout */
-html[data-theme-mode="light"] body,
-html[data-theme-mode="light"] main,
-html[data-theme-mode="light"] section {
-  background-color: var(--dg-bg);
-  color: var(--dg-ink);
-}
-
-html[data-theme-mode="light"] header,
-html[data-theme-mode="light"] nav,
-html[data-theme-mode="light"] footer {
-  background-color: var(--dg-topbar);
-  color: var(--dg-ink);
-  border-color: var(--dg-border);
-}
-
-html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article {
-  background-color: #ffffff;
-  color: #0f172a;
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
-}
-
-html[data-theme-mode="light"] .dg-card p,
-html[data-theme-mode="light"] article p {
-  color: #334155;
-}
-
-html[data-theme-mode="light"] .dg-chip {
-  background-color: var(--dg-accent-soft);
-  color: var(--dg-accent);
-  border-color: var(--dg-accent-border);
-}
-
-html[data-theme-mode="light"] [class*="bg-clip-text"] {
-  -webkit-text-fill-color: var(--dg-ink);
-  background-image: none;
-}
-
-.dg-btn-primary,
-html[data-theme-schema] a[href*="login"],
-html[data-theme-schema] button[class*="bg-emerald-"],
-html[data-theme-schema] button[class*="bg-cyan-"] {
-  background-color: var(--dg-accent);
-  color: var(--dg-accent-ink);
-  border-color: var(--dg-accent);
-}
-
-.dg-btn-primary:hover {
-  background-color: var(--dg-accent-hover);
-}
-
-.dg-theme-pill {
-  background-color: var(--dg-surface);
-  color: var(--dg-ink);
-  border-color: var(--dg-accent);
-}
-@layer utilities {
-  html[data-theme-mode="light"] .bg-gray-950,
-  html[data-theme-mode="light"] .bg-slate-950,
-  html[data-theme-mode="light"] .bg-gray-900,
-  html[data-theme-mode="light"] .bg-slate-900,
-  html[data-theme-mode="light"] [class*="bg-gray-900/"],
-  html[data-theme-mode="light"] [class*="bg-slate-900/"],
-  html[data-theme-mode="light"] [class*="bg-gray-800/"] {
-    background-color: #ffffff;
-    color: #0f172a;
-  }
-
-  html[data-theme-mode="light"] .border-gray-800,
-  html[data-theme-mode="light"] .border-gray-700,
-  html[data-theme-mode="light"] .border-slate-800,
-  html[data-theme-mode="light"] .border-slate-700 {
-    border-color: #cbd5e1;
-  }
-
-  html[data-theme-mode="light"] .text-gray-300,
-  html[data-theme-mode="light"] .text-gray-400,
-  html[data-theme-mode="light"] .text-slate-300,
-  html[data-theme-mode="light"] .text-slate-400 {
-    color: #475569;
-  }
-}
-
-/* devgyan-schema-propagation */
-/* 1. Light mode: ensure card titles and headings are always crisp dark ink */
-html[data-theme-mode="light"] h1,
-html[data-theme-mode="light"] h2,
-html[data-theme-mode="light"] h3,
-html[data-theme-mode="light"] h4,
-html[data-theme-mode="light"] [class*="text-white"] {
-  color: #0f172a;
-}
-
-/* Keep text white ONLY inside solid colored buttons/badges */
-html[data-theme-mode="light"] button[class*="bg-"],
-html[data-theme-mode="light"] a[href*="login"],
-html[data-theme-mode="light"] [class*="bg-cyan-"],
-html[data-theme-mode="light"] [class*="bg-emerald-"],
-html[data-theme-mode="light"] [class*="bg-blue-"],
-html[data-theme-mode="light"] [class*="bg-teal-"] {
-  color: var(--dg-accent-ink, #ffffff);
-}
-
-/* 2. Propagate active color schema (--dg-accent) to buttons, links & badges */
-html[data-theme-schema] a[href*="login"],
-html[data-theme-schema] button[class*="bg-gradient-"],
-html[data-theme-schema] a[class*="bg-gradient-"],
-html[data-theme-schema] [class*="from-cyan-"],
-html[data-theme-schema] [class*="from-blue-"],
-html[data-theme-schema] [class*="from-emerald-"],
-html[data-theme-schema] [class*="from-teal-"] {
-  background-image: none !important;
-  background-color: var(--dg-accent) !important;
-  color: var(--dg-accent-ink, #ffffff) !important;
-  border-color: var(--dg-accent) !important;
-}
-
-html[data-theme-schema] [class*="text-cyan-"],
-html[data-theme-schema] [class*="text-teal-"],
-html[data-theme-schema] [class*="text-emerald-"] {
-  color: var(--dg-accent) !important;
-}
-
-html[data-theme-mode="light"] [class*="bg-cyan-900"],
-html[data-theme-mode="light"] [class*="bg-teal-900"],
-html[data-theme-mode="light"] [class*="bg-slate-800"],
-html[data-theme-mode="light"] [class*="bg-gray-800"] {
-  background-color: var(--dg-accent-soft) !important;
-  color: var(--dg-accent) !important;
-  border-color: var(--dg-accent-border) !important;
-}
-
-/* devgyan-live-billing-fix */
-/* 1. Light mode: normalize dark wrappers & paywall surfaces (including /billing-locked) */
+/* Light Mode Canvas & Surfaces */
+html:not([data-theme-mode="dark"]),
+html[data-theme-mode="light"],
 html[data-theme-mode="light"] body,
 html[data-theme-mode="light"] main,
 html[data-theme-mode="light"] section,
-html[data-theme-mode="light"] [class*="min-h-screen"],
-html[data-theme-mode="light"] [class*="bg-[#030712]"],
-html[data-theme-mode="light"] [class*="bg-[#020617]"],
-html[data-theme-mode="light"] [class*="bg-[#060b16]"],
-html[data-theme-mode="light"] [class*="bg-[#0b1220]"],
-html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
-html[data-theme-mode="light"] [class*="bg-slate-950"],
-html[data-theme-mode="light"] [class*="bg-gray-950"] {
+html[data-theme-mode="light"] .dg-shell {
   background-color: #f8fafc !important;
   color: #0f172a !important;
 }
 
-/* 2. Cards & paywall panels in Light mode: pure white with crisp border */
-html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article,
-html[data-theme-mode="light"] [class*="rounded-2xl"][class*="border"],
-html[data-theme-mode="light"] [class*="rounded-3xl"][class*="border"] {
+html:not([data-theme-mode="dark"]) header,
+html:not([data-theme-mode="dark"]) nav,
+html:not([data-theme-mode="dark"]) .dg-topbar,
+html[data-theme-mode="light"] header,
+html[data-theme-mode="light"] nav,
+html[data-theme-mode="light"] .dg-topbar {
   background-color: #ffffff !important;
   color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+  border-color: #e2e8f0 !important;
 }
 
-/* 3. Headings & titles: always high-contrast against their surface */
-html[data-theme-mode="light"] h1,
-html[data-theme-mode="light"] h2,
-html[data-theme-mode="light"] h3,
-html[data-theme-mode="light"] h4 {
+/* Module & Pricing Cards in Light Mode (#FFFFFF + #E2E8F0 + soft shadow) */
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article,
+html[data-theme-mode="light"] [class*="bg-gray-900"],
+html[data-theme-mode="light"] [class*="bg-slate-900"] {
+  background-color: #ffffff !important;
   color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
 }
 
-html[data-theme-mode="dark"] h1,
-html[data-theme-mode="dark"] h2,
-html[data-theme-mode="dark"] h3,
-html[data-theme-mode="dark"] h4 {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  background-image: none !important;
-}
-
-/* 4. Tinted badges & active schema buttons */
-html[data-theme-mode="light"] .dg-chip,
-html[data-theme-mode="light"] .dg-card [class*="uppercase"],
-html[data-theme-mode="light"] article [class*="uppercase"] {
-  background-color: var(--dg-accent-soft, #f0fdfa) !important;
-  color: var(--dg-accent-hover, #115e59) !important;
-  border: 1px solid var(--dg-accent-border, #5eead4) !important;
-  font-weight: 700 !important;
+/* Featured middle Enterprise Campus card keeps high-contrast dark navy */
+html[data-theme-mode="light"] [data-featured="true"],
+html[data-theme-mode="light"] .dg-card-featured {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: 2px solid #0284c7 !important;
 }
 
 html[data-theme-mode="light"] .dg-card:hover,
 html[data-theme-mode="light"] article:hover {
-  transform: translateY(-2px);
-  border-color: var(--dg-accent, #0f766e) !important;
+  transform: translateY(-3px) !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.18) !important;
 }
 
-/* devgyan-saas-cards-v6 */
-/* 1. Crisp, high-contrast category pills (fixes CORE ACADEMIC / ACCOUNTS grey-on-teal clash) */
-html[data-theme-mode="light"] .dg-card [class*="uppercase"],
-html[data-theme-mode="light"] article [class*="uppercase"],
-html[data-theme-mode="light"] span[class*="uppercase"][class*="rounded"],
-html[data-theme-mode="light"] .dg-chip {
-  background-color: var(--dg-accent-soft, #ccfbf1) !important;
-  color: var(--dg-accent-hover, #0f766e) !important;
-  border: 1px solid var(--dg-accent-border, #5eead4) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  padding: 0.25rem 0.65rem !important;
-  border-radius: 9999px !important;
-  box-shadow: none !important;
-}
-
-/* 2. Attractive Light-mode module cards with top accent bar & soft elevation */
-html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] article[class*="rounded"] {
-  background-color: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-top: 3px solid var(--dg-accent, #0f766e) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.1) !important;
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
-}
-
-html[data-theme-mode="light"] .dg-card:hover,
-html[data-theme-mode="light"] article[class*="rounded"]:hover {
-  transform: translateY(-4px) !important;
-  border-color: var(--dg-accent, #0f766e) !important;
-  box-shadow: 0 18px 34px -14px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--dg-accent-border, rgba(15, 118, 110, 0.25)) !important;
-}
-
-/* 3. Sharp heading & readable body hierarchy inside cards */
+/* Card Typography Hierarchy */
 html[data-theme-mode="light"] .dg-card h2,
 html[data-theme-mode="light"] .dg-card h3,
 html[data-theme-mode="light"] article h2,
 html[data-theme-mode="light"] article h3 {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  font-weight: 800 !important;
 }
-
 html[data-theme-mode="light"] .dg-card p,
 html[data-theme-mode="light"] article p {
   color: #475569 !important;
-  line-height: 1.55 !important;
 }
 
-/* 4. Schema-synced link color & Dark mode balance */
-html[data-theme-mode="dark"] .dg-card [class*="uppercase"],
-html[data-theme-mode="dark"] article [class*="uppercase"],
-html[data-theme-mode="dark"] .dg-chip {
-  background-color: var(--dg-accent-soft, rgba(20, 184, 166, 0.16)) !important;
-  color: var(--dg-accent, #2dd4bf) !important;
-  border: 1px solid var(--dg-accent-border, rgba(45, 212, 191, 0.35)) !important;
+/* Corner module numbers (#01, #02) */
+html[data-theme-mode="light"] .dg-card [class*="font-mono"],
+html[data-theme-mode="light"] article [class*="font-mono"] {
+  color: #94a3b8 !important;
+}
+
+/* Badge (#E0F2FE bg + #0369A1 text) */
+html[data-theme-mode="light"] .dg-chip,
+html[data-theme-mode="light"] .dg-card [class*="uppercase"],
+html[data-theme-mode="light"] article [class*="uppercase"] {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
   border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+/* Bottom link (View Module Specification ->) */
+html[data-theme-mode="light"] .dg-card a,
+html[data-theme-mode="light"] article a {
+  color: #0284c7 !important;
+}
+
+/* Header Protected Login button (#F59E0B amber) */
+a[href*="login"],
+.dg-btn-login {
+  background-image: none !important;
+  background-color: #f59e0b !important;
+  color: #ffffff !important;
+  border-color: #d97706 !important;
+}
+a[href*="login"]:hover,
+.dg-btn-login:hover {
+  background-color: #d97706 !important;
+}
+
+/* Dark Mode (single-click toggle) */
+html[data-theme-mode="dark"],
+html[data-theme-mode="dark"] body,
+html[data-theme-mode="dark"] main,
+html[data-theme-mode="dark"] section,
+html[data-theme-mode="dark"] .dg-shell {
+  background-color: #070b14 !important;
+  color: #f8fafc !important;
+}
+html[data-theme-mode="dark"] header,
+html[data-theme-mode="dark"] nav,
+html[data-theme-mode="dark"] .dg-topbar {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+html[data-theme-mode="dark"] .dg-card,
+html[data-theme-mode="dark"] article {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #1e293b !important;
+}
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4 {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* Clean non-milky modal backdrop */
+div.fixed.inset-0 {
+  background-color: rgba(15, 23, 42, 0.35) !important;
+  backdrop-filter: none !important;
 }
