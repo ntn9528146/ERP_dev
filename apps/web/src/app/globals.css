@@ -14,8 +14,17 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-hero-light-v17 */
-/* 1. Force full-page Light mode on hero, sections, and dark-coded wrappers */
+/* devgyan-light-dark-ink-v18 */
+:root,
+html,
+html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-border: #fde68a; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
+
+/* LIGHT MODE: light background + dark ink across entire page (including hero & terminal) */
 html[data-theme-mode="light"],
 html[data-theme-mode="light"] body,
 html[data-theme-mode="light"] main,
@@ -32,39 +41,54 @@ html[data-theme-mode="light"] [class*="bg-gray-950"] {
   color: #0f172a !important;
 }
 
-/* 2. Hero & terminal preview card in Light mode */
-html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-[#0b"],
-html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-[#0f"],
-html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-slate-9"],
-html[data-theme-mode="light"] [class*="rounded-2xl"][class*="bg-gray-9"] {
+html[data-theme-mode="light"] header,
+html[data-theme-mode="light"] nav,
+html[data-theme-mode="light"] .dg-topbar {
   background-color: #ffffff !important;
   color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.16) !important;
+  border-color: #e2e8f0 !important;
 }
 
-/* 3. Hero headings & subcopy in Light mode */
+/* Light Mode cards, hero preview & terminal boxes */
+html[data-theme-mode="light"] .dg-card,
+html[data-theme-mode="light"] article,
+html[data-theme-mode="light"] [class*="bg-[#0b"],
+html[data-theme-mode="light"] [class*="bg-[#0f"],
+html[data-theme-mode="light"] [class*="bg-slate-9"],
+html[data-theme-mode="light"] [class*="bg-gray-9"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Every non-button text inside Light Mode stays dark readable ink */
 html[data-theme-mode="light"] h1,
 html[data-theme-mode="light"] h2,
 html[data-theme-mode="light"] h3,
-html[data-theme-mode="light"] h4 {
+html[data-theme-mode="light"] h4,
+html[data-theme-mode="light"] p,
+html[data-theme-mode="light"] li,
+html[data-theme-mode="light"] span:not([class*="badge"]):not(.dg-chip),
+html[data-theme-mode="light"] code,
+html[data-theme-mode="light"] pre {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  background-image: none !important;
 }
 
-html[data-theme-mode="light"] section p {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+html[data-theme-mode="light"] p,
+html[data-theme-mode="light"] li {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
 }
 
-/* 4. Schema-synced buttons & badges (Base / Red / Blue / Yellow / Cyan / Violet) */
-html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-hover: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-border: #fde68a; --dg-accent-ink: #0f172a; }
-html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #a5f3fc; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
+/* Keep buttons & chips high-contrast in Light Mode */
+html[data-theme-mode="light"] .dg-chip {
+  background-color: var(--dg-accent-soft) !important;
+  color: var(--dg-accent-hover) !important;
+  -webkit-text-fill-color: var(--dg-accent-hover) !important;
+  border: 1px solid var(--dg-accent-border) !important;
+}
 
 html[data-theme-mode="light"] .dg-btn-primary,
 html[data-theme-mode="light"] button[class*="from-blue-"],
@@ -76,7 +100,6 @@ html[data-theme-mode="light"] a[class*="from-blue-"] {
   border-color: var(--dg-accent) !important;
 }
 
-/* Protected Login stays high-contrast Amber */
 a[href*="login"],
 .dg-btn-login {
   background-image: none !important;
@@ -86,7 +109,7 @@ a[href*="login"],
   border-color: #d97706 !important;
 }
 
-/* 5. Full Dark Mode when explicitly active */
+/* DARK MODE: only when data-theme-mode="dark" */
 html[data-theme-mode="dark"],
 html[data-theme-mode="dark"] body,
 html[data-theme-mode="dark"] main,
@@ -94,6 +117,13 @@ html[data-theme-mode="dark"] section,
 html[data-theme-mode="dark"] .dg-shell {
   background-color: #070b14 !important;
   color: #f8fafc !important;
+}
+html[data-theme-mode="dark"] header,
+html[data-theme-mode="dark"] nav,
+html[data-theme-mode="dark"] .dg-topbar {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
 }
 html[data-theme-mode="dark"] .dg-card,
 html[data-theme-mode="dark"] article {
@@ -109,7 +139,7 @@ html[data-theme-mode="dark"] h4 {
   -webkit-text-fill-color: #f8fafc !important;
 }
 
-/* Clean backdrop */
+/* Clean modal backdrop */
 div.fixed.inset-0 {
   background-color: rgba(15, 23, 42, 0.35) !important;
   backdrop-filter: none !important;
