@@ -13,137 +13,237 @@ body {
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-/* devgyan-design-system-v3 */
-:root {
-  --accent: #0f766e;
-  --accent-strong: #115e59;
-  --accent-soft: #ccfbf1;
-  --accent-border: #5eead4;
-  --accent-ink: #ffffff;
-  --ring: rgba(15, 118, 110, 0.28);
 
-  --bg-canvas: #030712;
-  --bg-surface: #0b1220;
-  --bg-surface-elevated: #111c33;
-  --bg-topbar: #060b16;
-  --border-subtle: #1e293b;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+/* devgyan-deterministic-theme */
+:root {
+  --dg-accent: #0f766e;
+  --dg-accent-hover: #115e59;
+  --dg-accent-soft: #f0fdfa;
+  --dg-accent-border: #99f6e4;
+  --dg-accent-ink: #ffffff;
+  --dg-ring: rgba(15, 118, 110, 0.25);
+
+  --dg-bg: #030712;
+  --dg-surface: #0b1220;
+  --dg-topbar: #060b16;
+  --dg-border: #1e293b;
+  --dg-ink: #f8fafc;
+  --dg-muted: #94a3b8;
 }
 
 html[data-theme-mode="light"] {
   color-scheme: light;
-  --bg-canvas: #f4f7fb;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f8fafc;
-  --bg-topbar: #ffffff;
-  --border-subtle: #dbe3ee;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --dg-bg: #f8fafc;
+  --dg-surface: #ffffff;
+  --dg-topbar: #ffffff;
+  --dg-border: #e2e8f0;
+  --dg-ink: #0f172a;
+  --dg-muted: #334155;
 }
 
-/* 6 Professional Color Schemas */
-html[data-theme-schema="base"] {
-  --accent: #0f766e; --accent-strong: #115e59; --accent-soft: rgba(15,118,110,0.12);
-  --accent-border: rgba(15,118,110,0.35); --accent-ink: #ffffff; --ring: rgba(15,118,110,0.28);
-}
-html[data-theme-schema="red"] {
-  --accent: #be123c; --accent-strong: #9f1239; --accent-soft: rgba(190,18,60,0.12);
-  --accent-border: rgba(190,18,60,0.35); --accent-ink: #ffffff; --ring: rgba(190,18,60,0.28);
-}
-html[data-theme-schema="blue"] {
-  --accent: #1d4ed8; --accent-strong: #1e40af; --accent-soft: rgba(29,78,216,0.12);
-  --accent-border: rgba(29,78,216,0.35); --accent-ink: #ffffff; --ring: rgba(29,78,216,0.28);
-}
-html[data-theme-schema="yellow"] {
-  --accent: #b45309; --accent-strong: #92400e; --accent-soft: rgba(180,83,9,0.14);
-  --accent-border: rgba(217,119,6,0.42); --accent-ink: #ffffff; --ring: rgba(217,119,6,0.32);
-}
-html[data-theme-schema="cyan"] {
-  --accent: #0369a1; --accent-strong: #075985; --accent-soft: rgba(3,105,161,0.12);
-  --accent-border: rgba(3,105,161,0.35); --accent-ink: #ffffff; --ring: rgba(3,105,161,0.28);
-}
-html[data-theme-schema="violet"] {
-  --accent: #6d28d9; --accent-strong: #5b21b6; --accent-soft: rgba(109,40,217,0.12);
-  --accent-border: rgba(109,40,217,0.35); --accent-ink: #ffffff; --ring: rgba(109,40,217,0.28);
+html[data-theme-schema="base"] { --dg-accent: #0f766e; --dg-accent-hover: #115e59; --dg-accent-soft: #f0fdfa; --dg-accent-border: #99f6e4; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"] { --dg-accent: #be123c; --dg-accent-hover: #9f1239; --dg-accent-soft: #fff1f2; --dg-accent-border: #fecdd3; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"] { --dg-accent: #1d4ed8; --dg-accent-hover: #1e40af; --dg-accent-soft: #eff6ff; --dg-accent-border: #bfdbfe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #b45309; --dg-accent-hover: #92400e; --dg-accent-soft: #fffbeb; --dg-accent-border: #fde68a; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="cyan"] { --dg-accent: #0369a1; --dg-accent-hover: #075985; --dg-accent-soft: #f0f9ff; --dg-accent-border: #bae6fd; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #6d28d9; --dg-accent-hover: #5b21b6; --dg-accent-soft: #f5f3ff; --dg-accent-border: #ddd6fe; --dg-accent-ink: #ffffff; }
+
+html[data-theme-mode="dark"][data-theme-schema="base"] { --dg-accent: #14b8a6; --dg-accent-hover: #0d9488; --dg-accent-soft: rgba(20,184,166,0.16); --dg-accent-border: rgba(45,212,191,0.35); --dg-accent-ink: #042f2e; }
+html[data-theme-mode="dark"][data-theme-schema="red"] { --dg-accent: #fb7185; --dg-accent-hover: #f43f5e; --dg-accent-soft: rgba(251,113,133,0.16); --dg-accent-border: rgba(251,113,133,0.35); --dg-accent-ink: #1f060c; }
+html[data-theme-mode="dark"][data-theme-schema="blue"] { --dg-accent: #60a5fa; --dg-accent-hover: #3b82f6; --dg-accent-soft: rgba(96,165,250,0.16); --dg-accent-border: rgba(96,165,250,0.35); --dg-accent-ink: #091834; }
+html[data-theme-mode="dark"][data-theme-schema="yellow"] { --dg-accent: #fbbf24; --dg-accent-hover: #f59e0b; --dg-accent-soft: rgba(251,191,36,0.16); --dg-accent-border: rgba(251,191,36,0.38); --dg-accent-ink: #1c1303; }
+html[data-theme-mode="dark"][data-theme-schema="cyan"] { --dg-accent: #38bdf8; --dg-accent-hover: #0ea5e9; --dg-accent-soft: rgba(56,189,248,0.16); --dg-accent-border: rgba(56,189,248,0.35); --dg-accent-ink: #061d2b; }
+html[data-theme-mode="dark"][data-theme-schema="violet"] { --dg-accent: #a78bfa; --dg-accent-hover: #8b5cf6; --dg-accent-soft: rgba(167,139,250,0.16); --dg-accent-border: rgba(167,139,250,0.35); --dg-accent-ink: #170b36; }
+
+body {
+  background-color: var(--dg-bg);
+  color: var(--dg-ink);
 }
 
-html[data-theme-mode="dark"][data-theme-schema="base"] { --accent: #14b8a6; --accent-strong: #0d9488; --accent-soft: rgba(20,184,166,0.16); --accent-ink: #042f2e; }
-html[data-theme-mode="dark"][data-theme-schema="red"] { --accent: #f43f5e; --accent-strong: #e11d48; --accent-soft: rgba(244,63,94,0.16); --accent-ink: #ffffff; }
-html[data-theme-mode="dark"][data-theme-schema="blue"] { --accent: #3b82f6; --accent-strong: #2563eb; --accent-soft: rgba(59,130,246,0.18); --accent-ink: #ffffff; }
-html[data-theme-mode="dark"][data-theme-schema="yellow"] { --accent: #f59e0b; --accent-strong: #d97706; --accent-soft: rgba(245,158,11,0.18); --accent-ink: #111827; }
-html[data-theme-mode="dark"][data-theme-schema="cyan"] { --accent: #06b6d4; --accent-strong: #0891b2; --accent-soft: rgba(6,182,212,0.18); --accent-ink: #082f49; }
-html[data-theme-mode="dark"][data-theme-schema="violet"] { --accent: #8b5cf6; --accent-strong: #7c3aed; --accent-soft: rgba(139,92,246,0.18); --accent-ink: #ffffff; }
-
-@layer components {
-  .dg-shell {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-  }
-  .dg-topbar {
-    background-color: var(--bg-topbar);
-    color: var(--text-primary);
-    border-color: var(--border-subtle);
-  }
-  .dg-card {
-    background-color: var(--bg-surface);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  }
-  .dg-chip {
-    background-color: var(--accent-soft);
-    color: var(--accent);
-    border: 1px solid var(--accent-border);
-  }
-  .dg-btn-primary {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .dg-btn-primary:hover {
-    background-color: var(--accent-strong);
-  }
-}
-
-/* Harmonize legacy dark sections in Light mode without breaking contrast */
+/* Light mode: crisp white cards, dark readable copy, zero grey washout */
 html[data-theme-mode="light"] body,
 html[data-theme-mode="light"] main,
 html[data-theme-mode="light"] section {
-  background-color: var(--bg-canvas) !important;
-  color: var(--text-primary) !important;
+  background-color: var(--dg-bg);
+  color: var(--dg-ink);
 }
 
 html[data-theme-mode="light"] header,
 html[data-theme-mode="light"] nav,
-html[data-theme-mode="light"] [data-testid="top-utility-bar"],
-html[data-theme-mode="light"] .top-utility-bar {
-  background-color: var(--bg-topbar) !important;
-  color: var(--text-primary) !important;
-  border-color: var(--border-subtle) !important;
+html[data-theme-mode="light"] footer {
+  background-color: var(--dg-topbar);
+  color: var(--dg-ink);
+  border-color: var(--dg-border);
 }
 
 html[data-theme-mode="light"] .dg-card,
-html[data-theme-mode="light"] [class*="bg-[#030712]"],
-html[data-theme-mode="light"] [class*="bg-[#060b16]"],
-html[data-theme-mode="light"] [class*="bg-[#0B1120]"],
-html[data-theme-mode="light"] [class*="bg-[#0b1120]"],
-html[data-theme-mode="light"] [class*="bg-[#0b1220]"],
-html[data-theme-mode="light"] [class*="bg-slate-950"],
-html[data-theme-mode="light"] [class*="bg-gray-950"] {
-  background-color: var(--bg-surface) !important;
-  color: var(--text-primary) !important;
-  border-color: var(--border-subtle) !important;
+html[data-theme-mode="light"] article {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme-mode="light"] .dg-card p,
+html[data-theme-mode="light"] article p {
+  color: #334155;
+}
+
+html[data-theme-mode="light"] .dg-chip {
+  background-color: var(--dg-accent-soft);
+  color: var(--dg-accent);
+  border-color: var(--dg-accent-border);
 }
 
 html[data-theme-mode="light"] [class*="bg-clip-text"] {
-  -webkit-text-fill-color: var(--text-primary) !important;
+  -webkit-text-fill-color: var(--dg-ink);
+  background-image: none;
+}
+
+.dg-btn-primary,
+html[data-theme-schema] a[href*="login"],
+html[data-theme-schema] button[class*="bg-emerald-"],
+html[data-theme-schema] button[class*="bg-cyan-"] {
+  background-color: var(--dg-accent);
+  color: var(--dg-accent-ink);
+  border-color: var(--dg-accent);
+}
+
+.dg-btn-primary:hover {
+  background-color: var(--dg-accent-hover);
+}
+
+.dg-theme-pill {
+  background-color: var(--dg-surface);
+  color: var(--dg-ink);
+  border-color: var(--dg-accent);
+}
+@layer utilities {
+  html[data-theme-mode="light"] .bg-gray-950,
+  html[data-theme-mode="light"] .bg-slate-950,
+  html[data-theme-mode="light"] .bg-gray-900,
+  html[data-theme-mode="light"] .bg-slate-900,
+  html[data-theme-mode="light"] [class*="bg-gray-900/"],
+  html[data-theme-mode="light"] [class*="bg-slate-900/"],
+  html[data-theme-mode="light"] [class*="bg-gray-800/"] {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  html[data-theme-mode="light"] .border-gray-800,
+  html[data-theme-mode="light"] .border-gray-700,
+  html[data-theme-mode="light"] .border-slate-800,
+  html[data-theme-mode="light"] .border-slate-700 {
+    border-color: #cbd5e1;
+  }
+
+  html[data-theme-mode="light"] .text-gray-300,
+  html[data-theme-mode="light"] .text-gray-400,
+  html[data-theme-mode="light"] .text-slate-300,
+  html[data-theme-mode="light"] .text-slate-400 {
+    color: #475569;
+  }
+}
+
+/* devgyan-schema-propagation */
+/* 1. Light mode: ensure card titles and headings are always crisp dark ink */
+html[data-theme-mode="light"] h1,
+html[data-theme-mode="light"] h2,
+html[data-theme-mode="light"] h3,
+html[data-theme-mode="light"] h4,
+html[data-theme-mode="light"] [class*="text-white"] {
+  color: #0f172a;
+}
+
+/* Keep text white ONLY inside solid colored buttons/badges */
+html[data-theme-mode="light"] button[class*="bg-"],
+html[data-theme-mode="light"] a[href*="login"],
+html[data-theme-mode="light"] [class*="bg-cyan-"],
+html[data-theme-mode="light"] [class*="bg-emerald-"],
+html[data-theme-mode="light"] [class*="bg-blue-"],
+html[data-theme-mode="light"] [class*="bg-teal-"] {
+  color: var(--dg-accent-ink, #ffffff);
+}
+
+/* 2. Propagate active color schema (--dg-accent) to buttons, links & badges */
+html[data-theme-schema] a[href*="login"],
+html[data-theme-schema] button[class*="bg-gradient-"],
+html[data-theme-schema] a[class*="bg-gradient-"],
+html[data-theme-schema] [class*="from-cyan-"],
+html[data-theme-schema] [class*="from-blue-"],
+html[data-theme-schema] [class*="from-emerald-"],
+html[data-theme-schema] [class*="from-teal-"] {
+  background-image: none !important;
+  background-color: var(--dg-accent) !important;
+  color: var(--dg-accent-ink, #ffffff) !important;
+  border-color: var(--dg-accent) !important;
+}
+
+html[data-theme-schema] [class*="text-cyan-"],
+html[data-theme-schema] [class*="text-teal-"],
+html[data-theme-schema] [class*="text-emerald-"] {
+  color: var(--dg-accent) !important;
+}
+
+html[data-theme-mode="light"] [class*="bg-cyan-900"],
+html[data-theme-mode="light"] [class*="bg-teal-900"],
+html[data-theme-mode="light"] [class*="bg-slate-800"],
+html[data-theme-mode="light"] [class*="bg-gray-800"] {
+  background-color: var(--dg-accent-soft) !important;
+  color: var(--dg-accent) !important;
+  border-color: var(--dg-accent-border) !important;
+}
+
+/* devgyan-headings-fix */
+html[data-theme-mode="light"] h1,
+html[data-theme-mode="light"] h2,
+html[data-theme-mode="light"] h3,
+html[data-theme-mode="light"] h4,
+html[data-theme-mode="light"] .dg-card h2,
+html[data-theme-mode="light"] .dg-card h3,
+html[data-theme-mode="light"] article h2,
+html[data-theme-mode="light"] article h3 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
   background-image: none !important;
 }
 
-html[data-theme-mode="light"] .dg-theme-pill {
-  background-color: var(--bg-surface) !important;
-  color: var(--text-primary) !important;
-  border-color: var(--accent) !important;
+html[data-theme-mode="light"] header a,
+html[data-theme-mode="light"] nav a {
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme-mode="light"] .dg-card [class*="text-cyan-"],
+html[data-theme-mode="light"] .dg-card [class*="text-teal-"],
+html[data-theme-mode="light"] .dg-card [class*="text-emerald-"] {
+  color: var(--dg-accent-hover, #115e59) !important;
+}
+
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4 {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  background-image: none !important;
+}
+
+/* devgyan-card-hover-polish */
+.dg-card,
+article[class*="rounded"] {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+html[data-theme-mode="light"] .dg-card:hover,
+html[data-theme-mode="light"] article[class*="rounded"]:hover {
+  transform: translateY(-2px);
+  border-color: var(--dg-accent, #0f766e);
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--dg-accent-border, rgba(15, 118, 110, 0.35));
+}
+
+html[data-theme-mode="dark"] .dg-card:hover,
+html[data-theme-mode="dark"] article[class*="rounded"]:hover {
+  transform: translateY(-2px);
+  border-color: var(--dg-accent, #14b8a6);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--dg-accent-border, rgba(45, 212, 191, 0.35));
 }

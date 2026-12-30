@@ -53,7 +53,7 @@ export default function ThemeLauncher() {
         onClick={() => setOpen(true)}
         title="Theme Settings"
         style={{ borderColor: "var(--accent)" }}
-        className="dg-theme-pill fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+        className="dg-theme-pill fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
       >
         <span
           style={{ backgroundColor: "var(--accent)" }}
