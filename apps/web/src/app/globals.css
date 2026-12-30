@@ -201,55 +201,28 @@ div.fixed.inset-0 {
   backdrop-filter: blur(2px) !important;
 }
 
-/* devgyan-targeted-ink-v22 */
-/* FAQ questions & answers in Light Mode */
-html[data-theme-mode="light"] #faq button,
-html[data-theme-mode="light"] [id*="faq"] button,
-html[data-theme-mode="light"] #faq button *,
-html[data-theme-mode="light"] [id*="faq"] button * {
+/* devgyan-faq-v23 */
+html[data-theme-mode="light"] [data-faq-q],
+html[data-theme-mode="light"] .dg-faq-q {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
 }
-html[data-theme-mode="light"] #faq button [class*="text-cyan"],
-html[data-theme-mode="light"] [id*="faq"] button [class*="text-cyan"],
-html[data-theme-mode="light"] #faq button span:last-child,
-html[data-theme-mode="light"] [id*="faq"] button span:last-child {
-  color: var(--dg-accent, #0284c7) !important;
-  -webkit-text-fill-color: var(--dg-accent, #0284c7) !important;
+html[data-theme-mode="light"] [data-faq-a],
+html[data-theme-mode="light"] .dg-faq-a {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  opacity: 1 !important;
 }
-html[data-theme-mode="light"] #faq p,
-html[data-theme-mode="light"] [id*="faq"] p,
-html[data-theme-mode="light"] #faq div[class*="text-"],
-html[data-theme-mode="light"] [id*="faq"] div[class*="text-"] {
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
+html[data-theme-mode="dark"] [data-faq-q],
+html[data-theme-mode="dark"] .dg-faq-q {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
 }
-
-/* Pricing side cards (Light Mode) */
-html[data-theme-mode="light"] .dg-pricing-card li,
-html[data-theme-mode="light"] .dg-pricing-card p,
-html[data-theme-mode="light"] .dg-pricing-card span:not([class*="uppercase"]) {
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
-}
-html[data-theme-mode="light"] .dg-pricing-card h2,
-html[data-theme-mode="light"] .dg-pricing-card h3,
-html[data-theme-mode="light"] .dg-pricing-card .dg-price {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-html[data-theme-mode="light"] .dg-pricing-card button,
-html[data-theme-mode="light"] .dg-pricing-card a.dg-cta {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Featured Enterprise Campus card text */
-[data-featured="true"] p,
-.dg-card-featured p,
-[data-featured="true"] li,
-.dg-card-featured li {
-  color: #e2e8f0 !important;
-  -webkit-text-fill-color: #e2e8f0 !important;
+html[data-theme-mode="dark"] [data-faq-a],
+html[data-theme-mode="dark"] .dg-faq-a {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+  opacity: 1 !important;
 }
