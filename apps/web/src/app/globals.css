@@ -204,9 +204,25 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   input, select, textarea { font-size: 16px !important; min-height: 42px !important; }
 }
 
-/* devgyan-swatch-v55 */
-html[data-theme-mode] :is(
-  a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, .dg-btn-login, button[type="submit"]
+/* devgyan-light-swatch-v56 */
+html[data-theme-mode="light"] :is(
+  thead, thead tr, thead th,
+  div[class*="bg-slate-9"], div[class*="bg-gray-9"], div[class*="bg-[#0"]
+) :is(th, span, div, p) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Primary / Schema CTA buttons (Blueprint Studio, + Register New Student, View Session Summary, Submit) */
+html[data-theme-mode="light"] :is(
+  a[href*="blueprint"],
+  button[class*="blueprint"],
+  .dg-btn-primary,
+  .dg-btn-login,
+  button[type="submit"],
+  button[class*="bg-sky-5"],
+  button[class*="bg-cyan-"]
 ):not([data-schema-swatch="true"]) {
   background: var(--dg-accent, #124e66) !important;
   background-color: var(--dg-accent, #124e66) !important;
@@ -217,19 +233,45 @@ html[data-theme-mode] :is(
   opacity: 1 !important;
 }
 
+/* Secondary / Dark action buttons (Edit Dossier, Holiday, Theme) -> #212A31 */
 html[data-theme-mode="light"] :is(
-  button, [role="button"], span[class*="rounded"]
-):not([data-schema-swatch="true"]):not([type="submit"]):not(.dg-btn-primary):not(.dg-btn-login):not([href*="blueprint"]):not([class*="blueprint"]):not(.dg-theme-pill) {
+  button[class*="bg-slate-"],
+  button[class*="bg-gray-"],
+  button[class*="bg-zinc-"],
+  button[class*="bg-neutral-"],
+  button[class*="bg-black"],
+  button[class*="bg-[#0"]
+):not([data-schema-swatch="true"]):not([type="submit"]):not(.dg-btn-primary):not(.dg-btn-login) {
+  background: #212a31 !important;
+  background-color: #212a31 !important;
+  background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
   opacity: 1 !important;
 }
 
+/* Muted / Export & Secondary buttons -> #748D92 */
 html[data-theme-mode="light"] :is(
-  button[class*="bg-white"], button[class*="bg-amber-"], button[class*="bg-yellow-"],
-  span[class*="bg-emerald-"], span[class*="bg-green-"], span[class*="bg-teal-"],
-  span[class*="bg-amber-"], span[class*="bg-yellow-"], .dg-theme-pill
-):not([data-schema-swatch="true"]):not([type="submit"]) {
+  button[class*="border-slate-"],
+  button[class*="bg-rose-"],
+  button[class*="bg-red-"]
+):not([data-schema-swatch="true"]):not([type="submit"]):not(.dg-btn-primary) {
+  background: #748d92 !important;
+  background-color: #748d92 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+/* Light neutral status pills (Due, ACTIVE, APPROVED, Theme pill) -> #D3D9D4 */
+html[data-theme-mode="light"] :is(
+  span[class*="rounded"][class*="bg-"],
+  .dg-theme-pill
+):not([data-schema-swatch="true"]) {
+  background: #d3d9d4 !important;
   background-color: #d3d9d4 !important;
   background-image: none !important;
   color: #212a31 !important;
@@ -238,14 +280,11 @@ html[data-theme-mode="light"] :is(
   opacity: 1 !important;
 }
 
-html[data-theme-mode="light"] :is(button *, [role="button"] *, span[class*="rounded"] *) {
-  color: inherit !important;
-  -webkit-text-fill-color: currentColor !important;
-}
-
 html[data-theme-mode="light"] .dg-theme-pill {
   border: 2px solid var(--dg-accent, #124e66) !important;
 }
-html[data-theme-mode="dark"] .dg-theme-pill {
-  border: 2px solid var(--dg-accent, #124e66) !important;
+
+html[data-theme-mode="light"] :is(button *, [role="button"] *, span[class*="rounded"] *) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
 }
