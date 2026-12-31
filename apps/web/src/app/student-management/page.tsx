@@ -71,11 +71,12 @@ function __normSchoolStu(v?: string): string {
 function __readLocalStudents(targetSchool: string): any[] {
   if (typeof window === "undefined") return [];
   const keys = [
-    "devgyan_students_v1",
-    "devgyan_student_registry_v1",
-    "devgyan_students",
-    "devgyan_erp_students_v1",
-  ];
+      "devgyan_students_v1_jai-arihant-haldwani",
+      "devgyan_students_v1",
+      "devgyan_student_registry_v1",
+      "devgyan_students",
+      "devgyan_erp_students_v1",
+    ];
   const map = new Map<string, any>();
   const tKey = __normSchoolStu(targetSchool);
   for (const k of keys) {
@@ -122,7 +123,7 @@ function __collectAllStudents(baseList: any[], apiList: any[], targetSchool: str
 
   const addItem = (item: any) => {
     if (!item || typeof item !== "object") return;
-    const rawSid = item.schoolId ?? item.tenantId ?? item.school ?? item.campusId ?? "";
+    const rawSid = item.tenantSchool ?? item.schoolId ?? item.tenantId ?? item.school ?? item.campusId ?? "";
     const sid = typeof __normSchoolStu === "function" ? __normSchoolStu(rawSid) : String(rawSid || "").toLowerCase();
     // Keep records belonging to Jai Arihant / target school or unscoped local entries
     const isArihantMatch =
@@ -139,8 +140,8 @@ function __collectAllStudents(baseList: any[], apiList: any[], targetSchool: str
       ...prev,
       ...item,
       id: item.id || item.admissionNo || item.regNo || prev.id || id,
-      name: item.name || item.studentName || item.fullName || prev.name || "Student",
-      className: item.className || item.class || item.grade || prev.className || "Class 10",
+      name: item.fullName || item.name || item.studentName || prev.name || "Student",
+      className: item.grade || item.className || item.class || prev.className || "Class 10",
       section: item.section || item.sec || prev.section || "A",
       schoolId: item.schoolId || targetSchool || "jai-arihant-haldwani",
     });
