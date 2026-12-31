@@ -14,170 +14,215 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-unified-theme-v31 */
+/* devgyan-pro-theme-v33 */
 :root,
-html[data-theme-schema="base"]   { --dg-accent: #0284c7; --dg-accent-strong: #0369a1; --dg-accent-soft: #e0f2fe; --dg-accent-border: #7dd3fc; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="red"]    { --dg-accent: #dc2626; --dg-accent-strong: #991b1b; --dg-accent-soft: #fee2e2; --dg-accent-border: #fca5a5; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-strong: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-border: #93c5fd; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-strong: #92400e; --dg-accent-soft: #fef3c7; --dg-accent-border: #fcd34d; --dg-accent-ink: #0f172a; }
-html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-strong: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-border: #67e8f9; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-strong: #5b21b6; --dg-accent-soft: #ede9fe; --dg-accent-border: #c4b5fd; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="base"] {
+  --dg-accent: #0d9488;
+  --dg-accent-hover: #0f766e;
+  --dg-accent-soft: #ccfbf1;
+  --dg-accent-border: #5eead4;
+  --dg-accent-ink: #ffffff;
+}
+html[data-theme-schema="red"] {
+  --dg-accent: #e11d48;
+  --dg-accent-hover: #be123c;
+  --dg-accent-soft: #ffe4e6;
+  --dg-accent-border: #fda4af;
+  --dg-accent-ink: #ffffff;
+}
+html[data-theme-schema="blue"] {
+  --dg-accent: #2563eb;
+  --dg-accent-hover: #1d4ed8;
+  --dg-accent-soft: #dbeafe;
+  --dg-accent-border: #93c5fd;
+  --dg-accent-ink: #ffffff;
+}
+html[data-theme-schema="yellow"] {
+  --dg-accent: #d97706;
+  --dg-accent-hover: #b45309;
+  --dg-accent-soft: #fef3c7;
+  --dg-accent-border: #fcd34d;
+  --dg-accent-ink: #0f172a;
+}
+html[data-theme-schema="cyan"] {
+  --dg-accent: #0891b2;
+  --dg-accent-hover: #0e7490;
+  --dg-accent-soft: #cffafe;
+  --dg-accent-border: #67e8f9;
+  --dg-accent-ink: #ffffff;
+}
+html[data-theme-schema="violet"] {
+  --dg-accent: #7c3aed;
+  --dg-accent-hover: #6d28d9;
+  --dg-accent-soft: #ede9fe;
+  --dg-accent-border: #c4b5fd;
+  --dg-accent-ink: #ffffff;
+}
 
 html[data-theme-mode="light"] {
   --dg-bg: #f8fafc;
   --dg-surface: #ffffff;
-  --dg-surface-muted: #f1f5f9;
+  --dg-surface-2: #f1f5f9;
   --dg-border: #cbd5e1;
-  --dg-text: #0f172a;
-  --dg-text-muted: #334155;
-  --dg-btn-bg: #0f172a;
-  --dg-btn-text: #ffffff;
+  --dg-ink: #0f172a;
+  --dg-ink-2: #334155;
 }
 
 html[data-theme-mode="dark"] {
   --dg-bg: #070b14;
   --dg-surface: #0f172a;
-  --dg-surface-muted: #111827;
-  --dg-border: #1e293b;
-  --dg-text: #f8fafc;
-  --dg-text-muted: #cbd5e1;
-  --dg-btn-bg: var(--dg-accent);
-  --dg-btn-text: var(--dg-accent-ink);
+  --dg-surface-2: #162033;
+  --dg-border: #24324a;
+  --dg-ink: #f8fafc;
+  --dg-ink-2: #cbd5e1;
 }
 
-/* Global base for ALL routes */
-html[data-theme-mode] body,
-html[data-theme-mode] .dg-shell,
-html[data-theme-mode] main {
-  background-color: var(--dg-bg) !important;
-  color: var(--dg-text) !important;
-}
+@layer utilities {
+  /* Base canvas & surfaces across ALL pages */
+  html[data-theme-mode] body,
+  html[data-theme-mode] main,
+  html[data-theme-mode] .dg-shell {
+    background-color: var(--dg-bg) !important;
+    color: var(--dg-ink) !important;
+  }
 
-/* Neutralize hardcoded dark surfaces in Light mode across every route & modal */
-html[data-theme-mode="light"] :is(
-  .dg-card, .dg-surface, .dg-pricing-card, article, section, form, table, thead, tbody, tr,
-  [class*="bg-[#02050e]"], [class*="bg-[#020617]"], [class*="bg-[#030712]"],
-  [class*="bg-[#060b16]"], [class*="bg-[#070b14]"], [class*="bg-[#0b1120]"],
-  [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-gray-900"], [class*="bg-gray-950"]
-):not([data-featured="true"]):not(.dg-card-featured):not([role="dialog"]) {
-  background-color: var(--dg-surface) !important;
-  background-image: none !important;
-  color: var(--dg-text) !important;
-  border-color: var(--dg-border) !important;
-}
+  /* Light mode: crisp dark-slate/black ink & white cards */
+  html[data-theme-mode="light"] :is(header, nav, .dg-topbar) {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+  }
 
-/* Light mode typography lock */
-html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, th, label, [data-faq-q="true"], .dg-faq-text):not([data-featured="true"] *) {
-  color: var(--dg-text) !important;
-  -webkit-text-fill-color: var(--dg-text) !important;
-  opacity: 1 !important;
-}
+  html[data-theme-mode="light"] :is(
+    .dg-card, .dg-surface, .dg-pricing-card, article, section, form, table, thead, tbody, tr,
+    [class*="bg-[#02050e]"], [class*="bg-[#020617]"], [class*="bg-[#030712]"],
+    [class*="bg-[#060b16]"], [class*="bg-[#070b14]"], [class*="bg-[#0b1120]"],
+    [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-gray-900"], [class*="bg-gray-950"]
+  ):not([data-featured="true"]):not(.dg-card-featured):not([role="dialog"]) {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
 
-html[data-theme-mode="light"] :is(p, li, td, .dg-faq-answer):not([data-featured="true"] *) {
-  color: var(--dg-text-muted) !important;
-  -webkit-text-fill-color: var(--dg-text-muted) !important;
-  opacity: 1 !important;
-}
+  html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, th, label, [data-faq-q="true"], .dg-faq-text):not([data-featured="true"] *):not([role="dialog"] *) {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    opacity: 1 !important;
+  }
 
-/* Dark mode typography lock */
-html[data-theme-mode="dark"] :is(h1, h2, h3, h4, h5, h6, th, label, [data-faq-q="true"], .dg-faq-text) {
-  color: var(--dg-text) !important;
-  -webkit-text-fill-color: var(--dg-text) !important;
-  opacity: 1 !important;
-}
+  html[data-theme-mode="light"] :is(p, li, td, .dg-faq-answer):not([data-featured="true"] *):not([role="dialog"] *) {
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    opacity: 1 !important;
+  }
 
-html[data-theme-mode="dark"] :is(p, li, td, .dg-faq-answer) {
-  color: var(--dg-text-muted) !important;
-  -webkit-text-fill-color: var(--dg-text-muted) !important;
-  opacity: 1 !important;
-}
+  /* Header nav links & ERP Modules button in Light Mode */
+  html[data-theme-mode="light"] :is(header a, header button, nav a, nav button):not([href*="login"]):not(.dg-btn-login):not([href*="blueprint"]) {
+    background-color: transparent !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    opacity: 1 !important;
+  }
+  html[data-theme-mode="light"] :is(header a, header button, nav a, nav button):hover {
+    color: var(--dg-accent) !important;
+    -webkit-text-fill-color: var(--dg-accent) !important;
+  }
 
-/* Unified buttons, inputs & schema accents */
-html[data-theme-mode] :is(input, select, textarea) {
-  background-color: var(--dg-surface) !important;
-  color: var(--dg-text) !important;
-  -webkit-text-fill-color: var(--dg-text) !important;
-  border-color: var(--dg-border) !important;
-}
+  /* Dropdown / menu popovers in Light & Dark */
+  html[data-theme-mode="light"] :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > div) {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html[data-theme-mode="dark"] :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > div) {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid #24324a !important;
+  }
 
-html[data-theme-mode="light"] button:not([class*="bg-red"]):not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not([class*="bg-cyan"]) {
-  background-color: var(--dg-btn-bg) !important;
-  color: var(--dg-btn-text) !important;
-  -webkit-text-fill-color: var(--dg-btn-text) !important;
-  opacity: 1 !important;
-}
+  /* Blueprint Studio & Primary CTAs in BOTH Light & Dark */
+  html[data-theme-mode] :is(a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, a[href*="login"], .dg-btn-login) {
+    background-color: var(--dg-accent) !important;
+    background-image: none !important;
+    color: var(--dg-accent-ink) !important;
+    -webkit-text-fill-color: var(--dg-accent-ink) !important;
+    border-color: var(--dg-accent-hover) !important;
+    opacity: 1 !important;
+  }
 
-html[data-theme-mode] :is(a[href*="login"], .dg-btn-login, .dg-btn-primary, button[type="submit"]) {
-  background-color: var(--dg-accent) !important;
-  background-image: none !important;
-  color: var(--dg-accent-ink) !important;
-  -webkit-text-fill-color: var(--dg-accent-ink) !important;
-  border-color: var(--dg-accent-strong) !important;
-}
+  /* Floating Theme Pill (bottom-right) in BOTH Light & Dark */
+  html[data-theme-mode="light"] :is(.dg-theme-pill, button[aria-label*="Theme"], [class*="fixed"][class*="bottom-"] button) {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 1.5px solid var(--dg-accent) !important;
+    opacity: 1 !important;
+  }
+  html[data-theme-mode="dark"] :is(.dg-theme-pill, button[aria-label*="Theme"], [class*="fixed"][class*="bottom-"] button) {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    border: 1.5px solid var(--dg-accent) !important;
+    opacity: 1 !important;
+  }
 
-/* Featured dark pricing card stays crisp in both modes */
-[data-featured="true"], .dg-card-featured {
-  background-color: #0f172a !important;
-  border: 2px solid var(--dg-accent) !important;
-}
-[data-featured="true"] *, .dg-card-featured * {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  opacity: 1 !important;
-}
+  /* Theme Settings Modal: crisp surface + schema-colored active states in BOTH modes */
+  html[data-theme-mode="light"] [role="dialog"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html[data-theme-mode="dark"] [role="dialog"] {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid var(--dg-accent) !important;
+  }
+  html[data-theme-mode] [role="dialog"] :is(h1, h2, h3, p, span, label) {
+    opacity: 1 !important;
+  }
+  html[data-theme-mode="light"] [role="dialog"] :is(h1, h2, h3, label) {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+  html[data-theme-mode="dark"] [role="dialog"] :is(h1, h2, h3, label) {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+  html[data-theme-mode] [role="dialog"] button[data-active="true"],
+  html[data-theme-mode] [role="dialog"] button[aria-pressed="true"] {
+    border-color: var(--dg-accent) !important;
+    box-shadow: 0 0 0 2px var(--dg-accent-soft) !important;
+  }
 
-/* Clean modal backdrop */
-div.fixed.inset-0 {
-  background-color: rgba(2, 6, 23, 0.5) !important;
-  backdrop-filter: blur(2px) !important;
-}
+  /* Dark mode typography & schema accents */
+  html[data-theme-mode="dark"] :is(h1, h2, h3, h4, h5, h6, th, label, [data-faq-q="true"], .dg-faq-text) {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    opacity: 1 !important;
+  }
+  html[data-theme-mode="dark"] :is(p, li, td, .dg-faq-answer) {
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    opacity: 1 !important;
+  }
+  html[data-theme-mode="dark"] :is(.dg-card, .dg-pricing-card, article, section) {
+    border-color: var(--dg-accent-border) !important;
+  }
+  html[data-theme-mode="dark"] :is(button[type="submit"], .dg-btn-primary) {
+    background-color: var(--dg-accent) !important;
+    color: var(--dg-accent-ink) !important;
+    -webkit-text-fill-color: var(--dg-accent-ink) !important;
+  }
 
-/* devgyan-v32-global-ink */
-html[data-theme-mode="light"] {
-  --dg-text: #0f172a;
-  --dg-text-muted: #1e293b;
-  --dg-surface: #ffffff;
-  --dg-bg: #f8fafc;
-}
-
-/* Force dark black font on ALL non-featured light-mode text, dropdowns, headers, and panels */
-html[data-theme-mode="light"] :is(
-  h1, h2, h3, h4, h5, h6, p, span, li, td, th, label, a,
-  [role="menuitem"], [role="option"], [data-radix-collection-item]
-):not([data-featured="true"] *):not(.dg-card-featured *):not(button[class*="bg-red"] *):not(button[class*="bg-rose"] *):not(button[class*="bg-emerald"] *):not(button[class*="bg-green"] *):not(button[class*="bg-amber"] *):not(button[class*="bg-blue"] *):not(button[class*="bg-cyan"] *):not(.dg-btn-primary *):not(.dg-btn-login *) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  opacity: 1 !important;
-}
-
-/* Blueprint Studio & schema-tinted header/nav buttons: solid high-contrast fill */
-html[data-theme-mode="light"] :is(a, button)[href*="blueprint"],
-html[data-theme-mode="light"] :is(a, button)[class*="blueprint"],
-html[data-theme-mode="light"] header a.dg-btn-primary,
-html[data-theme-mode="light"] header button.dg-btn-primary {
-  background-color: var(--dg-accent, #0284c7) !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid var(--dg-accent-strong, #0369a1) !important;
-  opacity: 1 !important;
-}
-
-/* Attendance Register & bottom dark panels in Light Mode */
-html[data-theme-mode="light"] [class*="Attendance Register"],
-html[data-theme-mode="light"] section:has([class*="Attendance"]),
-html[data-theme-mode="light"] div:has(> div > h2[class*="Attendance"]),
-html[data-theme-mode="light"] div[class*="rounded-2xl"][class*="bg-"],
-html[data-theme-mode="light"] div[class*="rounded-3xl"][class*="bg-"] {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-
-/* Dropdown menus / popovers in Light Mode */
-html[data-theme-mode="light"] :is([role="menu"], [data-radix-popper-content-wrapper] > div, .dropdown-menu) {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  /* Featured dark pricing card stays crisp */
+  [data-featured="true"], .dg-card-featured {
+    background-color: #0f172a !important;
+    border: 2px solid var(--dg-accent) !important;
+  }
+  [data-featured="true"] *, .dg-card-featured * {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    opacity: 1 !important;
+  }
 }
