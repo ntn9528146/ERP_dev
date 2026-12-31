@@ -205,7 +205,6 @@ function FacultyWorkspaceScreen() {
   }, []);
 
   const saveSelfProfile = (e: React.FormEvent) => {
-    const [showBulkAiIntake, setShowBulkAiIntake] = useState(false);
     e.preventDefault();
     const payload = {
       name: userName.trim(),
@@ -592,28 +591,14 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
 
   
 const DEVGYAN_SEED_ACCOUNTS = [
-  { id: "DG-ACC-DPS-1", name: "Virendra Joshi", designation: "PRINCIPAL", department: "Administration", email: "principal@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" },
-  { id: "DG-ACC-DPS-2", name: "Meenakshi Bisht", designation: "PRINCIPAL", department: "Science", email: "meenakshi@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" },
-  { id: "DG-ACC-ARD-1", name: "Dr. R. K. Sharma", designation: "PRINCIPAL", department: "Administration", email: "principal@arden.edu", schoolId: "arden-haldwani", status: "On Duty" },
-  { id: "DG-ACC-ARD-2", name: "Alok Verma", designation: "Dept. Head", department: "Computer Science", email: "alok.cs@arden.edu", schoolId: "arden-haldwani", status: "On Duty" },
-  { id: "DG-ACC-JAI-1", name: "Pooja Pandey", designation: "DIRECTOR", department: "Management", email: "director@jaiarihant.edu", schoolId: "jai-arihant", status: "On Duty" },
+  { id: "DG-ACC-DPS-1", name: "Virendra Joshi", designation: "PRINCIPAL", department: "Administration", email: "principal@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" as const },
+  { id: "DG-ACC-DPS-2", name: "Meenakshi Bisht", designation: "PRINCIPAL", department: "Science", email: "meenakshi@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" as const },
+  { id: "DG-ACC-ARD-1", name: "Dr. R. K. Sharma", designation: "PRINCIPAL", department: "Administration", email: "principal@arden.edu", schoolId: "arden-haldwani", status: "On Duty" as const },
+  { id: "DG-ACC-ARD-2", name: "Alok Verma", designation: "Dept. Head", department: "Computer Science", email: "alok.cs@arden.edu", schoolId: "arden-haldwani", status: "On Duty" as const },
+  { id: "DG-ACC-JAI-1", name: "Pooja Pandey", designation: "DIRECTOR", department: "Management", email: "director@jaiarihant.edu", schoolId: "jai-arihant", status: "On Duty" as const },
 ];
 
-const [staffList, setStaffList] = useState<StaffMember[]>([
-
-  const mergedStaffList = (() => {
-    const schoolKey = String((typeof activeSchool !== "undefined" && (activeSchool?.id || activeSchool?.name)) || "dps-nainital").toLowerCase();
-    const seeded = typeof DEVGYAN_SEED_ACCOUNTS !== "undefined"
-      ? DEVGYAN_SEED_ACCOUNTS.filter((a) => a.schoolId.toLowerCase() === schoolKey).map((a) => ({
-          id: a.id, name: a.name, designation: a.designation, department: a.department,
-          email: a.email, workload: "20 Hrs/Wk", exp: "5 Yrs", status: a.status, schoolId: a.schoolId,
-        }))
-      : [];
-    const map = new Map<string, any>();
-    for (const item of seeded) map.set((item.email || item.id).toLowerCase(), item);
-    for (const item of staffList) map.set(((item as any).email || item.id).toLowerCase(), item);
-    return Array.from(map.values());
-  })();
+  const [staffList, setStaffList] = useState<StaffMember[]>([
     { id: 'DG-FAC-101', name: 'Dr. Rajesh Sharma', designation: 'Head of Department', dept: 'Computer Science & AI', email: 'rajesh.sharma@example.com', phone: '+91 98765 11001', workload: '18 Hrs/Wk', exp: '12 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
@@ -621,6 +606,36 @@ const [staffList, setStaffList] = useState<StaffMember[]>([
     { id: 'DG-FAC-201', name: 'Dr. R. K. Sharma', designation: 'Principal & Academic Head', dept: 'Administration', email: "principal@jaiarihant.edu", phone: '', workload: 'Administrative', exp: '16 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
     { id: 'DG-FAC-301', name: 'Pooja Pandey', designation: 'Managing Director', dept: 'Executive Management', email: 'director@jaiarihant.edu', phone: '+91 98765 33001', workload: 'Executive', exp: '15 Yrs', status: 'On Duty', schoolId: 'jai-arihant-haldwani' },
   ]);
+
+  const mergedStaffList: StaffMember[] = (() => {
+    const activeKey = String(schoolId || activeSchool?.id || activeSchool?.name || "dps-nainital").toLowerCase();
+    const seeded: StaffMember[] = DEVGYAN_SEED_ACCOUNTS
+      .filter((a) => {
+        const sid = a.schoolId.toLowerCase();
+        return sid === activeKey || (activeKey.includes("jai-arihant") && sid === "jai-arihant");
+      })
+      .map((a) => ({
+        id: a.id,
+        name: a.name,
+        designation: a.designation,
+        dept: a.department,
+        email: a.email,
+        phone: "",
+        workload: "20 Hrs/Wk",
+        exp: "5 Yrs",
+        status: a.status,
+        schoolId: a.schoolId,
+      }));
+    const map = new Map<string, StaffMember>();
+    for (const item of seeded) map.set((item.email || item.id).toLowerCase(), item);
+    for (const item of staffList) {
+      const sid = String(item.schoolId || "").toLowerCase();
+      if (!sid || sid === activeKey || (activeKey.includes("jai-arihant") && sid.startsWith("jai-arihant"))) {
+        map.set((item.email || item.id).toLowerCase(), item);
+      }
+    }
+    return Array.from(map.values());
+  })();
   const activeSchoolIdNorm = String(activeSchool?.id || '').trim().toLowerCase();
   /* HYDRATE_SCHOOL_STAFF_V1 */
   const schoolScopedStaff = (() => {
