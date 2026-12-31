@@ -592,13 +592,6 @@ function StaffManagementDirectory() {
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
   React.useEffect(() => {
     if (typeof window === "undefined") return;
-    const syncTokens = () => setIssuedOneTimeTokens(readInviteTokens().map((t) => ({ code: t.token, role: t.role, used: t.used, createdAt: t.createdAt })));
-    syncTokens();
-    window.addEventListener("devgyan-staff-tokens-updated", syncTokens);
-    return () => window.removeEventListener("devgyan-staff-tokens-updated", syncTokens);
-  }, []);
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
     const onSync = () => set__registryTick((n) => n + 1);
     window.addEventListener("devgyan-staff-registry-updated", onSync);
     window.addEventListener("storage", onSync);
