@@ -204,41 +204,7 @@ html, body { max-width: 100vw; overflow-x: hidden; }
   input, select, textarea { font-size: 16px !important; min-height: 42px !important; }
 }
 
-/* devgyan-cockpit-v57 */
-html[data-theme-mode="light"] :is(
-  thead, thead tr, thead th,
-  div[class*="bg-slate-9"], div[class*="bg-gray-9"], div[class*="bg-[#0"]
-) :is(th, td, span, div, p) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 1 !important;
-}
-
-html[data-theme-mode="light"] :is(
-  section, article, .dg-card, .dg-surface,
-  div[class*="rounded-xl"], div[class*="rounded-2xl"]
-) :is(h1, h2, h3, h4, p, span, div, td):not(button):not(button *):not([role="button"]):not([role="button"] *):not(thead *):not(.dg-theme-pill):not(.dg-theme-pill *) {
-  color: #171411 !important;
-  -webkit-text-fill-color: #171411 !important;
-  opacity: 1 !important;
-}
-
-html[data-theme-mode="light"] :is(
-  a[href*="blueprint"],
-  button[class*="blueprint"],
-  .dg-btn-primary,
-  .dg-btn-login,
-  button[type="submit"]
-):not([data-schema-swatch="true"]) {
-  background: var(--dg-accent, #124e66) !important;
-  background-color: var(--dg-accent, #124e66) !important;
-  background-image: none !important;
-  color: var(--dg-accent-ink, #ffffff) !important;
-  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
-  border: 1px solid var(--dg-accent-hover, #2e3944) !important;
-  opacity: 1 !important;
-}
-
+/* devgyan-light-swatch-v58 */
 html[data-theme-mode="light"] :is(
   span[class*="rounded"][class*="bg-"],
   .dg-theme-pill
@@ -249,6 +215,43 @@ html[data-theme-mode="light"] :is(
   color: #212a31 !important;
   -webkit-text-fill-color: #212a31 !important;
   border: 1px solid #748d92 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] :is(
+  button[class*="bg-slate-"], button[class*="bg-gray-"], button[class*="bg-zinc-"],
+  button[class*="bg-neutral-"], button[class*="bg-black"], button[class*="bg-[#0"]
+):not([data-schema-swatch="true"]):not([type="submit"]):not(.dg-btn-primary):not(.dg-btn-login) {
+  background: #212a31 !important;
+  background-color: #212a31 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] :is(
+  button[class*="border-slate-"], button[class*="bg-slate-5"], button[class*="bg-slate-6"]
+):not([data-schema-swatch="true"]):not([type="submit"]) {
+  background: #748d92 !important;
+  background-color: #748d92 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] :is(
+  a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, .dg-btn-login, button[type="submit"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: var(--dg-accent-ink, #ffffff) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
+  border: 1px solid var(--dg-accent-hover, #2e3944) !important;
   opacity: 1 !important;
 }
 
