@@ -14,48 +14,79 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-pro-light-v41 */
+/* devgyan-clean-v42 */
+:root,
+html[data-theme-schema="base"]   { --dg-accent: #0d9488; --dg-accent-hover: #0f766e; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-ink: #ffffff; }
+
 html[data-theme-mode="light"] {
   color-scheme: light;
-  --dg-surface-band: #f1f5f9;
-  --dg-card-bg: #ffffff;
-  --dg-border-subtle: #e2e8f0;
-  --dg-ink-primary: #0f172a;
-  --dg-ink-secondary: #334155;
+  --dg-bg: #f8fafc;
+  --dg-surface: #ffffff;
+  --dg-border: #cbd5e1;
+  --dg-ink: #0f172a;
+  --dg-muted: #334155;
 }
 
-/* Fix full-bleed dark consultation band in Light Mode */
-html[data-theme-mode="light"] [data-consultation-band="true"],
-html[data-theme-mode="light"] section:has(input[placeholder*="Hillview"]),
-html[data-theme-mode="light"] div:has(> form input[placeholder*="Hillview"]) {
-  background: var(--dg-surface-band) !important;
-  background-color: var(--dg-surface-band) !important;
+html[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --dg-bg: #070b14;
+  --dg-surface: #0f172a;
+  --dg-border: #1e293b;
+  --dg-ink: #f8fafc;
+  --dg-muted: #cbd5e1;
+}
+
+/* Light mode: crisp SaaS surfaces & dark-black typography */
+html[data-theme-mode="light"] body,
+html[data-theme-mode="light"] main {
+  background: var(--dg-bg) !important;
+  color: var(--dg-ink) !important;
+}
+
+html[data-theme-mode="light"] :is(header, nav, section, article, form, .dg-card, .dg-surface, [role="dialog"]):not([data-featured="true"]) {
+  background: var(--dg-surface) !important;
   background-image: none !important;
-  color: var(--dg-ink-primary) !important;
-  border-color: var(--dg-border-subtle) !important;
+  color: var(--dg-ink) !important;
+  border-color: var(--dg-border) !important;
 }
 
-/* Ensure pricing figures on non-featured cards are never clipped or washed out */
-html[data-theme-mode="light"] [data-pricing-side="true"] :is(h1, h2, h3, h4, span, p) {
-  color: var(--dg-ink-primary) !important;
-  -webkit-text-fill-color: var(--dg-ink-primary) !important;
-  background-clip: border-box !important;
-  -webkit-background-clip: border-box !important;
+html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, label, th):not([data-featured="true"] *):not([role="dialog"] button) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
   opacity: 1 !important;
 }
 
-/* Crisp schema-aware floating Theme pill */
+html[data-theme-mode="light"] :is(p, li, td):not([data-featured="true"] *):not([role="dialog"] button) {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  opacity: 1 !important;
+}
+
+/* Schema accent on Blueprint Studio, primary CTAs & floating Theme pill */
+html[data-theme-mode] :is(a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, .dg-btn-login) {
+  background: var(--dg-accent) !important;
+  background-image: none !important;
+  color: var(--dg-accent-ink) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink) !important;
+  border-color: var(--dg-accent-hover) !important;
+  opacity: 1 !important;
+}
+
 html[data-theme-mode="light"] .dg-theme-pill {
   background: #ffffff !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  border: 1.5px solid var(--dg-accent, #e11d48) !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+  border: 1.5px solid var(--dg-accent) !important;
 }
+
 html[data-theme-mode="dark"] .dg-theme-pill {
   background: #0f172a !important;
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
-  border: 1.5px solid var(--dg-accent, #e11d48) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  border: 1.5px solid var(--dg-accent) !important;
 }
