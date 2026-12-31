@@ -601,8 +601,8 @@ function StaffManagementDirectory() {
     };
   }, []);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
-  const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string;
-  const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string } | null>(null); role: string; used: boolean; createdAt: string }>>([]);
+  const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; schoolId?: string; used: boolean; createdAt: string }>>([]);
+const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string; schoolId: string; schoolName: string } | null>(null);
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
   const [isClassTeacher, setIsClassTeacher] = useState<boolean>(false);
   const [classTeacherOf, setClassTeacherOf] = useState<string>(SCHOOL_CLASS_SECTIONS[0]);
