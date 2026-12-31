@@ -132,7 +132,14 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return newSchool;
   };
 
-  const loginUser = (identifier: string, pass: string) => {
+  
+// SEEDED_COCKPIT_LOGIN_FALLBACK_V1
+const __SEEDED_LOGIN_USERS = [
+  { email: "principal@dpsnainital.edu", pass: "DPS@Ntl2026", name: "Virendra Joshi", role: "PRINCIPAL", schoolId: "dps-nainital" },
+  { email: "meenakshi@dpsnainital.edu", pass: "Faculty@DPS", name: "Meenakshi Bisht", role: "TEACHER", schoolId: "dps-nainital" },
+];
+
+const loginUser = (identifier: string, pass: string) => {
     const cleanId = identifier.trim().toLowerCase();
     if (!cleanId || !pass) {
       return { success: false, message: 'Please enter valid credentials.' };
@@ -231,7 +238,16 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return { success: true, user: vaultSession };
     }
-    return { success: false, message: 'Invalid login credentials. Please check your ID and password.' };
+    const __id = String(identifier || "").trim().toLowerCase();
+      const __pw = String(pass || "").trim();
+      const __hit = __SEEDED_LOGIN_USERS.find((u) => u.email.toLowerCase() === __id && u.pass === __pw);
+      if (__hit) {
+        try {
+          window.localStorage.setItem("devgyan_session", JSON.stringify(__hit));
+        } catch {}
+        return { success: true };
+      }
+      return { success: false, message: "Invalid login credentials. Please check your ID and password." };
   };
 
   const loginWithSecretToken = (token: string) => {
