@@ -567,7 +567,18 @@ function StaffManagementDirectory() {
   React.useEffect(() => { setMode(detectStaffWorkspaceMode()); }, []);
   const { activeSchool, currentUser } = useTenant();
   const [searchTerm, setSearchTerm] = useState('');
+  const [__registryTick, set__registryTick] = useState(0); // STAFF_LIVE_SYNC_V69
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSync = () => set__registryTick((n) => n + 1);
+    window.addEventListener("devgyan-staff-registry-updated", onSync);
+    window.addEventListener("storage", onSync);
+    return () => {
+      window.removeEventListener("devgyan-staff-registry-updated", onSync);
+      window.removeEventListener("storage", onSync);
+    };
+  }, []);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
   const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; used: boolean; createdAt: string }>>([]);
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
@@ -608,6 +619,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
   ]);
 
   const mergedStaffList: StaffMember[] = (() => {
+    void __registryTick;
     // HYDRATE_MODAL_STAFF_FIELDS_V68
     const __regRows: any[] = (() => {
       try {

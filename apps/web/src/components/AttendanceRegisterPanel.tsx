@@ -285,6 +285,8 @@ export default function AttendanceRegisterPanel({
     const __ct = (__match as any)?.classTeacherOf || (__match as any)?.assignedClass || ((__match as any)?.isClassTeacher ? "Class Teacher" : "");
     const __ph = (__match as any)?.phone || (__match as any)?.primaryPhone || "";
     const __meta = [__ct ? `CT: ${__ct}` : "", __ph && __ph !== "N/A" ? `Ph: ${__ph}` : ""].filter(Boolean).join(" • ");
+    const __baseRole = ($2 as any)?.role || ($2 as any)?.designation || "Faculty / Staff";
+    const __displayRole = [__baseRole, __meta].filter(Boolean).join(" • "); /* ATT_RENDER_META_V69 */
       const m = computeEntityStats(data, e.id, monthPrefix);
       const y = computeEntityStats(data, e.id);
       const rec = normalizeCell(data[selectedDate]?.[e.id]);
