@@ -38,7 +38,7 @@ const applyThemeDom = (mode: string, schema: string) => {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.setAttribute("data-theme-mode", mode);
-  root.setAttribute("data-theme-schema", schema);
+  root.setAttribute("data-theme-schema", schema); root.dataset.themeSchema = schema;
   root.classList.toggle("dark", mode === "dark");
   window.dispatchEvent(new CustomEvent("devgyan-theme-change", { detail: { mode, schema } }));
 };
@@ -48,7 +48,7 @@ const syncThemeEverywhere = (mode: string, schema: string) => {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
   root.setAttribute("data-theme-mode", mode);
-  root.setAttribute("data-theme-schema", schema);
+  root.setAttribute("data-theme-schema", schema); root.dataset.themeSchema = schema;
   root.classList.toggle("dark", mode === "dark");
   try {
     localStorage.setItem("devgyan_theme_mode", mode);
@@ -64,7 +64,7 @@ const dgApplyNow = (mode: string, schema: string) => {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
   root.setAttribute("data-theme-mode", mode);
-  root.setAttribute("data-theme-schema", schema);
+  root.setAttribute("data-theme-schema", schema); root.dataset.themeSchema = schema;
   root.classList.toggle("dark", mode === "dark");
   try {
     localStorage.setItem("devgyan_theme_config", JSON.stringify({ mode, schema }));
