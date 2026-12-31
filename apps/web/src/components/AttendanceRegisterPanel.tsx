@@ -84,6 +84,24 @@ export default function AttendanceRegisterPanel({
     const sel = String(selectedClass || "").trim().toLowerCase();
     if (!sel || sel === "all" || sel.startsWith("all classes")) return true;
     const roster = Array.isArray(classStudents) ? classStudents : [];
+  // ATTENDANCE_MERGE_STAFFLIST_V63
+  if (entityType === "staff" && Array.isArray(staffList) && staffList.length > 0) {
+    const __seen = new Set((roster as any[]).map((x: any) => String(x?.email || x?.id || "").toLowerCase()));
+    for (const st of staffList) {
+      const __key = String(st?.email || st?.id || "").toLowerCase();
+      if (__key && !__seen.has(__key)) {
+        __seen.add(__key);
+        (roster as any[]).push({
+          id: st.id,
+          name: st.name,
+          role: st.designation || "Faculty / Staff",
+          department: st.dept || st.department || "General",
+          email: st.email || "",
+          schoolId: st.schoolId || schoolId,
+        });
+      }
+    }
+  }
   // FULL_SCHOOL_ATTENDANCE_ROSTER_V2
 
     const rosterIds = new Set(
