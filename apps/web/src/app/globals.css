@@ -427,3 +427,25 @@ html[data-theme-mode="light"] button[class*="Holiday"] {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* devgyan-student-swatch-v76 */
+html[data-theme-mode="light"] :is(
+  button[class*="amber"],
+  button[class*="orange"],
+  button[class*="cyan"],
+  button[class*="sky"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+html[data-theme-mode="light"] button[class*="Holiday"]:not([data-schema-swatch="true"]) {
+  background: #212a31 !important;
+  background-color: #212a31 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}

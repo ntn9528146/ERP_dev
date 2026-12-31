@@ -58,6 +58,63 @@ function __normStudentSchool(v?: string): string {
   return raw;
 }
 
+
+// STUDENT_HYDRATE_ALL_V76
+function __normSchoolStu(v?: string): string {
+  const raw = String(v || "").trim().toLowerCase();
+  if (!raw) return "";
+  if (raw.includes("arihant") || raw.includes("jai-arihant") || raw.includes("jai_arihant")) return "jai-arihant-haldwani";
+  if (raw.includes("dps") || raw.includes("nainital")) return "dps-nainital";
+  if (raw.includes("arden")) return "arden-haldwani";
+  return raw;
+}
+function __readLocalStudents(targetSchool: string): any[] {
+  if (typeof window === "undefined") return [];
+  const keys = [
+    "devgyan_students_v1",
+    "devgyan_student_registry_v1",
+    "devgyan_students",
+    "devgyan_erp_students_v1",
+  ];
+  const map = new Map<string, any>();
+  const tKey = __normSchoolStu(targetSchool);
+  for (const k of keys) {
+    try {
+      const raw = window.localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.students)
+          ? parsed.students
+          : Array.isArray(parsed?.records)
+            ? parsed.records
+            : Array.isArray(parsed?.items)
+              ? parsed.items
+              : [];
+      for (const item of list) {
+        if (!item || typeof item !== "object") continue;
+        const sid = __normSchoolStu(item.schoolId || item.tenantId || item.school || item.campusId);
+        if (tKey && sid && sid !== tKey) continue;
+        const id = String(item.id || item.admissionNo || item.regNo || item.email || item.name || "").trim();
+        if (!id) continue;
+        const key = id.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            ...item,
+            id: item.id || item.admissionNo || item.regNo || id,
+            name: item.name || item.studentName || item.fullName || "Student",
+            className: item.className || item.class || item.grade || "Class 10",
+            section: item.section || item.sec || "A",
+            schoolId: item.schoolId || targetSchool || "jai-arihant-haldwani",
+          });
+        }
+      }
+    } catch {}
+  }
+  return Array.from(map.values());
+}
+
 export default function StudentManagementPage() {
 
   const [__dossierDocs, set__dossierDocs] = React.useState<{
