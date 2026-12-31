@@ -905,8 +905,8 @@ const DEVGYAN_SEED_ACCOUNTS = [
               <select
   value={selectedDept}
   onChange={(e) => setSelectedDept(e.target.value)}
-  className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-> setSelectedDept(e.target.value)}> setFormData({ ...formData, dept: e.target.value })}>
+  className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400"
+>
                   <option value="All">All Departments</option>
                   <option value="Computer Science & AI">Computer Science & AI</option>
                   <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
@@ -1037,8 +1037,10 @@ const DEVGYAN_SEED_ACCOUNTS = [
                     <div>
                       <label className="block text-gray-300 font-semibold mb-1">Department</label>
                       <select
-                        value={formData.dept}
-                  onChange={(e) => setFormData({ ...formData, dept: e.target.value })}>
+  value={selectedDept}
+  onChange={(e) => setSelectedDept(e.target.value)}
+  className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400"
+>
                   <option value="Computer Science & AI">Computer Science & AI</option>
                   <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
                   <option value="Mathematics & Computing">Mathematics & Computing</option>
