@@ -75,6 +75,8 @@ export default function AttendanceRegisterPanel(props: any) {
     const sel = String(selectedClass || "").trim().toLowerCase();
     if (!sel || sel === "all" || sel.startsWith("all classes")) return true;
     const roster = Array.isArray(classStudents) ? classStudents : [];
+  // FULL_SCHOOL_ATTENDANCE_ROSTER_V2
+
     const rosterIds = new Set(
       roster.flatMap((st: any) => [st?.id, st?.srNo, st?.admissionNo].filter(Boolean).map((v: any) => String(v).toLowerCase()))
     );
