@@ -148,6 +148,14 @@ function AdminCockpitPageInner({ __allowDecryptedPasswords }: { __allowDecrypted
 
   // School isolation
   const currentSchoolId = activeSchool.id;
+  
+  // COCKPIT_TENANT_NORM_V59
+  const __normSchoolKey = (v: unknown) =>
+    String(v || "")
+      .trim()
+      .toLowerCase()
+      .replace(/dps-ntl|delhi public school.*nainital/g, "dps-nainital");
+
   const displayedAccounts = allAccounts.filter((acc) => acc.schoolId === currentSchoolId);
 
   const normalizeCockpitSid = (sid?: string) => {

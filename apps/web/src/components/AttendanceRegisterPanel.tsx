@@ -264,7 +264,7 @@ export default function AttendanceRegisterPanel({
   };
 
 
-  const __externalRoster = Array.isArray(props?.staffList) ? props.staffList : [];
+  const __externalRoster = Array.isArray({ schoolId, selectedClass, classStudents, entityType, entities, title, staffList }?.staffList) ? { schoolId, selectedClass, classStudents, entityType, entities, title, staffList }.staffList : [];
   return (
     <div className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1120] p-5 text-slate-100 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
