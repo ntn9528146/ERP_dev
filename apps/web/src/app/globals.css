@@ -14,56 +14,44 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-clean-v35 */
-/* 1. Theme Settings Modal: fix unselected mode button ink & swatch contrast */
-html[data-theme-mode="light"] [role="dialog"] button:not([data-active="true"]):not([aria-pressed="true"]):not([class*="bg-"]) {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-  opacity: 1 !important;
+/* devgyan-theme-v36 */
+html {
+  --dg-accent: #0d9488;
+  --dg-accent-hover: #0f766e;
+  --dg-accent-soft: #ccfbf1;
+  --dg-accent-ink: #ffffff;
+}
+html[data-theme-schema="base"]   { --dg-accent: #0d9488; --dg-accent-hover: #0f766e; --dg-accent-soft: #ccfbf1; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-ink: #ffffff; }
+html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-ink: #ffffff; }
+
+html[data-theme-mode="light"] {
+  color-scheme: light;
+  --dg-bg: #f8fafc;
+  --dg-surface: #ffffff;
+  --dg-border: #cbd5e1;
+  --dg-ink: #0f172a;
+  --dg-ink-muted: #334155;
 }
 
-html[data-theme-mode="light"] [role="dialog"] button:not([data-active="true"]):not([aria-pressed="true"]):not([class*="bg-"]) * {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  opacity: 1 !important;
+html[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --dg-bg: #070b14;
+  --dg-surface: #0f172a;
+  --dg-border: #1e293b;
+  --dg-ink: #f8fafc;
+  --dg-ink-muted: #cbd5e1;
 }
 
-/* Color schema swatch tiles keep crisp label ink */
-[role="dialog"] [data-schema-swatch="true"],
-[role="dialog"] [data-schema-swatch="true"] * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 1 !important;
+html[data-theme-mode] body {
+  background-color: var(--dg-bg);
+  color: var(--dg-ink);
 }
 
-/* 2. Register Student / Dossier modal: crisp inputs, tabs & action buttons */
-html[data-theme-mode="light"] [role="dialog"] :is(input, select, textarea) {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  border-color: #94a3b8 !important;
-}
-
-html[data-theme-mode="light"] [role="dialog"] button[type="submit"],
-html[data-theme-mode="light"] [role="dialog"] .dg-btn-primary {
-  background-color: var(--dg-accent, #0d9488) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 1 !important;
-}
-
-/* 3. Dark Mode + Schema readability on tables & attendance panels */
-html[data-theme-mode="dark"] :is(table, thead, tbody, tr, th, td) {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  opacity: 1 !important;
-}
-
-html[data-theme-mode="dark"] :is(a[href*="blueprint"], .dg-btn-primary, button[type="submit"]) {
-  background-color: var(--dg-accent, #0d9488) !important;
-  color: var(--dg-accent-ink, #ffffff) !important;
-  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
-  opacity: 1 !important;
-}
+/* Explicit schema-driven accents without overriding modal/nav buttons */
+.dg-accent-bg { background-color: var(--dg-accent); color: var(--dg-accent-ink); }
+.dg-accent-border { border-color: var(--dg-accent); }
+.dg-accent-text { color: var(--dg-accent); }
