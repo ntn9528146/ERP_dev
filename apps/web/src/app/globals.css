@@ -227,3 +227,27 @@ html[data-theme-mode="light"] .dg-theme-pill {
 html[data-theme-mode="dark"] .dg-theme-pill {
   border: 2px solid var(--dg-accent, #124e66) !important;
 }
+
+/* devgyan-schema-buttons-v54 */
+html[data-theme-mode] :is(
+  a[href*="blueprint"],
+  button[class*="blueprint"],
+  .dg-btn-primary,
+  .dg-btn-login,
+  button[type="submit"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: var(--dg-accent-ink, #ffffff) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
+  border: 1px solid var(--dg-accent-hover, #2e3944) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] .dg-theme-pill {
+  border: 2px solid var(--dg-accent, #124e66) !important;
+}
+html[data-theme-mode="dark"] .dg-theme-pill {
+  border: 2px solid var(--dg-accent, #124e66) !important;
+}
