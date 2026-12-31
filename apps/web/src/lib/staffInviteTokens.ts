@@ -1,6 +1,7 @@
 export interface StaffInviteTokenRecord {
   token: string;
   schoolId: string;
+  schoolName: string;
   staffId: string;
   email: string;
   name: string;
@@ -29,12 +30,33 @@ function simpleHash(input: string): string {
   return `dg_${(h >>> 0).toString(16)}`;
 }
 
-export function readInviteTokens(): StaffInviteTokenRecord[] {
+export function normalizeCampusKey(value?: string): string {
+  const raw = String(value || "").trim().toLowerCase();
+  if (!raw) return "jai-arihant-haldwani";
+  if (raw.includes("arihant") || raw.includes("jais")) return "jai-arihant-haldwani";
+  if (raw.includes("dps") || raw.includes("nainital")) return "dps-nainital";
+  if (raw.includes("arden")) return "arden-haldwani";
+  return raw.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function campusCode(schoolId: string, schoolName: string): string {
+  const key = normalizeCampusKey(schoolId || schoolName);
+  if (key === "jai-arihant-haldwani") return "JAIS";
+  if (key === "dps-nainital") return "DPSN";
+  if (key === "arden-haldwani") return "ARDN";
+  const cleaned = String(schoolName || schoolId).replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  return (cleaned.slice(0, 4) || "CAMP");
+}
+
+export function readInviteTokens(schoolFilter?: string): StaffInviteTokenRecord[] {
   if (!isBrowser()) return [];
   try {
     const raw = window.localStorage.getItem(TOKEN_STORE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const list: StaffInviteTokenRecord[] = Array.isArray(parsed) ? parsed : [];
+    if (!schoolFilter) return list;
+    const target = normalizeCampusKey(schoolFilter);
+    return list.filter((r) => normalizeCampusKey(r.schoolId) === target);
   } catch {
     return [];
   }
@@ -48,17 +70,23 @@ function writeInviteTokens(rows: StaffInviteTokenRecord[]): void {
 
 export function issueMandatoryStaffToken(input: {
   schoolId: string;
+  schoolName?: string;
   staffId: string;
   email: string;
   name: string;
   role: string;
   createdBy: string;
 }): StaffInviteTokenRecord {
+  const schoolId = normalizeCampusKey(input.schoolId || input.schoolName);
+  const schoolName = String(input.schoolName || input.schoolId || "Active School").trim();
+  const code = campusCode(schoolId, schoolName);
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+
   const record: StaffInviteTokenRecord = {
-    token: `DG-TOK-${stamp}-${rand}`,
-    schoolId: String(input.schoolId || "jai-arihant-haldwani").trim().toLowerCase(),
+    token: `DG-${code}-TOK-${stamp}-${rand}`,
+    schoolId,
+    schoolName,
     staffId: String(input.staffId || "").trim(),
     email: String(input.email || "").trim().toLowerCase(),
     name: String(input.name || "").trim(),
@@ -69,17 +97,17 @@ export function issueMandatoryStaffToken(input: {
   };
 
   const existing = readInviteTokens().filter(
-    (r) => !(r.email && r.email === record.email && !r.used)
+    (r) => !(r.email && r.email === record.email && normalizeCampusKey(r.schoolId) === schoolId && !r.used)
   );
   writeInviteTokens([record, ...existing]);
   return record;
 }
 
-export function verifyStaffInviteToken(identifier: string, token: string): {
-  ok: boolean;
-  reason?: string;
-  record?: StaffInviteTokenRecord;
-} {
+export function verifyStaffInviteToken(
+  identifier: string,
+  token: string,
+  expectedSchoolId?: string
+): { ok: boolean; reason?: string; record?: StaffInviteTokenRecord } {
   const idNorm = String(identifier || "").trim().toLowerCase();
   const tokNorm = String(token || "").trim().toUpperCase();
   if (!idNorm || !tokNorm) {
@@ -96,6 +124,9 @@ export function verifyStaffInviteToken(identifier: string, token: string): {
   if (!match) {
     return { ok: false, reason: "Invalid Secret Token ya Staff ID/Email match nahi hua." };
   }
+  if (expectedSchoolId && normalizeCampusKey(match.schoolId) !== normalizeCampusKey(expectedSchoolId)) {
+    return { ok: false, reason: `Yeh token ${match.schoolName} ke liye issued hai, selected school ke liye nahi.` };
+  }
   if (match.used) {
     return { ok: false, reason: "Yeh Secret Token pehle hi use ho chuka hai. Ab username/password se login karein." };
   }
@@ -107,8 +138,9 @@ export function activateStaffCredentialsWithToken(params: {
   token: string;
   username: string;
   password: string;
+  expectedSchoolId?: string;
 }): { ok: boolean; reason?: string; record?: StaffInviteTokenRecord } {
-  const check = verifyStaffInviteToken(params.identifier, params.token);
+  const check = verifyStaffInviteToken(params.identifier, params.token, params.expectedSchoolId);
   if (!check.ok || !check.record) return check;
 
   const username = String(params.username || "").trim().toLowerCase();
@@ -126,7 +158,7 @@ export function activateStaffCredentialsWithToken(params: {
         used: true,
         usedAt: new Date().toISOString(),
         username,
-        passwordHash: simpleHash(`${username}:${password}`),
+        passwordHash: simpleHash(`${normalizeCampusKey(r.schoolId)}:${username}:${password}`),
       };
       return updatedRecord;
     }
@@ -139,10 +171,14 @@ export function activateStaffCredentialsWithToken(params: {
       const raw = window.localStorage.getItem(CRED_STORE_KEY);
       const creds = raw ? JSON.parse(raw) : [];
       const list = Array.isArray(creds) ? creds : [];
+      const scopedSchool = normalizeCampusKey(updatedRecord.schoolId);
       const filtered = list.filter(
         (c: any) =>
-          String(c?.username || "").toLowerCase() !== username &&
-          String(c?.email || "").toLowerCase() !== updatedRecord!.email.toLowerCase()
+          !(
+            normalizeCampusKey(c?.schoolId) === scopedSchool &&
+            (String(c?.username || "").toLowerCase() === username ||
+              String(c?.email || "").toLowerCase() === updatedRecord!.email.toLowerCase())
+          )
       );
       filtered.push({
         username,
@@ -150,7 +186,8 @@ export function activateStaffCredentialsWithToken(params: {
         staffId: updatedRecord.staffId,
         name: updatedRecord.name,
         role: updatedRecord.role,
-        schoolId: updatedRecord.schoolId,
+        schoolId: scopedSchool,
+        schoolName: updatedRecord.schoolName,
         passwordHash: updatedRecord.passwordHash,
         updatedAt: new Date().toISOString(),
       });
@@ -161,7 +198,11 @@ export function activateStaffCredentialsWithToken(params: {
   return { ok: true, record: updatedRecord };
 }
 
-export function verifyStaffPasswordLogin(identifier: string, password: string): {
+export function verifyStaffPasswordLogin(
+  identifier: string,
+  password: string,
+  expectedSchoolId?: string
+): {
   ok: boolean;
   user?: {
     username: string;
@@ -170,6 +211,7 @@ export function verifyStaffPasswordLogin(identifier: string, password: string): 
     name: string;
     role: string;
     schoolId: string;
+    schoolName: string;
   };
 } {
   if (!isBrowser()) return { ok: false };
@@ -181,14 +223,20 @@ export function verifyStaffPasswordLogin(identifier: string, password: string): 
     const raw = window.localStorage.getItem(CRED_STORE_KEY);
     const creds = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(creds)) return { ok: false };
-    const found = creds.find(
-      (c: any) =>
+    const found = creds.find((c: any) => {
+      const idMatch =
         String(c?.username || "").toLowerCase() === idNorm ||
         String(c?.email || "").toLowerCase() === idNorm ||
-        String(c?.staffId || "").toLowerCase() === idNorm
-    );
+        String(c?.staffId || "").toLowerCase() === idNorm;
+      if (!idMatch) return false;
+      if (!expectedSchoolId) return true;
+      return normalizeCampusKey(c?.schoolId) === normalizeCampusKey(expectedSchoolId);
+    });
     if (!found) return { ok: false };
-    if (found.passwordHash !== simpleHash(`${String(found.username || "").toLowerCase()}:${pw}`)) {
+    const scopedSchool = normalizeCampusKey(found.schoolId);
+    const expectedHash = simpleHash(`${scopedSchool}:${String(found.username || "").toLowerCase()}:${pw}`);
+    const legacyHash = simpleHash(`${String(found.username || "").toLowerCase()}:${pw}`);
+    if (found.passwordHash !== expectedHash && found.passwordHash !== legacyHash) {
       return { ok: false };
     }
     return {
@@ -199,7 +247,8 @@ export function verifyStaffPasswordLogin(identifier: string, password: string): 
         staffId: found.staffId,
         name: found.name,
         role: found.role,
-        schoolId: found.schoolId,
+        schoolId: scopedSchool,
+        schoolName: String(found.schoolName || scopedSchool),
       },
     };
   } catch {
