@@ -504,11 +504,17 @@ function canManageStaffOnboarding(user: { email?: string; name?: string; role?: 
 // DEPT_FILTER_WIRED_V70
 function __normDept(v?: string): string {
   const raw = String(v || "").trim().toLowerCase();
-  if (!raw || raw === "all departments" || raw === "all") return "all";
-  if (raw.includes("science") && !raw.includes("computer")) return "science";
-  if (raw.includes("computer") || raw.includes("ai") || raw.includes("it")) return "cs_it";
-  if (raw.includes("chem")) return "chemistry";
+  if (!raw || raw === "all" || raw === "all departments") return "all";
+  if (raw.includes("computer") || raw.includes("ai") || raw.includes("it") || raw.includes("cbse 402")) return "cs_it";
   if (raw.includes("math")) return "math";
+  if (raw.includes("chem")) return "chemistry";
+  if (raw.includes("phys")) return "physics";
+  if (raw.includes("bio")) return "biology";
+  if (raw.includes("science") && !raw.includes("computer") && !raw.includes("social")) return "science";
+  if (raw.includes("english")) return "english";
+  if (raw.includes("hindi") || raw.includes("sanskrit")) return "hindi";
+  if (raw.includes("social")) return "social";
+  if (raw.includes("commerce") || raw.includes("econ")) return "commerce";
   if (raw.includes("admin")) return "administration";
   return raw.replace(/\s+department$/i, "").trim();
 }
@@ -716,6 +722,12 @@ const DEVGYAN_SEED_ACCOUNTS = [
     });
     if (!activeSchoolIdNorm) return merged;
     return merged.filter((m: any) => {
+      // DEPT_FILTER_APPLY_V71
+      const __dSel = __normDept(selectedDept);
+      if (__dSel !== "all") {
+        const __mDept = __normDept((m as any)?.dept || (m as any)?.department || (m as any)?.designation || "");
+        if (__mDept !== __dSel && !__mDept.includes(__dSel) && !__dSel.includes(__mDept)) return false;
+      }
       const sid = String(m?.schoolId || "").trim().toLowerCase();
       return sid === activeSchoolIdNorm || sid.includes(activeSchoolIdNorm) || activeSchoolIdNorm.includes(sid);
     });
