@@ -117,7 +117,6 @@ function __readLocalStudents(targetSchool: string): any[] {
 
 
 function __collectAllStudents(baseList: any[], apiList: any[], targetSchool: string): any[] {
-  void __localStudentTick;
   const tKey = typeof __normSchoolStu === "function" ? __normSchoolStu(targetSchool) : String(targetSchool || "").toLowerCase();
   const map = new Map<string, any>();
 
