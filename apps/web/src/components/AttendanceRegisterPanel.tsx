@@ -94,7 +94,7 @@ export default function AttendanceRegisterPanel({
         (roster as any[]).push({
           id: st.id,
           name: st.name,
-          role: st.designation || "Faculty / Staff",
+          role: [st.designation || "Faculty / Staff", st.classTeacherOf || st.assignedClass ? `CT: ${st.classTeacherOf || st.assignedClass}` : "", st.phone && st.phone !== "N/A" ? st.phone : ""].filter(Boolean).join(" • "),
           department: st.dept || st.department || "General",
           email: st.email || "",
           schoolId: st.schoolId || schoolId,
