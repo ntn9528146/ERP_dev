@@ -85,7 +85,7 @@ export default function AttendanceRegisterPanel({
     if (!sel || sel === "all" || sel.startsWith("all classes")) return true;
     const roster = Array.isArray(classStudents) ? classStudents : [];
   // ATTENDANCE_MERGE_STAFFLIST_V63
-  if (entityType === "staff" && Array.isArray(staffList) && staffList.length > 0) {
+  if (entityType === ('staff' as any) && Array.isArray(staffList) && staffList.length > 0) {
     const __seen = new Set((roster as any[]).map((x: any) => String(x?.email || x?.id || "").toLowerCase()));
     for (const st of staffList) {
       const __key = String(st?.email || st?.id || "").toLowerCase();
@@ -268,7 +268,7 @@ export default function AttendanceRegisterPanel({
         map.set(k, {
           id: st.id,
           name: st.name,
-          role: [st.designation || "Faculty / Staff", clsTag ? `CT: ${clsTag}` : "", st.phone || ""].filter(Boolean).join(" • "),
+          role: [st.designation || "Faculty / Staff", st.classTeacherOf || st.assignedClass ? `CT: ${st.classTeacherOf || st.assignedClass}` : "", st.phone && st.phone !== "N/A" ? `Ph: ${st.phone}` : ""].filter(Boolean).join(" • ") /* ATTENDANCE_CT_PHONE_V66 */,
           department: st.dept || st.department || "General",
           email: st.email || "",
           schoolId: st.schoolId || schoolId,
