@@ -14,106 +14,56 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-final-v34 */
-/* 1. Light Mode: force dark-black ink & clean surfaces across ALL routes & modals */
-html[data-theme-mode="light"] body,
-html[data-theme-mode="light"] main,
-html[data-theme-mode="light"] .dg-shell {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html[data-theme-mode="light"] :is(
-  .dg-card, .dg-surface, .dg-pricing-card, article, section, form, table, thead, tbody, tr,
-  [class*="bg-[#02050e]"], [class*="bg-[#020617]"], [class*="bg-[#030712]"],
-  [class*="bg-[#060b16]"], [class*="bg-[#070b14]"], [class*="bg-[#0b1120]"],
-  [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-gray-900"], [class*="bg-gray-950"]
-):not([data-featured="true"]):not(.dg-card-featured) {
+/* devgyan-clean-v35 */
+/* 1. Theme Settings Modal: fix unselected mode button ink & swatch contrast */
+html[data-theme-mode="light"] [role="dialog"] button:not([data-active="true"]):not([aria-pressed="true"]):not([class*="bg-"]) {
   background-color: #ffffff !important;
-  background-image: none !important;
   color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
   border-color: #cbd5e1 !important;
+  opacity: 1 !important;
 }
 
-html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, th, td, p, li, label, span):not([data-featured="true"] *):not(.dg-card-featured *):not(button *):not(a *) {
+html[data-theme-mode="light"] [role="dialog"] button:not([data-active="true"]):not([aria-pressed="true"]):not([class*="bg-"]) * {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
   opacity: 1 !important;
 }
 
-/* 2. Modals & Dialogs in Light Mode */
-html[data-theme-mode="light"] [role="dialog"],
-html[data-theme-mode="light"] .fixed.inset-0 > div {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-}
-html[data-theme-mode="light"] [role="dialog"] :is(h1, h2, h3, h4, label, p, span):not(button *) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  opacity: 1 !important;
-}
-
-/* 3. Buttons & Pills in Light Mode: high-contrast fills only */
-html[data-theme-mode="light"] :is(a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, a[href*="login"], .dg-btn-login) {
-  background-color: var(--dg-accent, #0284c7) !important;
-  background-image: none !important;
+/* Color schema swatch tiles keep crisp label ink */
+[role="dialog"] [data-schema-swatch="true"],
+[role="dialog"] [data-schema-swatch="true"] * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border-color: var(--dg-accent-hover, #0369a1) !important;
   opacity: 1 !important;
 }
 
-html[data-theme-mode="light"] :is(.dg-theme-pill, button[aria-label*="Theme"], [class*="fixed"][class*="bottom-"] button) {
+/* 2. Register Student / Dossier modal: crisp inputs, tabs & action buttons */
+html[data-theme-mode="light"] [role="dialog"] :is(input, select, textarea) {
   background-color: #ffffff !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  border: 1.5px solid var(--dg-accent, #0f172a) !important;
-  opacity: 1 !important;
+  border-color: #94a3b8 !important;
 }
 
-html[data-theme-mode="light"] button:not([class*="bg-"]):not(.dg-theme-pill) {
-  background-color: #0f172a !important;
+html[data-theme-mode="light"] [role="dialog"] button[type="submit"],
+html[data-theme-mode="light"] [role="dialog"] .dg-btn-primary {
+  background-color: var(--dg-accent, #0d9488) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   opacity: 1 !important;
 }
 
-html[data-theme-mode="light"] :is(button[class*="bg-slate-8"], button[class*="bg-slate-9"], button[class*="bg-gray-8"], button[class*="bg-gray-9"], button[class*="bg-[#0f172a]"], button[class*="bg-[#111827]"]) {
-  background-color: #0f172a !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 1 !important;
-}
-
-html[data-theme-mode="light"] :is(button[class*="bg-cyan"], button[class*="bg-sky"], button[class*="bg-blue"], button[class*="bg-emerald"], button[class*="bg-rose"], button[class*="bg-red"], button[class*="bg-amber"]) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  opacity: 1 !important;
-}
-
-/* 4. Dark Mode: crisp white ink + visible schema accents */
-html[data-theme-mode="dark"] body,
-html[data-theme-mode="dark"] main,
-html[data-theme-mode="dark"] .dg-shell {
-  background-color: #070b14 !important;
-  color: #f8fafc !important;
-}
-html[data-theme-mode="dark"] :is(h1, h2, h3, h4, h5, h6, th, label, [data-faq-q="true"], .dg-faq-text) {
+/* 3. Dark Mode + Schema readability on tables & attendance panels */
+html[data-theme-mode="dark"] :is(table, thead, tbody, tr, th, td) {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
   opacity: 1 !important;
 }
-html[data-theme-mode="dark"] :is(p, li, td, .dg-faq-answer) {
-  color: #cbd5e1 !important;
-  -webkit-text-fill-color: #cbd5e1 !important;
-  opacity: 1 !important;
-}
-html[data-theme-mode="dark"] :is(.dg-card, .dg-pricing-card, article, section, [role="dialog"]) {
-  border-color: var(--dg-accent-border, #334155) !important;
-}
+
 html[data-theme-mode="dark"] :is(a[href*="blueprint"], .dg-btn-primary, button[type="submit"]) {
-  background-color: var(--dg-accent, #0284c7) !important;
+  background-color: var(--dg-accent, #0d9488) !important;
   color: var(--dg-accent-ink, #ffffff) !important;
   -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
+  opacity: 1 !important;
 }
