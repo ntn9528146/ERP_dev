@@ -1,5 +1,6 @@
 "use client";
 
+import { activateStaffCredentialsWithToken, verifyStaffPasswordLogin } from "../../lib/staffInviteTokens";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTenant } from '../../context/TenantContext';

@@ -1,5 +1,6 @@
 "use client";
 
+import { issueMandatoryStaffToken, readInviteTokens } from "../../lib/staffInviteTokens";
 import { canonicalSchoolKey } from "../../lib/schoolDirectorySync";
 import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import { FULL_SCHOOL_DEPARTMENTS, readUnifiedStaff, syncStaffWithApi, upsertUnifiedStaff } from "../../lib/schoolDirectorySync";
@@ -577,6 +578,7 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 
   // Only allow TeacherProfileWorkspace if actual session role is TEACHER/FACULTY (never Director/Principal/Admin/Developer)
 
+  // STAFF_INVITE_TOKEN_HOOK_V79
   return <StaffManagementDirectory />;
 }
 
@@ -590,6 +592,13 @@ function StaffManagementDirectory() {
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
   React.useEffect(() => {
     if (typeof window === "undefined") return;
+    const syncTokens = () => setIssuedOneTimeTokens(readInviteTokens().map((t) => ({ code: t.token, role: t.role, used: t.used, createdAt: t.createdAt })));
+    syncTokens();
+    window.addEventListener("devgyan-staff-tokens-updated", syncTokens);
+    return () => window.removeEventListener("devgyan-staff-tokens-updated", syncTokens);
+  }, []);
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
     const onSync = () => set__registryTick((n) => n + 1);
     window.addEventListener("devgyan-staff-registry-updated", onSync);
     window.addEventListener("storage", onSync);
@@ -599,7 +608,8 @@ function StaffManagementDirectory() {
     };
   }, []);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
-  const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; used: boolean; createdAt: string }>>([]);
+  const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string;
+  const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string } | null>(null); role: string; used: boolean; createdAt: string }>>([]);
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
   const [isClassTeacher, setIsClassTeacher] = useState<boolean>(false);
   const [classTeacherOf, setClassTeacherOf] = useState<string>(SCHOOL_CLASS_SECTIONS[0]);
