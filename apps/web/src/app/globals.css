@@ -264,29 +264,98 @@ html[data-theme-mode="light"] :is(button *, [role="button"] *, span[class*="roun
   -webkit-text-fill-color: currentColor !important;
 }
 
-/* devgyan-alert-contrast-v60 */
+/* devgyan-faculty-swatch-v61 */
 html[data-theme-mode="light"] :is(
-  [role="alert"],
-  div[class*="bg-rose-"],
-  div[class*="bg-red-"],
-  div[class*="border-rose-"],
-  div[class*="border-red-"]
-):not(button):not([role="button"]):not([data-schema-swatch="true"]) {
-  background: #d3d9d4 !important;
-  background-color: #d3d9d4 !important;
+  a[href*="cbse-studio"],
+  a[href*="student-management"],
+  a[href*="exam-controller"],
+  a[href*="blueprint-studio"]
+) {
+  background: #f6f2eb !important;
+  background-color: #f6f2eb !important;
   background-image: none !important;
-  border: 1.5px solid #212a31 !important;
+  border: 1px solid #748d92 !important;
   color: #212a31 !important;
   -webkit-text-fill-color: #212a31 !important;
   opacity: 1 !important;
 }
 
 html[data-theme-mode="light"] :is(
-  [role="alert"] *,
-  div[class*="bg-rose-"] *,
-  div[class*="bg-red-"] *
-):not(button):not([role="button"]):not([data-schema-swatch="true"]) {
+  a[href*="cbse-studio"],
+  a[href*="student-management"],
+  a[href*="exam-controller"],
+  a[href*="blueprint-studio"]
+) * {
   color: #212a31 !important;
   -webkit-text-fill-color: #212a31 !important;
   opacity: 1 !important;
+}
+
+/* Primary CTAs (+ Generate Paper, Blueprint Studio, submit) -> active schema / #124E66 */
+html[data-theme-mode="light"] :is(
+  a[href*="blueprint"],
+  button[class*="blueprint"],
+  .dg-btn-primary,
+  .dg-btn-login,
+  button[type="submit"],
+  a[class*="bg-sky-"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: var(--dg-accent-ink, #ffffff) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
+  border: 1px solid var(--dg-accent-hover, #2e3944) !important;
+  opacity: 1 !important;
+}
+
+/* Secondary / Dark buttons (Student Roster, Edit My Profile, Attendance Tab) -> #212A31 */
+html[data-theme-mode="light"] :is(
+  button[class*="bg-amber-"],
+  button[class*="bg-slate-"],
+  a[class*="bg-slate-"]
+):not([data-schema-swatch="true"]):not([type="submit"]):not(.dg-btn-primary) {
+  background: #212a31 !important;
+  background-color: #212a31 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+/* Muted / Export & Bulk Intake -> #748D92 */
+html[data-theme-mode="light"] :is(
+  button[class*="bg-indigo-"]
+):not([data-schema-swatch="true"]) {
+  background: #748d92 !important;
+  background-color: #748d92 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+/* Light neutral pills & badges -> #D3D9D4 */
+html[data-theme-mode="light"] :is(
+  span[class*="rounded"][class*="bg-"],
+  .dg-theme-pill
+):not([data-schema-swatch="true"]) {
+  background: #d3d9d4 !important;
+  background-color: #d3d9d4 !important;
+  background-image: none !important;
+  color: #212a31 !important;
+  -webkit-text-fill-color: #212a31 !important;
+  border: 1px solid #748d92 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] .dg-theme-pill {
+  border: 2px solid var(--dg-accent, #124e66) !important;
+}
+
+html[data-theme-mode="light"] :is(button *, [role="button"] *, span[class*="rounded"] *) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
 }
