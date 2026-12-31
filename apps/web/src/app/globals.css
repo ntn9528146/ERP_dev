@@ -14,66 +14,55 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-saas-light-v37 */
-html[data-theme-mode="light"] {
-  color-scheme: light;
-  --dg-bg: #f8fafc;
-  --dg-surface: #ffffff;
-  --dg-surface-subtle: #f1f5f9;
-  --dg-border: #cbd5e1;
-  --dg-ink: #0f172a;
-  --dg-ink-muted: #334155;
-}
-
-html[data-theme-mode="light"] body,
-html[data-theme-mode="light"] main,
-html[data-theme-mode="light"] .dg-shell {
-  background-color: var(--dg-bg) !important;
-  color: var(--dg-ink) !important;
-}
-
-/* Header & Top Nav in Light Mode */
-html[data-theme-mode="light"] :is(header, nav, .dg-topbar) {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #0f172a !important;
-}
-
-html[data-theme-mode="light"] :is(header a, header button, nav a, nav button):not([href*="blueprint"]):not(.dg-btn-primary):not(.dg-btn-login) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  opacity: 1 !important;
-}
-
-/* Workspace Cards, Sections & Tables in Light Mode */
+/* devgyan-schema-frames-v39 */
+/* 1. Remove dark outer frames & gradients in Light mode (student-management, cbse-studio, cockpit) */
 html[data-theme-mode="light"] :is(
-  section, article, form, table, thead, tbody, tr,
-  .dg-card, .dg-surface, .dg-pricing-card,
-  [class*="bg-[#02050e]"], [class*="bg-[#020617]"], [class*="bg-[#030712]"],
-  [class*="bg-[#060b16]"], [class*="bg-[#070b14]"], [class*="bg-[#0b1120]"],
-  [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-gray-900"], [class*="bg-gray-950"]
+  main > div,
+  section,
+  article,
+  .dg-card,
+  .dg-surface,
+  [class*="bg-[#02050e]"],
+  [class*="bg-[#020617]"],
+  [class*="bg-[#030712]"],
+  [class*="bg-[#060b16]"],
+  [class*="bg-[#070b14]"],
+  [class*="bg-[#090d16]"],
+  [class*="bg-[#0b1120]"],
+  [class*="bg-slate-900"],
+  [class*="bg-slate-950"],
+  [class*="bg-gray-900"],
+  [class*="bg-gray-950"]
 ):not([data-featured="true"]):not(.dg-card-featured):not([role="dialog"]) {
+  background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
   color: #0f172a !important;
-  border-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
 }
 
-/* Typography Contrast in Light Mode */
-html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, th, label):not([data-featured="true"] *):not([role="dialog"] button) {
+/* Force dark-black headings & labels on light surfaces */
+html[data-theme-mode="light"] :is(h1, h2, h3, h4, h5, h6, label, th):not([data-featured="true"] *):not([role="dialog"] button) {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
   opacity: 1 !important;
 }
 
-html[data-theme-mode="light"] :is(p, li, td):not([data-featured="true"] *):not([role="dialog"] button) {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
+html[data-theme-mode="light"] :is(p, td, li):not([data-featured="true"] *):not([role="dialog"] button) {
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
   opacity: 1 !important;
 }
 
-/* Blueprint Studio & Primary Accent Buttons */
-html[data-theme-mode] :is(a[href*="blueprint"], button[class*="blueprint"], .dg-btn-primary, .dg-btn-login) {
+/* 2. Color Schema works in BOTH Light & Dark modes */
+html[data-theme-mode] :is(
+  a[href*="blueprint"],
+  button[class*="blueprint"],
+  .dg-btn-primary,
+  .dg-btn-login,
+  button[type="submit"]
+) {
+  background: var(--dg-accent) !important;
   background-color: var(--dg-accent) !important;
   background-image: none !important;
   color: var(--dg-accent-ink) !important;
@@ -82,22 +71,38 @@ html[data-theme-mode] :is(a[href*="blueprint"], button[class*="blueprint"], .dg-
   opacity: 1 !important;
 }
 
-/* Clean Backdrop + Crisp Dialog in Light Mode */
-html[data-theme-mode="light"] .fixed.inset-0 {
-  background-color: rgba(15, 23, 42, 0.28) !important;
-  backdrop-filter: blur(3px) !important;
-}
-
-html[data-theme-mode="light"] [role="dialog"] {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-/* Floating Theme Pill */
 html[data-theme-mode="light"] :is(.dg-theme-pill, [class*="fixed"][class*="bottom-"] button) {
+  background: #ffffff !important;
   background-color: #ffffff !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  border: 1.5px solid var(--dg-accent) !important;
+  border: 2px solid var(--dg-accent) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] :is(.dg-theme-pill, [class*="fixed"][class*="bottom-"] button) {
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  border: 2px solid var(--dg-accent) !important;
+  opacity: 1 !important;
+}
+
+/* 3. Dark Mode schema visibility on cards, tabs & headers */
+html[data-theme-mode="dark"] body,
+html[data-theme-mode="dark"] main {
+  background: #070b14 !important;
+  background-color: #070b14 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme-mode="dark"] :is(.dg-card, section, article, [role="dialog"]) {
+  border-color: var(--dg-accent-hover) !important;
+}
+
+html[data-theme-mode="dark"] :is(h1, h2, h3, h4, th, label) {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  opacity: 1 !important;
 }
