@@ -620,7 +620,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
         designation: a.designation,
         dept: a.department,
         email: a.email,
-        phone: "",
+        phone: (a as any).phone || (a as any).contact || "N/A",
         workload: "20 Hrs/Wk",
         exp: "5 Yrs",
         status: a.status,

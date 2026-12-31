@@ -250,7 +250,34 @@ export default function AttendanceRegisterPanel({
       "Session_%",
       "Last_Updated_By",
     ];
-    const rows = filtered.map((e) => {
+    // ATTENDANCE_FULL_ROSTER_V65
+  const __fullFiltered = (() => {
+    const base = Array.isArray(filtered) ? filtered : [];
+    if (String(entityType || "").toLowerCase() !== "staff" || !Array.isArray(staffList) || staffList.length === 0) {
+      return base;
+    }
+    const map = new Map<string, any>();
+    for (const r of base as any[]) {
+      const k = String(r?.email || r?.id || "").toLowerCase();
+      if (k) map.set(k, r);
+    }
+    for (const st of staffList) {
+      const k = String(st?.email || st?.id || "").toLowerCase();
+      if (k && !map.has(k)) {
+        const clsTag = st?.classTeacherOf || st?.assignedClass || (st?.isClassTeacher ? "Class Teacher" : "");
+        map.set(k, {
+          id: st.id,
+          name: st.name,
+          role: [st.designation || "Faculty / Staff", clsTag ? `CT: ${clsTag}` : "", st.phone || ""].filter(Boolean).join(" • "),
+          department: st.dept || st.department || "General",
+          email: st.email || "",
+          schoolId: st.schoolId || schoolId,
+        });
+      }
+    }
+    return Array.from(map.values());
+  })();
+  const rows = __fullFiltered.map((e) => {
       const m = computeEntityStats(data, e.id, monthPrefix);
       const y = computeEntityStats(data, e.id);
       const rec = normalizeCell(data[selectedDate]?.[e.id]);
