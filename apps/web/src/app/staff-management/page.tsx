@@ -500,6 +500,19 @@ function canManageStaffOnboarding(user: { email?: string; name?: string; role?: 
   return LEADERSHIP_ROLES.has(role);
 }
 
+
+// DEPT_FILTER_WIRED_V70
+function __normDept(v?: string): string {
+  const raw = String(v || "").trim().toLowerCase();
+  if (!raw || raw === "all departments" || raw === "all") return "all";
+  if (raw.includes("science") && !raw.includes("computer")) return "science";
+  if (raw.includes("computer") || raw.includes("ai") || raw.includes("it")) return "cs_it";
+  if (raw.includes("chem")) return "chemistry";
+  if (raw.includes("math")) return "math";
+  if (raw.includes("admin")) return "administration";
+  return raw.replace(/\s+department$/i, "").trim();
+}
+
 export default function StaffManagementPage() {
   const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
 
@@ -878,8 +891,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
                 className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400 flex-1"
               />
               <select
-                value={selectedDept}
-                  onChange={(e) => setFormData({ ...formData, dept: e.target.value })}>
+                  onChange={(e) = value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)}> setFormData({ ...formData, dept: e.target.value })}>
                   <option value="All">All Departments</option>
                   <option value="Computer Science & AI">Computer Science & AI</option>
                   <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
