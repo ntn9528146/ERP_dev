@@ -791,7 +791,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
   const filteredStaff = mergedStaffList.filter((s) => {
     const matchesSchool = s.schoolId === targetSchoolId;
     const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || s.id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesDept = selectedDept === 'All' || s.dept.includes(selectedDept);
+    const matchesDept = __normDept(selectedDept) === "all" || __normDept(s.dept || (s as any).department || s.designation) === __normDept(selectedDept);
     return matchesSchool && matchesSearch && matchesDept;
   });
 
