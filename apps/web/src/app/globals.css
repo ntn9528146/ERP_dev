@@ -14,72 +14,114 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* devgyan-schema-everywhere-v44 */
+/* devgyan-black-mobile-v45 */
 :root,
 html[data-theme-schema="base"]   { --dg-accent: #0d9488; --dg-accent-hover: #0f766e; --dg-accent-soft: #ccfbf1; --dg-accent-ink: #ffffff; }
 html[data-theme-schema="red"]    { --dg-accent: #e11d48; --dg-accent-hover: #be123c; --dg-accent-soft: #ffe4e6; --dg-accent-ink: #ffffff; }
 html[data-theme-schema="blue"]   { --dg-accent: #2563eb; --dg-accent-hover: #1d4ed8; --dg-accent-soft: #dbeafe; --dg-accent-ink: #ffffff; }
-html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-ink: #0f172a; }
+html[data-theme-schema="yellow"] { --dg-accent: #d97706; --dg-accent-hover: #b45309; --dg-accent-soft: #fef3c7; --dg-accent-ink: #000000; }
 html[data-theme-schema="cyan"]   { --dg-accent: #0891b2; --dg-accent-hover: #0e7490; --dg-accent-soft: #cffafe; --dg-accent-ink: #ffffff; }
 html[data-theme-schema="violet"] { --dg-accent: #7c3aed; --dg-accent-hover: #6d28d9; --dg-accent-soft: #ede9fe; --dg-accent-ink: #ffffff; }
+
+/* 1. LIGHT MODE: White surfaces + PURE BLACK (#000000) typography everywhere (no gray text) */
+html[data-theme-mode="light"] {
+  color-scheme: light;
+  --dg-bg: #f8fafc;
+  --dg-surface: #ffffff;
+  --dg-border: #cbd5e1;
+  --dg-ink: #000000;
+}
 
 html[data-theme-mode="light"] body,
 html[data-theme-mode="light"] main {
   background: #f8fafc !important;
-  color: #0f172a !important;
+  color: #000000 !important;
 }
 
-/* Light mode cards & inputs */
 html[data-theme-mode="light"] :is(
-  section, article, form, .dg-card, .dg-surface,
+  header, nav, section, article, form, .dg-card, .dg-surface,
   div[class*="bg-[#0"], div[class*="bg-slate-9"], div[class*="bg-gray-9"],
   input, select, textarea
 ):not([data-featured="true"]):not([data-featured="true"] *):not([role="dialog"]) {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  color: #0f172a !important;
+  color: #000000 !important;
   border-color: #cbd5e1 !important;
 }
 
-/* Featured center pricing card: crisp accent-framed card in Light mode, dark in Dark mode */
+/* Remove ALL gray/slate/muted font colors on light backgrounds -> pure #000000 */
+html[data-theme-mode="light"] :is(
+  h1, h2, h3, h4, h5, h6,
+  p, span, li, label, th, td, a, small, strong, b, em, dt, dd, caption,
+  [class*="text-gray-"], [class*="text-slate-"], [class*="text-zinc-"], [class*="text-neutral-"], [class*="text-muted"]
+):not([data-featured="true"] *):not(button *):not(a[href*="blueprint"]):not(a[href*="blueprint"] *):not(.dg-btn-primary):not(.dg-btn-primary *):not(.dg-btn-login):not(.dg-btn-login *) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  opacity: 1 !important;
+}
+
+/* Input placeholders readable in Light Mode */
+html[data-theme-mode="light"] :is(input, textarea)::placeholder {
+  color: #333333 !important;
+  -webkit-text-fill-color: #333333 !important;
+  opacity: 1 !important;
+}
+
+/* Keep modals crisp white with black text in Light Mode */
+html[data-theme-mode="light"] [role="dialog"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #94a3b8 !important;
+}
+html[data-theme-mode="light"] [role="dialog"] :is(h1, h2, h3, h4, p, label, span, td, th):not(button *) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  opacity: 1 !important;
+}
+html[data-theme-mode="light"] .fixed.inset-0 {
+  background-color: rgba(15, 23, 42, 0.25) !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+/* Featured center pricing card */
 html[data-theme-mode="light"] [data-featured="true"] {
   background: #ffffff !important;
   background-image: linear-gradient(180deg, var(--dg-accent-soft) 0%, #ffffff 36%) !important;
   border: 2px solid var(--dg-accent) !important;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12) !important;
 }
 html[data-theme-mode="light"] [data-featured="true"] :is(h1, h2, h3, h4, p, li, span) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   opacity: 1 !important;
 }
 
+/* 2. DARK MODE */
+html[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --dg-bg: #070b14;
+  --dg-surface: #0f172a;
+  --dg-border: #1e293b;
+  --dg-ink: #f8fafc;
+}
+html[data-theme-mode="dark"] body,
+html[data-theme-mode="dark"] main {
+  background: #070b14 !important;
+  color: #f8fafc !important;
+}
 html[data-theme-mode="dark"] [data-featured="true"] {
   background: #0f172a !important;
-  background-image: none !important;
   border: 2px solid var(--dg-accent) !important;
 }
-html[data-theme-mode="dark"] [data-featured="true"] :is(h1, h2, h3, h4, p, li, span) {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  opacity: 1 !important;
-}
 
-/* Propagate active Color Schema across ALL primary CTAs, nav pills & badges */
+/* 3. SCHEMA ACCENTS (Blueprint Studio, primary CTAs, Theme pill) */
 html[data-theme-mode] :is(
   a[href*="blueprint"],
   button[class*="blueprint"],
   .dg-btn-primary,
   .dg-btn-login,
   [data-featured="true"] a,
-  [data-featured="true"] button,
-  button[class*="bg-cyan-"],
-  button[class*="bg-sky-"],
-  button[class*="bg-emerald-"],
-  button[class*="bg-teal-"],
-  a[class*="bg-cyan-"],
-  a[class*="bg-sky-"]
+  [data-featured="true"] button
 ) {
   background: var(--dg-accent) !important;
   background-color: var(--dg-accent) !important;
@@ -90,11 +132,10 @@ html[data-theme-mode] :is(
   opacity: 1 !important;
 }
 
-/* Floating Theme pill */
 html[data-theme-mode="light"] .dg-theme-pill {
   background: #ffffff !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   border: 2px solid var(--dg-accent) !important;
 }
 html[data-theme-mode="dark"] .dg-theme-pill {
@@ -102,4 +143,85 @@ html[data-theme-mode="dark"] .dg-theme-pill {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
   border: 2px solid var(--dg-accent) !important;
+}
+
+/* 4. GLOBAL MOBILE RESPONSIVENESS (<= 768px) */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  main, section, .dg-shell {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Header & Navbar wrap cleanly on phones */
+  header, nav {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+    padding: 0.625rem 0.75rem !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Stack 2/3/4 column grids into 1 clean column */
+  [class*="grid-cols-2"],
+  [class*="grid-cols-3"],
+  [class*="grid-cols-4"],
+  [class*="md:grid-cols-"],
+  [class*="lg:grid-cols-"] {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Horizontal scroll for wide ERP tables */
+  table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    white-space: nowrap !important;
+  }
+
+  /* Modals & dialogs fit comfortably on mobile screens */
+  [role="dialog"],
+  .fixed.inset-0 > div {
+    width: calc(100vw - 1.25rem) !important;
+    max-width: calc(100vw - 1.25rem) !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+    margin: 0.625rem !important;
+  }
+
+  /* Touch-friendly inputs & buttons (prevents mobile zoom on focus) */
+  input, select, textarea {
+    font-size: 16px !important;
+    min-height: 42px !important;
+    max-width: 100% !important;
+  }
+
+  button, a[role="button"], .dg-btn-primary, .dg-btn-login {
+    min-height: 40px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  /* Headings scale nicely on narrow screens */
+  h1 { font-size: 1.5rem !important; line-height: 1.25 !important; }
+  h2 { font-size: 1.25rem !important; line-height: 1.3 !important; }
+  h3 { font-size: 1.1rem !important; line-height: 1.35 !important; }
+
+  /* Keep floating Theme pill unobtrusive */
+  .dg-theme-pill {
+    bottom: 0.75rem !important;
+    right: 0.75rem !important;
+    padding: 0.4rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
 }
