@@ -131,3 +131,53 @@ div.fixed.inset-0 {
   background-color: rgba(2, 6, 23, 0.5) !important;
   backdrop-filter: blur(2px) !important;
 }
+
+/* devgyan-v32-global-ink */
+html[data-theme-mode="light"] {
+  --dg-text: #0f172a;
+  --dg-text-muted: #1e293b;
+  --dg-surface: #ffffff;
+  --dg-bg: #f8fafc;
+}
+
+/* Force dark black font on ALL non-featured light-mode text, dropdowns, headers, and panels */
+html[data-theme-mode="light"] :is(
+  h1, h2, h3, h4, h5, h6, p, span, li, td, th, label, a,
+  [role="menuitem"], [role="option"], [data-radix-collection-item]
+):not([data-featured="true"] *):not(.dg-card-featured *):not(button[class*="bg-red"] *):not(button[class*="bg-rose"] *):not(button[class*="bg-emerald"] *):not(button[class*="bg-green"] *):not(button[class*="bg-amber"] *):not(button[class*="bg-blue"] *):not(button[class*="bg-cyan"] *):not(.dg-btn-primary *):not(.dg-btn-login *) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+/* Blueprint Studio & schema-tinted header/nav buttons: solid high-contrast fill */
+html[data-theme-mode="light"] :is(a, button)[href*="blueprint"],
+html[data-theme-mode="light"] :is(a, button)[class*="blueprint"],
+html[data-theme-mode="light"] header a.dg-btn-primary,
+html[data-theme-mode="light"] header button.dg-btn-primary {
+  background-color: var(--dg-accent, #0284c7) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid var(--dg-accent-strong, #0369a1) !important;
+  opacity: 1 !important;
+}
+
+/* Attendance Register & bottom dark panels in Light Mode */
+html[data-theme-mode="light"] [class*="Attendance Register"],
+html[data-theme-mode="light"] section:has([class*="Attendance"]),
+html[data-theme-mode="light"] div:has(> div > h2[class*="Attendance"]),
+html[data-theme-mode="light"] div[class*="rounded-2xl"][class*="bg-"],
+html[data-theme-mode="light"] div[class*="rounded-3xl"][class*="bg-"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Dropdown menus / popovers in Light Mode */
+html[data-theme-mode="light"] :is([role="menu"], [data-radix-popper-content-wrapper] > div, .dropdown-menu) {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
