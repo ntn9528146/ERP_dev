@@ -7,7 +7,51 @@ import { useTenant } from '../../context/TenantContext';
 
 function EyeIcon({ open }: { open: boolean }) {
   if (open) {
-    return (
+    
+  // TOKEN_ACTIVATION_PANEL_V85
+  const [__inviteMode, set__inviteMode] = React.useState(false);
+  const [__inviteToken, set__inviteToken] = React.useState("");
+  const [__inviteId, set__inviteId] = React.useState("");
+  const [__inviteUsername, set__inviteUsername] = React.useState("");
+  const [__invitePassword, set__invitePassword] = React.useState("");
+  const [__inviteStatus, set__inviteStatus] = React.useState("");
+  const [__invitePrefill, set__invitePrefill] = React.useState<any>(null);
+
+  const handleLookupToken = () => {
+    const res = lookupInviteTokenForPrefill(__inviteToken);
+    if (!res.ok || !res.record) {
+      set__invitePrefill(null);
+      set__inviteStatus(res.reason || "Token invalid hai.");
+      return;
+    }
+    set__invitePrefill(res.record);
+    set__inviteId(res.record.email || res.record.staffId || "");
+    const suggestedUser = String(res.record.email || res.record.name || "")
+      .split("@")[0]
+      .replace(/[^a-z0-9._]/gi, "")
+      .toLowerCase();
+    if (!__inviteUsername && suggestedUser) set__inviteUsername(suggestedUser);
+    set__inviteStatus(`Verified: ${res.record.name} (${res.record.schoolName}) — details auto-filled.`);
+  };
+
+  const handleActivateToken = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = activateStaffCredentialsWithToken({
+      identifier: __inviteId || __invitePrefill?.email || "",
+      token: __inviteToken,
+      username: __inviteUsername,
+      password: __invitePassword,
+      expectedSchoolId: __invitePrefill?.schoolId,
+    });
+    if (!res.ok) {
+      set__inviteStatus(res.reason || "Activation failed.");
+      return;
+    }
+    set__inviteStatus("Credentials created! Token consumed. Ab normal username/password se login karein.");
+    set__inviteMode(false);
+  };
+
+  return (
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
         <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19" />
@@ -394,6 +438,77 @@ export default function LoginPage() {
                   <button type="submit" className="px-5 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 font-bold text-white shadow-lg">Verify & Auto-Sync Profile →</button>
                 </div>
               </form>
+      {/* TOKEN_ACTIVATION_PANEL_V85 */}
+      <div className="mt-4 rounded-xl border border-slate-700/60 bg-slate-900/60 p-4 text-xs space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="font-semibold text-white">First-Time Staff Activation (Secret Token)</div>
+            <div className="text-slate-400">Onboarding token daalein — aapki saved info auto-fill ho jayegi.</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => set__inviteMode((v) => !v)}
+            className="rounded-lg border border-slate-600 px-3 py-1.5 font-semibold text-slate-100 hover:bg-slate-800"
+          >
+            {__inviteMode ? "Hide" : "Activate Token"}
+          </button>
+        </div>
+
+        {__inviteMode ? (
+          <form onSubmit={handleActivateToken} className="space-y-2.5 pt-2 border-t border-slate-800">
+            <div className="flex gap-2">
+              <input
+                value={__inviteToken}
+                onChange={(e) => set__inviteToken(e.target.value)}
+                placeholder="DG-JAIS-TOK-XXXX-XXXX"
+                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white uppercase"
+              />
+              <button
+                type="button"
+                onClick={handleLookupToken}
+                className="rounded-lg bg-[#124e66] px-3 py-2 font-semibold text-white hover:opacity-95"
+              >
+                Verify & Prefill
+              </button>
+            </div>
+
+            {__invitePrefill ? (
+              <div className="rounded-lg border border-emerald-700/50 bg-emerald-950/30 p-2.5 text-[11px] text-emerald-200 space-y-1">
+                <div><strong>School:</strong> {__invitePrefill.schoolName} ({__invitePrefill.schoolId})</div>
+                <div><strong>Name:</strong> {__invitePrefill.draft?.name || __invitePrefill.name}</div>
+                <div><strong>Designation:</strong> {__invitePrefill.draft?.designation || __invitePrefill.role} • <strong>Dept:</strong> {__invitePrefill.draft?.department || "General"}</div>
+                <div><strong>Phone:</strong> {__invitePrefill.draft?.phone || "—"} • <strong>Email:</strong> {__invitePrefill.email}</div>
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                value={__inviteUsername}
+                onChange={(e) => set__inviteUsername(e.target.value)}
+                placeholder="Create Username"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              />
+              <input
+                type="password"
+                value={__invitePassword}
+                onChange={(e) => set__invitePassword(e.target.value)}
+                placeholder="Create Password (min 6 chars)"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-[#212a31] px-4 py-2 font-semibold text-white border border-slate-600 hover:bg-slate-800"
+            >
+              Save Username & Password (Consume Token)
+            </button>
+
+            {__inviteStatus ? <div className="text-amber-300">{__inviteStatus}</div> : null}
+          </form>
+        ) : null}
+      </div>
+
             </div>
           </div>
         )}
