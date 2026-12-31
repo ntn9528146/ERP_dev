@@ -600,6 +600,20 @@ const DEVGYAN_SEED_ACCOUNTS = [
 ];
 
 const [staffList, setStaffList] = useState<StaffMember[]>([
+
+  const mergedStaffList = (() => {
+    const schoolKey = String((typeof activeSchool !== "undefined" && (activeSchool?.id || activeSchool?.name)) || "dps-nainital").toLowerCase();
+    const seeded = typeof DEVGYAN_SEED_ACCOUNTS !== "undefined"
+      ? DEVGYAN_SEED_ACCOUNTS.filter((a) => a.schoolId.toLowerCase() === schoolKey).map((a) => ({
+          id: a.id, name: a.name, designation: a.designation, department: a.department,
+          email: a.email, workload: "20 Hrs/Wk", exp: "5 Yrs", status: a.status, schoolId: a.schoolId,
+        }))
+      : [];
+    const map = new Map<string, any>();
+    for (const item of seeded) map.set((item.email || item.id).toLowerCase(), item);
+    for (const item of staffList) map.set(((item as any).email || item.id).toLowerCase(), item);
+    return Array.from(map.values());
+  })();
     { id: 'DG-FAC-101', name: 'Dr. Rajesh Sharma', designation: 'Head of Department', dept: 'Computer Science & AI', email: 'rajesh.sharma@example.com', phone: '+91 98765 11001', workload: '18 Hrs/Wk', exp: '12 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
