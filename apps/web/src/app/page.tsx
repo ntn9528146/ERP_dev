@@ -399,7 +399,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. TECHNICAL INQUIRY & DEMO CAPTURE FORM */}
-      <section id="demo-form" className="py-20 px-6 bg-gradient-to-b from-[#030712] to-[#02050e] border-t border-gray-900">
+      <section id="demo-form" className="py-20 px-6 bg-gradient-to-b from-[#030712] to-[#02050e] border-t border-gray-900" data-consultation-band="true">
         <div className="max-w-3xl mx-auto p-8 rounded-3xl dg-card border border-slate-200 dark:border-slate-800 text-center space-y-6">
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold text-cyan-400 uppercase">Direct Solutions Desk</span>
