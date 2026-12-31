@@ -520,3 +520,66 @@ html[data-theme-mode="light"] textarea {
   -webkit-text-fill-color: #0f172a !important;
   border-color: #94a3b8 !important;
 }
+
+/* devgyan-login-staff-v30 */
+/* 1. /login portal card: crisp #FFFFFF surface + #0F172A ink in Light Mode */
+html[data-theme-mode="light"] main [class*="max-w-"][class*="rounded-"],
+html[data-theme-mode="light"] form[class*="rounded-"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme-mode="light"] main [class*="max-w-"][class*="rounded-"] h1,
+html[data-theme-mode="light"] main [class*="max-w-"][class*="rounded-"] h2,
+html[data-theme-mode="light"] main [class*="max-w-"][class*="rounded-"] h3,
+html[data-theme-mode="light"] main [class*="max-w-"][class*="rounded-"] label {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+/* Segmented tabs on /login (Credentials Login / Secret Code Token) */
+html[data-theme-mode="light"] [role="tablist"] button,
+html[data-theme-mode="light"] button[data-state="inactive"] {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] button[aria-pressed="true"],
+html[data-theme-mode="light"] button[data-state="active"] {
+  background-color: var(--dg-accent, #0284c7) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* 2. Staff Attendance Register panel in Light Mode */
+html[data-theme-mode="light"] [class*="rounded-3xl"],
+html[data-theme-mode="light"] [class*="rounded-2xl"] > h2,
+html[data-theme-mode="light"] [class*="rounded-2xl"] > h3,
+html[data-theme-mode="light"] [class*="rounded-2xl"] > p {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+/* 3. Buttons & pills readability lock in Light Mode */
+html[data-theme-mode="light"] button:not([class*="bg-"]):not(.dg-theme-pill) {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] button[class*="bg-white"],
+html[data-theme-mode="light"] button[class*="bg-slate-100"],
+html[data-theme-mode="light"] button[class*="bg-slate-200"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
