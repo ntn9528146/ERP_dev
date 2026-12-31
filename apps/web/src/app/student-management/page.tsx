@@ -115,6 +115,66 @@ function __readLocalStudents(targetSchool: string): any[] {
   return Array.from(map.values());
 }
 
+
+function __collectAllStudents(baseList: any[], apiList: any[], targetSchool: string): any[] {
+  void __localStudentTick;
+  const tKey = typeof __normSchoolStu === "function" ? __normSchoolStu(targetSchool) : String(targetSchool || "").toLowerCase();
+  const map = new Map<string, any>();
+
+  const addItem = (item: any) => {
+    if (!item || typeof item !== "object") return;
+    const rawSid = item.schoolId ?? item.tenantId ?? item.school ?? item.campusId ?? "";
+    const sid = typeof __normSchoolStu === "function" ? __normSchoolStu(rawSid) : String(rawSid || "").toLowerCase();
+    // Keep records belonging to Jai Arihant / target school or unscoped local entries
+    const isArihantMatch =
+      !sid ||
+      sid === tKey ||
+      (tKey.includes("arihant") && (sid.includes("arihant") || sid.includes("jai")));
+    if (!isArihantMatch) return;
+
+    const id = String(item.id || item.admissionNo || item.regNo || item.rollNo || item.email || item.name || "").trim();
+    if (!id) return;
+    const key = id.toLowerCase();
+    const prev = map.get(key) || {};
+    map.set(key, {
+      ...prev,
+      ...item,
+      id: item.id || item.admissionNo || item.regNo || prev.id || id,
+      name: item.name || item.studentName || item.fullName || prev.name || "Student",
+      className: item.className || item.class || item.grade || prev.className || "Class 10",
+      section: item.section || item.sec || prev.section || "A",
+      schoolId: item.schoolId || targetSchool || "jai-arihant-haldwani",
+    });
+  };
+
+  if (Array.isArray(baseList)) baseList.forEach(addItem);
+  if (Array.isArray(apiList)) apiList.forEach(addItem);
+
+  if (typeof window !== "undefined") {
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i) || "";
+        if (!/student|stu|erp|devgyan/i.test(k) || /staff|faculty|session|theme|token/i.test(k)) continue;
+        const raw = window.localStorage.getItem(k);
+        if (!raw || (!raw.trim().startsWith("[") && !raw.trim().startsWith("{"))) continue;
+        const parsed = JSON.parse(raw);
+        const arr = Array.isArray(parsed)
+          ? parsed
+          : Array.isArray(parsed?.students)
+            ? parsed.students
+            : Array.isArray(parsed?.records)
+              ? parsed.records
+              : Array.isArray(parsed?.items)
+                ? parsed.items
+                : [];
+        arr.forEach(addItem);
+      }
+    } catch {}
+  }
+
+  return Array.from(map.values());
+}
+
 export default function StudentManagementPage() {
 
   const [__dossierDocs, set__dossierDocs] = React.useState<{
