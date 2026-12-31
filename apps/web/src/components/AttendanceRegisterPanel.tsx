@@ -28,6 +28,7 @@ interface Props {
   entityType: AttendanceEntityType;
   title: string;
   entities: AttendanceEntity[];
+  staffList?: Array<any>;
 }
 
 const STATUS_BADGE: Record<AttendanceStatus, string> = {
@@ -39,7 +40,15 @@ const STATUS_BADGE: Record<AttendanceStatus, string> = {
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
-export default function AttendanceRegisterPanel(props: any) {
+export default function AttendanceRegisterPanel({
+  schoolId,
+  selectedClass,
+  classStudents,
+  entityType,
+  entities,
+  title,
+  staffList,
+}: Props) {
   const { currentUser } = useTenant();
 
   const actor: AuditActor | null = currentUser
