@@ -590,7 +590,16 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     currentUser?.role === 'DIRECTOR' ||
     currentUser?.role === 'COORDINATOR';
 
-  const [staffList, setStaffList] = useState<StaffMember[]>([
+  
+const DEVGYAN_SEED_ACCOUNTS = [
+  { id: "DG-ACC-DPS-1", name: "Virendra Joshi", designation: "PRINCIPAL", department: "Administration", email: "principal@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" },
+  { id: "DG-ACC-DPS-2", name: "Meenakshi Bisht", designation: "PRINCIPAL", department: "Science", email: "meenakshi@dpsnainital.edu", schoolId: "dps-nainital", status: "On Duty" },
+  { id: "DG-ACC-ARD-1", name: "Dr. R. K. Sharma", designation: "PRINCIPAL", department: "Administration", email: "principal@arden.edu", schoolId: "arden-haldwani", status: "On Duty" },
+  { id: "DG-ACC-ARD-2", name: "Alok Verma", designation: "Dept. Head", department: "Computer Science", email: "alok.cs@arden.edu", schoolId: "arden-haldwani", status: "On Duty" },
+  { id: "DG-ACC-JAI-1", name: "Pooja Pandey", designation: "DIRECTOR", department: "Management", email: "director@jaiarihant.edu", schoolId: "jai-arihant", status: "On Duty" },
+];
+
+const [staffList, setStaffList] = useState<StaffMember[]>([
     { id: 'DG-FAC-101', name: 'Dr. Rajesh Sharma', designation: 'Head of Department', dept: 'Computer Science & AI', email: 'rajesh.sharma@example.com', phone: '+91 98765 11001', workload: '18 Hrs/Wk', exp: '12 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-102', name: 'Pooja Bhatt', designation: 'Senior Faculty', dept: 'Mathematics & Computing', email: 'pooja.bhatt@example.com', phone: '+91 98765 11002', workload: '22 Hrs/Wk', exp: '8 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
     { id: 'DG-FAC-103', name: 'Manoj Joshi', designation: 'Technical Coordinator', dept: 'Robotics & Embedded Systems', email: 'manoj.j@example.com', phone: '+91 98765 11003', workload: '20 Hrs/Wk', exp: '6 Yrs', status: 'On Duty', schoolId: 'arden-haldwani' },
@@ -686,7 +695,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
   }, [targetSchoolId, activeSchool?.name]);
 
   // Strict School Isolation
-  const filteredStaff = staffList.filter((s) => {
+  const filteredStaff = mergedStaffList.filter((s) => {
     const matchesSchool = s.schoolId === targetSchoolId;
     const matchesSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || s.id.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDept = selectedDept === 'All' || s.dept.includes(selectedDept);
@@ -733,7 +742,7 @@ const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0
     }
 
     if (isEditing && editingId) {
-      setStaffList(staffList.map((s) => s.id === editingId ? { ...s, ...formData } : s));
+      setStaffList(mergedStaffList.map((s) => s.id === editingId ? { ...s, ...formData } : s));
     } else {
       const newStaff: StaffMember = {
         id: `DG-STF-${Math.floor(100 + Math.random() * 900)}`,
