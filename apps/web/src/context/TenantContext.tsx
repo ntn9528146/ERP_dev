@@ -242,10 +242,23 @@ const loginUser = (identifier: string, pass: string) => {
       const __pw = String(pass || "").trim();
       const __hit = __SEEDED_LOGIN_USERS.find((u) => u.email.toLowerCase() === __id && u.pass === __pw);
       if (__hit) {
+        const __sess = {
+          id: "SEED-" + __hit.email.split("@")[0].toUpperCase(),
+          name: __hit.name,
+          email: __hit.email,
+          role: __hit.role,
+          designation: __hit.role,
+          schoolId: __hit.schoolId,
+          schoolName: "Delhi Public School (Nainital)",
+        };
         try {
-          window.localStorage.setItem("devgyan_session", JSON.stringify(__hit));
+          setCurrentUser(__sess as any);
+          window.localStorage.setItem("devgyan_session", JSON.stringify(__sess));
+          window.localStorage.setItem("devgyan_user_session", JSON.stringify(__sess));
+          window.localStorage.setItem("devgyan_current_user", JSON.stringify(__sess));
+          window.dispatchEvent(new CustomEvent("devgyan-staff-registry-updated"));
         } catch {}
-        return { success: true };
+        return { success: true, user: __sess } as any;
       }
       return { success: false, message: "Invalid login credentials. Please check your ID and password." };
   };
