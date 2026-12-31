@@ -1,3 +1,14 @@
+
+// PRINCIPAL_TO_DIRECTOR_ROUTING_V1
+function resolveLeaveApproverDesk(applicantRole?: string, schoolName?: string) {
+  const r = String(applicantRole || "").trim().toUpperCase();
+  const campus = schoolName || "Selected Campus";
+  if (r === "PRINCIPAL" || r === "VICE_PRINCIPAL") {
+    return { desk: "DIRECTOR_DESK", label: `Director / Managing Director Desk (${campus})` };
+  }
+  return { desk: "PRINCIPAL_DESK", label: `Principal Desk (${campus})` };
+}
+
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";

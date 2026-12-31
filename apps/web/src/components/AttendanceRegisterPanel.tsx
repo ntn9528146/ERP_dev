@@ -39,12 +39,7 @@ const STATUS_BADGE: Record<AttendanceStatus, string> = {
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
-export default function AttendanceRegisterPanel({
-  schoolId,
-  entityType,
-  title,
-  entities,
-  selectedClass, classStudents }: Props) {
+export default function AttendanceRegisterPanel(props: any) {
   const { currentUser } = useTenant();
 
   const actor: AuditActor | null = currentUser
@@ -258,6 +253,7 @@ export default function AttendanceRegisterPanel({
   };
 
 
+  const __externalRoster = Array.isArray(props?.staffList) ? props.staffList : [];
   return (
     <div className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1120] p-5 text-slate-100 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
