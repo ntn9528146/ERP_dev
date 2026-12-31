@@ -402,3 +402,28 @@ html[data-theme-mode="dark"] :is(
   color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
 }
+
+/* devgyan-student-swatch-v75 */
+html[data-theme-mode="light"] :is(
+  a[href*="student-management"] + * button,
+  button[class*="bg-amber-"],
+  button[class*="bg-orange-"],
+  button[class*="bg-cyan-"],
+  button[class*="bg-sky-"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #2e3944 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] button.bg-slate-900,
+html[data-theme-mode="light"] button[class*="Holiday"] {
+  background: #212a31 !important;
+  background-color: #212a31 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}

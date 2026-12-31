@@ -47,6 +47,17 @@ interface FullStudent {
   feeStatus: string;
 }
 
+
+// STUDENT_SCHOOL_ALIAS_V75
+function __normStudentSchool(v?: string): string {
+  const raw = String(v || "").trim().toLowerCase();
+  if (!raw) return "";
+  if (raw.includes("arihant") || raw.includes("jai-arihant") || raw.includes("jai_arihant")) return "jai-arihant-haldwani";
+  if (raw.includes("dps") || raw.includes("nainital")) return "dps-nainital";
+  if (raw.includes("arden")) return "arden-haldwani";
+  return raw;
+}
+
 export default function StudentManagementPage() {
 
   const [__dossierDocs, set__dossierDocs] = React.useState<{
