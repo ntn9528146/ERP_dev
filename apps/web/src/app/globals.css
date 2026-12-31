@@ -73,12 +73,12 @@ html[data-theme-mode="light"] :is(
   button[class*="bg-emerald-"],
   button[class*="bg-blue-"]
 ):not([data-schema-swatch="true"]) {
-  background: var(--sw-teal) !important;
-  background-color: var(--sw-teal) !important;
+  background: var(--dg-accent) !important;
+  background-color: var(--dg-accent) !important;
   background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid var(--sw-slate) !important;
+  color: var(--dg-accent-ink) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink) !important;
+  border: 1px solid var(--dg-accent-hover) !important;
   opacity: 1 !important;
 }
 
