@@ -441,3 +441,82 @@ html[data-theme-mode="dark"] [data-faq-q="true"]:hover .dg-faq-text {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* devgyan-auth-light-v29 */
+/* 1. Light mode surfaces for cockpit, tables, panels, and modals */
+html[data-theme-mode="light"] [class*="bg-[#030712]"],
+html[data-theme-mode="light"] [class*="bg-[#020617]"],
+html[data-theme-mode="light"] [class*="bg-[#060b16]"],
+html[data-theme-mode="light"] [class*="bg-[#070b14]"],
+html[data-theme-mode="light"] [class*="bg-[#0b1120]"],
+html[data-theme-mode="light"] [class*="bg-slate-950"],
+html[data-theme-mode="light"] [class*="bg-gray-950"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] [class*="bg-slate-900"],
+html[data-theme-mode="light"] [class*="bg-gray-900"],
+html[data-theme-mode="light"] table,
+html[data-theme-mode="light"] thead,
+html[data-theme-mode="light"] tbody,
+html[data-theme-mode="light"] tr {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* 2. Readable text & muted labels inside Light mode cockpit/tables */
+html[data-theme-mode="light"] th,
+html[data-theme-mode="light"] td,
+html[data-theme-mode="light"] [class*="tracking-wider"],
+html[data-theme-mode="light"] [class*="uppercase"] {
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] main th,
+html[data-theme-mode="light"] main td {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+/* 3. Fix low-contrast / washed-out buttons & floating Theme pill in Light mode */
+html[data-theme-mode="light"] .dg-theme-pill,
+html[data-theme-mode="light"] button[aria-label*="Theme"],
+html[data-theme-mode="light"] [class*="fixed"][class*="bottom-"] button {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border: 1.5px solid var(--dg-accent, #0f172a) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="light"] button:disabled,
+html[data-theme-mode="light"] a[aria-disabled="true"] {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  opacity: 0.85 !important;
+}
+
+/* Keep solid colored action buttons crisp */
+html[data-theme-mode="light"] button[class*="bg-emerald"],
+html[data-theme-mode="light"] button[class*="bg-green"],
+html[data-theme-mode="light"] button[class*="bg-rose"],
+html[data-theme-mode="light"] button[class*="bg-red"],
+html[data-theme-mode="light"] button[class*="bg-amber"],
+html[data-theme-mode="light"] button[class*="bg-blue"],
+html[data-theme-mode="light"] button[class*="bg-cyan"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* 4. Form inputs & selects in modals (Light mode) */
+html[data-theme-mode="light"] input,
+html[data-theme-mode="light"] select,
+html[data-theme-mode="light"] textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
