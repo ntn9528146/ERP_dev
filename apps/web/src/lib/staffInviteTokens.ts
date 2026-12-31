@@ -1,3 +1,19 @@
+export interface StaffOnboardingDraft {
+  name: string;
+  email: string;
+  phone: string;
+  secondaryPhone?: string;
+  designation: string;
+  department: string;
+  workload?: string;
+  experience?: string;
+  status?: "On Duty" | "On Leave" | "Relieved";
+  isClassTeacher?: boolean;
+  classTeacherOf?: string;
+  schoolId: string;
+  schoolName: string;
+}
+
 export interface StaffInviteTokenRecord {
   token: string;
   schoolId: string;
@@ -12,10 +28,12 @@ export interface StaffInviteTokenRecord {
   usedAt?: string;
   username?: string;
   passwordHash?: string;
+  draft?: StaffOnboardingDraft;
 }
 
 const TOKEN_STORE_KEY = "devgyan_staff_invite_tokens_v1";
 const CRED_STORE_KEY = "devgyan_staff_credentials_v1";
+const ACTIVE_PREFILL_KEY = "devgyan_staff_activation_prefill_v1";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -45,7 +63,7 @@ function campusCode(schoolId: string, schoolName: string): string {
   if (key === "dps-nainital") return "DPSN";
   if (key === "arden-haldwani") return "ARDN";
   const cleaned = String(schoolName || schoolId).replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-  return (cleaned.slice(0, 4) || "CAMP");
+  return cleaned.slice(0, 4) || "CAMP";
 }
 
 export function readInviteTokens(schoolFilter?: string): StaffInviteTokenRecord[] {
@@ -76,6 +94,7 @@ export function issueMandatoryStaffToken(input: {
   name: string;
   role: string;
   createdBy: string;
+  draft?: Partial<StaffOnboardingDraft>;
 }): StaffInviteTokenRecord {
   const schoolId = normalizeCampusKey(input.schoolId || input.schoolName);
   const schoolName = String(input.schoolName || input.schoolId || "Active School").trim();
@@ -83,17 +102,34 @@ export function issueMandatoryStaffToken(input: {
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   const stamp = Date.now().toString(36).slice(-4).toUpperCase();
 
+  const draft: StaffOnboardingDraft = {
+    name: String(input.draft?.name || input.name || "").trim(),
+    email: String(input.draft?.email || input.email || "").trim().toLowerCase(),
+    phone: String(input.draft?.phone || "").trim(),
+    secondaryPhone: String(input.draft?.secondaryPhone || "").trim(),
+    designation: String(input.draft?.designation || input.role || "Teacher / Faculty").trim(),
+    department: String(input.draft?.department || "General").trim(),
+    workload: String(input.draft?.workload || "20 Hrs/Wk").trim(),
+    experience: String(input.draft?.experience || "2 Yrs").trim(),
+    status: input.draft?.status || "On Duty",
+    isClassTeacher: Boolean(input.draft?.isClassTeacher),
+    classTeacherOf: String(input.draft?.classTeacherOf || "").trim(),
+    schoolId,
+    schoolName,
+  };
+
   const record: StaffInviteTokenRecord = {
     token: `DG-${code}-TOK-${stamp}-${rand}`,
     schoolId,
     schoolName,
     staffId: String(input.staffId || "").trim(),
-    email: String(input.email || "").trim().toLowerCase(),
-    name: String(input.name || "").trim(),
+    email: draft.email,
+    name: draft.name,
     role: String(input.role || "TEACHER").trim().toUpperCase(),
     createdBy: String(input.createdBy || "Leadership").trim(),
     createdAt: new Date().toISOString(),
     used: false,
+    draft,
   };
 
   const existing = readInviteTokens().filter(
@@ -103,6 +139,31 @@ export function issueMandatoryStaffToken(input: {
   return record;
 }
 
+export function lookupInviteTokenForPrefill(
+  token: string,
+  expectedSchoolId?: string
+): { ok: boolean; reason?: string; record?: StaffInviteTokenRecord } {
+  const tokNorm = String(token || "").trim().toUpperCase();
+  if (!tokNorm) return { ok: false, reason: "Secret Token enter karein." };
+
+  const rows = readInviteTokens();
+  const match = rows.find((r) => r.token.toUpperCase() === tokNorm);
+  if (!match) return { ok: false, reason: "Yeh Secret Token records mein nahi mila." };
+  if (expectedSchoolId && normalizeCampusKey(match.schoolId) !== normalizeCampusKey(expectedSchoolId)) {
+    return { ok: false, reason: `Yeh token ${match.schoolName} ka hai, selected school ka nahi.` };
+  }
+  if (match.used) {
+    return { ok: false, reason: "Yeh token pehle hi activate ho chuka hai. Ab username/password se login karein." };
+  }
+
+  if (isBrowser()) {
+    try {
+      window.localStorage.setItem(ACTIVE_PREFILL_KEY, JSON.stringify(match));
+    } catch {}
+  }
+  return { ok: true, record: match };
+}
+
 export function verifyStaffInviteToken(
   identifier: string,
   token: string,
@@ -110,37 +171,40 @@ export function verifyStaffInviteToken(
 ): { ok: boolean; reason?: string; record?: StaffInviteTokenRecord } {
   const idNorm = String(identifier || "").trim().toLowerCase();
   const tokNorm = String(token || "").trim().toUpperCase();
-  if (!idNorm || !tokNorm) {
-    return { ok: false, reason: "Email/Staff ID aur Secret Token dono compulsory hain." };
+  if (!tokNorm) {
+    return { ok: false, reason: "Secret Token compulsory hai." };
   }
 
   const rows = readInviteTokens();
-  const match = rows.find(
-    (r) =>
-      r.token.toUpperCase() === tokNorm &&
-      (r.email.toLowerCase() === idNorm || r.staffId.toLowerCase() === idNorm)
-  );
-
+  const match = rows.find((r) => r.token.toUpperCase() === tokNorm);
   if (!match) {
-    return { ok: false, reason: "Invalid Secret Token ya Staff ID/Email match nahi hua." };
+    return { ok: false, reason: "Invalid Secret Token." };
+  }
+  if (idNorm && rEmailOrIdMismatch(match, idNorm)) {
+    return { ok: false, reason: "Email/Staff ID is token ke saath match nahi hua." };
   }
   if (expectedSchoolId && normalizeCampusKey(match.schoolId) !== normalizeCampusKey(expectedSchoolId)) {
-    return { ok: false, reason: `Yeh token ${match.schoolName} ke liye issued hai, selected school ke liye nahi.` };
+    return { ok: false, reason: `Yeh token ${match.schoolName} ke liye issued hai.` };
   }
   if (match.used) {
-    return { ok: false, reason: "Yeh Secret Token pehle hi use ho chuka hai. Ab username/password se login karein." };
+    return { ok: false, reason: "Yeh Secret Token pehle hi use ho chuka hai. Username/password se login karein." };
   }
   return { ok: true, record: match };
 }
 
+function rEmailOrIdMismatch(match: StaffInviteTokenRecord, idNorm: string): boolean {
+  return match.email.toLowerCase() !== idNorm && match.staffId.toLowerCase() !== idNorm;
+}
+
 export function activateStaffCredentialsWithToken(params: {
-  identifier: string;
+  identifier?: string;
   token: string;
   username: string;
   password: string;
   expectedSchoolId?: string;
+  profileOverrides?: Partial<StaffOnboardingDraft>;
 }): { ok: boolean; reason?: string; record?: StaffInviteTokenRecord } {
-  const check = verifyStaffInviteToken(params.identifier, params.token, params.expectedSchoolId);
+  const check = verifyStaffInviteToken(params.identifier || "", params.token, params.expectedSchoolId);
   if (!check.ok || !check.record) return check;
 
   const username = String(params.username || "").trim().toLowerCase();
@@ -153,8 +217,22 @@ export function activateStaffCredentialsWithToken(params: {
   let updatedRecord: StaffInviteTokenRecord | undefined;
   const nextRows = rows.map((r) => {
     if (r.token.toUpperCase() === params.token.trim().toUpperCase()) {
+      const mergedDraft: StaffOnboardingDraft = {
+        schoolId: r.schoolId,
+        schoolName: r.schoolName,
+        name: r.name,
+        email: r.email,
+        phone: "",
+        designation: r.role,
+        department: "General",
+        ...(r.draft || {}),
+        ...(params.profileOverrides || {}),
+      };
       updatedRecord = {
         ...r,
+        name: mergedDraft.name,
+        email: mergedDraft.email,
+        draft: mergedDraft,
         used: true,
         usedAt: new Date().toISOString(),
         username,
@@ -188,10 +266,22 @@ export function activateStaffCredentialsWithToken(params: {
         role: updatedRecord.role,
         schoolId: scopedSchool,
         schoolName: updatedRecord.schoolName,
+        draft: updatedRecord.draft,
         passwordHash: updatedRecord.passwordHash,
         updatedAt: new Date().toISOString(),
       });
       window.localStorage.setItem(CRED_STORE_KEY, JSON.stringify(filtered));
+      window.localStorage.setItem(
+        "devgyan_faculty_profile_v1",
+        JSON.stringify({
+          ...(updatedRecord.draft || {}),
+          username,
+          email: updatedRecord.email,
+          schoolId: scopedSchool,
+          campus: updatedRecord.schoolName,
+        })
+      );
+      window.localStorage.removeItem(ACTIVE_PREFILL_KEY);
     } catch {}
   }
 
@@ -212,6 +302,7 @@ export function verifyStaffPasswordLogin(
     role: string;
     schoolId: string;
     schoolName: string;
+    draft?: StaffOnboardingDraft;
   };
 } {
   if (!isBrowser()) return { ok: false };
@@ -249,6 +340,7 @@ export function verifyStaffPasswordLogin(
         role: found.role,
         schoolId: scopedSchool,
         schoolName: String(found.schoolName || scopedSchool),
+        draft: found.draft,
       },
     };
   } catch {

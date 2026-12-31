@@ -1,6 +1,6 @@
 "use client";
 
-import { issueMandatoryStaffToken, readInviteTokens } from "../../lib/staffInviteTokens";
+import { issueMandatoryStaffToken, lookupInviteTokenForPrefill, readInviteTokens } from "../../lib/staffInviteTokens";
 import { canonicalSchoolKey } from "../../lib/schoolDirectorySync";
 import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import { FULL_SCHOOL_DEPARTMENTS, readUnifiedStaff, syncStaffWithApi, upsertUnifiedStaff } from "../../lib/schoolDirectorySync";
@@ -603,6 +603,20 @@ function StaffManagementDirectory() {
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
   const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; schoolId?: string; used: boolean; createdAt: string }>>([]);
 const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string; schoolId: string; schoolName: string } | null>(null);
+  const generateOnboardingSecretToken = (draft: { name: string; email: string; phone: string; designation: string; department: string; workload?: string; experience?: string; status?: "On Duty" | "On Leave" | "Relieved"; isClassTeacher?: boolean; classTeacherOf?: string; staffId?: string }) => {
+    const issued = issueMandatoryStaffToken({
+      schoolId,
+      schoolName: activeSchool?.name || schoolId,
+      staffId: draft.staffId || `DG-STF-${Math.floor(100 + Math.random() * 900)}`,
+      email: draft.email,
+      name: draft.name,
+      role: tokenTargetRole,
+      createdBy: currentUser?.name || currentUser?.email || "Leadership",
+      draft: { ...draft, schoolId, schoolName: activeSchool?.name || schoolId },
+    });
+    setLastGeneratedInvite({ name: issued.name, email: issued.email, staffId: issued.staffId, token: issued.token, schoolId: issued.schoolId, schoolName: issued.schoolName });
+    return issued;
+  };
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
   const [isClassTeacher, setIsClassTeacher] = useState<boolean>(false);
   const [classTeacherOf, setClassTeacherOf] = useState<string>(SCHOOL_CLASS_SECTIONS[0]);
