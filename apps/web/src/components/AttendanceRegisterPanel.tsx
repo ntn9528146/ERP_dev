@@ -277,7 +277,14 @@ export default function AttendanceRegisterPanel({
     }
     return Array.from(map.values());
   })();
-  const rows = __fullFiltered.map((e) => {
+  // ATT_HYDRATE_CT_PHONE_V68
+  const rows = (__fullFiltered).map((e) => {
+    const __match = Array.isArray(staffList)
+      ? staffList.find((st: any) => String(st?.email || st?.id || "").toLowerCase() === String((e as any)?.email || (e as any)?.id || "").toLowerCase())
+      : null;
+    const __ct = (__match as any)?.classTeacherOf || (__match as any)?.assignedClass || ((__match as any)?.isClassTeacher ? "Class Teacher" : "");
+    const __ph = (__match as any)?.phone || (__match as any)?.primaryPhone || "";
+    const __meta = [__ct ? `CT: ${__ct}` : "", __ph && __ph !== "N/A" ? `Ph: ${__ph}` : ""].filter(Boolean).join(" • ");
       const m = computeEntityStats(data, e.id, monthPrefix);
       const y = computeEntityStats(data, e.id);
       const rec = normalizeCell(data[selectedDate]?.[e.id]);

@@ -608,6 +608,15 @@ const DEVGYAN_SEED_ACCOUNTS = [
   ]);
 
   const mergedStaffList: StaffMember[] = (() => {
+    // HYDRATE_MODAL_STAFF_FIELDS_V68
+    const __regRows: any[] = (() => {
+      try {
+        if (typeof window === "undefined") return [];
+        const raw = window.localStorage.getItem("devgyan_staff_registry_v1");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : Array.isArray(parsed?.records) ? parsed.records : [];
+      } catch { return []; }
+    })();
     const activeKey = String(schoolId || activeSchool?.id || activeSchool?.name || "dps-nainital").toLowerCase();
     const seeded: StaffMember[] = DEVGYAN_SEED_ACCOUNTS
       .filter((a) => {
@@ -632,6 +641,23 @@ const DEVGYAN_SEED_ACCOUNTS = [
       const sid = String(item.schoolId || "").toLowerCase();
       if (!sid || sid === activeKey || (activeKey.includes("jai-arihant") && sid.startsWith("jai-arihant"))) {
         map.set((item.email || item.id).toLowerCase(), item);
+      }
+    }
+    for (const r of __regRows) {
+      const k = String(r?.email || r?.id || r?.name || "").toLowerCase();
+      if (!k) continue;
+      const prev = map.get(k);
+      if (prev) {
+        map.set(k, {
+          ...prev,
+          name: r.name || prev.name,
+          designation: r.designation || prev.designation,
+          dept: r.department || r.dept || prev.dept,
+          phone: r.phone || r.primaryPhone || prev.phone,
+          secondaryPhone: r.secondaryPhone || (prev as any).secondaryPhone || "",
+          isClassTeacher: Boolean(r.isClassTeacher ?? (prev as any).isClassTeacher),
+          classTeacherOf: r.classTeacherOf || r.assignedClass || (prev as any).classTeacherOf || "",
+        } as any);
       }
     }
     return Array.from(map.values());
@@ -700,6 +726,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
         if (active && json?.success && Array.isArray(json.data) && json.data.length > 0) {
           setStaffList((prev) => {
             const map = new Map<string, StaffMember>();
+    try { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("devgyan-staff-registry-updated")); } catch {}
             for (const item of prev) map.set(item.id, item);
             for (const row of json.data) {
               map.set(row.id, {
