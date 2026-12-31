@@ -359,3 +359,46 @@ html[data-theme-mode="light"] :is(button *, [role="button"] *, span[class*="roun
   color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
 }
+
+/* devgyan-dark-schema-v62 */
+html[data-theme-mode="dark"] :is(
+  a[href*="blueprint"],
+  button[class*="blueprint"],
+  .dg-btn-primary,
+  .dg-btn-login,
+  button[type="submit"],
+  button[class*="bg-emerald-"],
+  button[class*="bg-sky-"],
+  button[class*="bg-cyan-"],
+  button[class*="bg-blue-"],
+  button[class*="bg-indigo-"],
+  button[class*="bg-rose-"],
+  button[class*="bg-red-"]
+):not([data-schema-swatch="true"]) {
+  background: var(--dg-accent, #124e66) !important;
+  background-color: var(--dg-accent, #124e66) !important;
+  background-image: none !important;
+  color: var(--dg-accent-ink, #ffffff) !important;
+  -webkit-text-fill-color: var(--dg-accent-ink, #ffffff) !important;
+  border: 1px solid var(--dg-accent-hover, #2e3944) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme-mode="dark"] :is(
+  [data-schema-active="true"],
+  .dg-theme-pill
+) {
+  border-color: var(--dg-accent, #e11d48) !important;
+  outline-color: var(--dg-accent, #e11d48) !important;
+}
+
+html[data-theme-mode="dark"] :is(
+  a[href*="blueprint"] *,
+  button[class*="blueprint"] *,
+  .dg-btn-primary *,
+  .dg-btn-login *,
+  button[type="submit"] *
+) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
