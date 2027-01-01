@@ -192,10 +192,10 @@ const __JAI_ARIHANT_FALLBACK_STUDENTS = [
 
 // STUDENT_DIRECT_HYDRATE_V89
 const __JAIS_DIRECT_ROSTER = [
-  { id: "JAIS-STU-101", admissionNo: "JAIS-2026-101", fullName: "Aarav Joshi", name: "Aarav Joshi", grade: "Class 10", className: "Class 10", section: "A", rollNo: "01", guardianPhone: "+91 98765 41001", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
-  { id: "JAIS-STU-102", admissionNo: "JAIS-2026-102", fullName: "Ananya Bisht", name: "Ananya Bisht", grade: "Class 10", className: "Class 10", section: "A", rollNo: "02", guardianPhone: "+91 98765 41002", feeStatus: "Due", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
-  { id: "JAIS-STU-103", admissionNo: "JAIS-2026-103", fullName: "Rohan Pandey", name: "Rohan Pandey", grade: "Class 9", className: "Class 9", section: "B", rollNo: "03", guardianPhone: "+91 98765 41003", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
-  { id: "JAIS-STU-104", admissionNo: "JAIS-2026-104", fullName: "Kavya Rawat", name: "Kavya Rawat", grade: "Class 12", className: "Class 12", section: "A", rollNo: "04", guardianPhone: "+91 98765 41004", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-101", studentCode: "DG-2026-101", admissionNo: "JAIS-2026-101", fullName: "Aarav Joshi", name: "Aarav Joshi", dateOfBirth: "2011-04-15", gender: "Male", bloodGroup: "B+", category: "General", grade: "Class 10", className: "Class 10", stream: "General", section: "A", rollNo: "01", enrolledSubjects: ["Core CBSE Subjects"], guardianPhone: "+91 98765 41001", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-102", studentCode: "DG-2026-102", admissionNo: "JAIS-2026-102", fullName: "Ananya Bisht", name: "Ananya Bisht", dateOfBirth: "2011-07-22", gender: "Female", bloodGroup: "B+", category: "General", grade: "Class 10", className: "Class 10", stream: "General", section: "A", rollNo: "02", enrolledSubjects: ["Core CBSE Subjects"], guardianPhone: "+91 98765 41002", feeStatus: "Due", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-103", studentCode: "DG-2026-103", admissionNo: "JAIS-2026-103", fullName: "Rohan Pandey", name: "Rohan Pandey", dateOfBirth: "2012-02-10", gender: "Male", bloodGroup: "O+", category: "General", grade: "Class 9", className: "Class 9", stream: "General", section: "B", rollNo: "03", enrolledSubjects: ["Core CBSE Subjects"], guardianPhone: "+91 98765 41003", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-104", studentCode: "DG-2026-104", admissionNo: "JAIS-2026-104", fullName: "Kavya Rawat", name: "Kavya Rawat", dateOfBirth: "2009-11-05", gender: "Female", bloodGroup: "A+", category: "General", grade: "Class 12", className: "Class 12", stream: "Science", section: "A", rollNo: "04", enrolledSubjects: ["Core CBSE Subjects"], guardianPhone: "+91 98765 41004", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
 ];
 
 
@@ -329,7 +329,7 @@ export default function StudentManagementPage() {
           window.localStorage.setItem(key, JSON.stringify(__JAIS_DIRECT_ROSTER));
         }
         if (typeof setStudents === "function") {
-          setStudents((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : seed));
+          setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : seed)) as any);
         }
       } catch {}
     };
@@ -347,7 +347,7 @@ export default function StudentManagementPage() {
         const raw = window.localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed) && parsed.length > 0 && typeof setStudents === "function") {
-          setStudents(parsed);
+          setStudents(parsed as any);
         }
       } catch {}
     };
@@ -423,8 +423,8 @@ export default function StudentManagementPage() {
         try {
           const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
           const parsed = raw ? JSON.parse(raw) : [];
-          if (Array.isArray(parsed) && parsed.length > 0) setStudents(parsed);
-          else if (key.includes("arihant") && typeof __JAIS_DIRECT_ROSTER !== "undefined") setStudents(__JAIS_DIRECT_ROSTER);
+          if (Array.isArray(parsed) && parsed.length > 0) setStudents(parsed as any);
+          else if (key.includes("arihant") && typeof __JAIS_DIRECT_ROSTER !== "undefined") setStudents((__JAIS_DIRECT_ROSTER as any) as any);
         } catch {}
         try {
           const cached = localStorage.getItem("devgyan_students_" + key);
