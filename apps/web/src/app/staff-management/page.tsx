@@ -607,12 +607,6 @@ function StaffManagementDirectory() {
   const [searchTerm, setSearchTerm] = useState('');
   const [__registryTick, set__registryTick] = useState(0); // STAFF_LIVE_SYNC_V69
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
-  // DG_AUTO_TOKEN_EFFECT_V113
-  React.useEffect(() => {
-    if (!staffSecretToken) {
-      setStaffSecretToken(generateSchoolStaffToken({ schoolId, schoolName: activeSchool?.name || schoolId, designation: tokenTargetRole }));
-    }
-  }, [schoolId, activeSchool?.name, tokenTargetRole, staffSecretToken]);
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const onSync = () => set__registryTick((n) => n + 1);
@@ -624,6 +618,13 @@ function StaffManagementDirectory() {
     };
   }, []);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
+
+  // DG_AUTO_TOKEN_EFFECT_V113
+  React.useEffect(() => {
+    if (!staffSecretToken) {
+      setStaffSecretToken(generateSchoolStaffToken({ schoolId, schoolName: activeSchool?.name || schoolId, designation: tokenTargetRole }));
+    }
+  }, [schoolId, activeSchool?.name, tokenTargetRole, staffSecretToken]);
   const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; schoolId?: string; used: boolean; createdAt: string }>>([]);
 const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string; schoolId: string; schoolName: string } | null>(null);
   const generateOnboardingSecretToken = (draft: { name: string; email: string; phone: string; designation: string; department: string; workload?: string; experience?: string; status?: "On Duty" | "On Leave" | "Relieved"; isClassTeacher?: boolean; classTeacherOf?: string; staffId?: string }) => {

@@ -493,17 +493,6 @@ export default function StudentManagementPage() {
   const [admissionDateTime, setAdmissionDateTime] = useState<string>(() => getLocalDateTimeValue());
 
   const [loading, setLoading] = useState(true);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const timer = window.setTimeout(() => {
-      const rows = __readSchoolStudentsSafe(currentSchoolName);
-      if (rows.length > 0 && typeof setStudents === "function") {
-        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : rows)) as any);
-      }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [currentSchoolName, loading]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGradeFilter, setSelectedGradeFilter] = useState('All');
 
@@ -558,6 +547,17 @@ export default function StudentManagementPage() {
       }
     } catch {}
   }, [currentSchoolName]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = window.setTimeout(() => {
+      const rows = __readSchoolStudentsSafe(currentSchoolName);
+      if (rows.length > 0 && typeof setStudents === "function") {
+        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : rows)) as any);
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [currentSchoolName, loading]);
 
   const fetchStudents = async () => {
     try {

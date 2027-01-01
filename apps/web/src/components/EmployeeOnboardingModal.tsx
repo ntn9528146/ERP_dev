@@ -15,7 +15,8 @@ interface Props {
   onCreated: (staff: any) => void;
 }
 
-export default function EmployeeOnboardingModal({ isOpen, schoolName, onClose, onCreated }: Props) {
+export default function EmployeeOnboardingModal({
+  const [staffSecretToken, setStaffSecretToken] = React.useState(""); isOpen, schoolName, onClose, onCreated }: Props) {
   const [tab, setTab] = useState<"role" | "docs">("role");
   const [fullName, setFullName] = useState("");
   const [designation, setDesignation] = useState("Teacher / Faculty");
