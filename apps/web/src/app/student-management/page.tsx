@@ -316,6 +316,23 @@ function __applyEditOverlay(rows: any[]): any[] {
   });
 }
 
+
+// STUDENT_JSON_BRIDGE_V98
+function __exportJaiArihantCache() {
+  if (typeof window === "undefined") return;
+  try {
+    const key = "devgyan_students_v1_jai-arihant-haldwani";
+    const raw = window.localStorage.getItem(key) || "[]";
+    const blob = new Blob([raw], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jai-arihant-students-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {}
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {
