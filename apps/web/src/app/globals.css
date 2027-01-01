@@ -486,3 +486,35 @@ html[data-theme-mode="light"] :is(
   -webkit-text-fill-color: #1e293b !important;
   border-color: #cbd5e1 !important;
 }
+
+/* DG_INSTANT_THEME_V108 */
+html[data-theme="dark"] body {
+  background-color: var(--dg-bg, #0b1120) !important;
+  color: var(--dg-text, #f8fafc) !important;
+}
+html[data-theme="light"] body {
+  background-color: var(--dg-bg, #f8fafc) !important;
+  color: var(--dg-text, #0f172a) !important;
+}
+html[data-color-schema] .bg-emerald-600,
+html[data-color-schema] .bg-teal-600,
+html[data-color-schema] .bg-amber-600,
+html[data-color-schema] .bg-orange-600 {
+  background-color: var(--dg-accent, #0f766e) !important;
+}
+html[data-color-schema] .hover\:bg-emerald-500:hover,
+html[data-color-schema] .hover\:bg-teal-500:hover {
+  background-color: var(--dg-accent-hover, #0d9488) !important;
+}
+html[data-color-schema] .border-emerald-500,
+html[data-color-schema] .ring-emerald-500 {
+  border-color: var(--dg-accent, #0f766e) !important;
+  --tw-ring-color: var(--dg-accent-ring, rgba(20,184,166,0.35)) !important;
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: var(--dg-surface, #111827) !important;
+  color: var(--dg-text, #f8fafc) !important;
+}
+

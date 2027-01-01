@@ -1,5 +1,24 @@
 [
   {
+    "id": "DG-STF-753",
+    "name": "jai",
+    "designation": "Teacher / Faculty",
+    "dept": "Computer Science & AI",
+    "email": "",
+    "phone": "12233333",
+    "workload": "20 Hrs/Wk",
+    "exp": "2 Yrs",
+    "status": "On Duty",
+    "schoolId": "jai-arihant-haldwani",
+    "tenantSchool": "Jai Arihant International School, Haldwani",
+    "staffCode": "DG-STF-215",
+    "schoolName": "Jai Arihant International School, Haldwani",
+    "grossSalary": 0,
+    "deductions": 0,
+    "payrollStatus": "Draft",
+    "updatedAt": "2026-12-31T17:42:42.058Z"
+  },
+  {
     "id": "DG-STF-372",
     "name": "Dinesh Arihnat",
     "designation": "Teacher / Faculty",

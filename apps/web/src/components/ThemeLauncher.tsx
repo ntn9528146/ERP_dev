@@ -1,3 +1,5 @@
+// DG_THEME_MODAL_HOOK_V108
+import { applyThemeInstant } from "../lib/themeController";
 "use client";
 
 import React, { useEffect, useState } from "react";

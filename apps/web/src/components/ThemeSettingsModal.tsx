@@ -1,3 +1,5 @@
+// DG_THEME_MODAL_HOOK_V108
+import { applyThemeInstant } from "../lib/themeController";
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -193,8 +195,7 @@ const updateMode = (mode: ThemeMode) => {
         <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
-            onClick={() => {
-              const def: ThemeConfig = { mode: "dark", schema: "base" };
+            onClick={(e) => { applyThemeInstant({ mode: "dark" }); }};
               setConfig(def);
               applyThemeToDom(def, schoolId);
             }}
