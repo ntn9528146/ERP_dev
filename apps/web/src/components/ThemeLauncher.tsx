@@ -1,3 +1,5 @@
+// DG_THEME_LAUNCHER_V110
+import { applyThemeInstant, readThemeState } from "../lib/themeController";
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -62,7 +64,7 @@ export default function ThemeLauncher() {
       <button
         id="devgyan-theme-btn"
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyThemeInstant(readThemeState()); (() => setOpen(true))(e); }}
         title="Theme Settings"
         style={{ borderColor: "var(--accent)" }}
         className="dg-theme-pill fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"

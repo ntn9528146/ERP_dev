@@ -446,17 +446,6 @@ export default function StudentManagementPage() {
     return () => window.removeEventListener("devgyan-students-updated", hydrate);
   }, []);
 
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const timer = window.setTimeout(() => {
-      const rows = __readSchoolStudentsSafe(currentSchoolName);
-      if (rows.length > 0 && typeof setStudents === "function") {
-        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : rows)) as any);
-      }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [currentSchoolName, loading]);
-
 
 
   // SCHOOL_LIVE_BUS_V99
@@ -504,6 +493,32 @@ export default function StudentManagementPage() {
   const [admissionDateTime, setAdmissionDateTime] = useState<string>(() => getLocalDateTimeValue());
 
   const [loading, setLoading] = useState(true);
+
+  // MOUNT_ROSTER_GUARD_V104
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const key = canonicalSchoolKey(currentSchoolName);
+      const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const base = Array.isArray(parsed) && parsed.length > 0 ? parsed : (typeof __JAIS_DIRECT_ROSTER !== "undefined" ? __JAIS_DIRECT_ROSTER : []);
+      const merged = typeof __applyEditOverlay === "function" ? __applyEditOverlay(base) : base;
+      if (Array.isArray(merged) && merged.length > 0 && typeof setStudents === "function") {
+        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : merged)) as any);
+      }
+    } catch {}
+  }, [currentSchoolName]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = window.setTimeout(() => {
+      const rows = __readSchoolStudentsSafe(currentSchoolName);
+      if (rows.length > 0 && typeof setStudents === "function") {
+        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : rows)) as any);
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [currentSchoolName, loading]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGradeFilter, setSelectedGradeFilter] = useState('All');
 
@@ -543,21 +558,6 @@ export default function StudentManagementPage() {
 
   const isSuperAdmin = currentUser?.role === 'DEVELOPER' || currentUser?.role === 'SUPER_ADMIN';
   const currentSchoolName = isSuperAdmin ? activeSchool.name : (currentUser?.schoolName || activeSchool.name);
-
-  // MOUNT_ROSTER_GUARD_V104
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const key = canonicalSchoolKey(currentSchoolName);
-      const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
-      const parsed = raw ? JSON.parse(raw) : [];
-      const base = Array.isArray(parsed) && parsed.length > 0 ? parsed : (typeof __JAIS_DIRECT_ROSTER !== "undefined" ? __JAIS_DIRECT_ROSTER : []);
-      const merged = typeof __applyEditOverlay === "function" ? __applyEditOverlay(base) : base;
-      if (Array.isArray(merged) && merged.length > 0 && typeof setStudents === "function") {
-        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : merged)) as any);
-      }
-    } catch {}
-  }, [currentSchoolName]);
 
   const fetchStudents = async () => {
     try {
