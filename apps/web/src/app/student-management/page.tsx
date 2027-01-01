@@ -265,6 +265,57 @@ function __persistDossierEverywhere(record: any, schoolKey = "jai-arihant-haldwa
   } catch {}
 }
 
+
+// STUDENT_EDIT_OVERLAY_V96
+const __EDIT_OVERLAY_KEY = "devgyan_student_edits_v1_jai-arihant-haldwani";
+
+function __readEditOverlay(): Record<string, any> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(__EDIT_OVERLAY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function __writeEditOverlay(record: any) {
+  if (typeof window === "undefined" || !record) return;
+  try {
+    const map = __readEditOverlay();
+    const keys = [record.id, record.admissionNo, record.studentCode].map((v) => String(v || "").trim()).filter(Boolean);
+    const entry = {
+      ...record,
+      name: record.fullName || record.name || "Student",
+      className: record.grade || record.className || "Class 10",
+      updatedAt: Date.now(),
+    };
+    for (const k of keys) map[k] = entry;
+    window.localStorage.setItem(__EDIT_OVERLAY_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function __applyEditOverlay(rows: any[]): any[] {
+  const map = __readEditOverlay();
+  const keys = Object.keys(map);
+  if (!Array.isArray(rows) || keys.length === 0) return Array.isArray(rows) ? rows : [];
+  return rows.map((r: any) => {
+    const hit =
+      (r?.id && map[String(r.id)]) ||
+      (r?.admissionNo && map[String(r.admissionNo)]) ||
+      (r?.studentCode && map[String(r.studentCode)]);
+    if (!hit) return r;
+    return {
+      ...r,
+      ...hit,
+      id: r.id || hit.id,
+      name: hit.fullName || hit.name || r.name,
+      className: hit.grade || hit.className || r.className,
+    };
+  });
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {
@@ -347,7 +398,7 @@ export default function StudentManagementPage() {
         const raw = window.localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed) && parsed.length > 0 && typeof setStudents === "function") {
-          setStudents(parsed as any);
+          setStudents(__applyEditOverlay(parsed) as any);
         }
       } catch {}
     };
@@ -417,13 +468,13 @@ export default function StudentManagementPage() {
       const res = await fetch(`/api/students?tenant=${encodeURIComponent(currentSchoolName)}&schoolId=${encodeURIComponent(canonicalSchoolKey(currentSchoolName))}`);
       const json = await res.json();
       if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        setStudents(json.data);
+        setStudents(__applyEditOverlay(json.data) as any);
       } else {
         const key = canonicalSchoolKey(currentSchoolName);
         try {
           const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
           const parsed = raw ? JSON.parse(raw) : [];
-          if (Array.isArray(parsed) && parsed.length > 0) setStudents(parsed as any);
+          if (Array.isArray(parsed) && parsed.length > 0) setStudents(__applyEditOverlay(parsed) as any);
           else if (key.includes("arihant") && typeof __JAIS_DIRECT_ROSTER !== "undefined") setStudents((__JAIS_DIRECT_ROSTER as any) as any);
         } catch {}
         try {
@@ -1174,7 +1225,8 @@ export default function StudentManagementPage() {
                         disabled={savingStudent}
                         className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors"
                       >
-                        {savingStudent ? 'Saving...' : isEditing ? 'Update Dossier' : 'Save Dossier'}
+                        {/* UPDATE_DOSSIER_DIRECT_V97 */}
+      {savingStudent ? 'Saving...' : isEditing ? 'Update Dossier' : 'Save Dossier'}
                       </button>
                       {formTab !== 'residence' && (
                         <button
