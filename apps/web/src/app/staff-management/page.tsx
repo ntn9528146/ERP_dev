@@ -1260,9 +1260,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
           set__registryTick((n) => n + 1);
         }}
       />
-    </div>
-    </ConfidentialGuard>
-      {/* DG_WIRE_EMPLOYEE_MODAL_V124 */}
+      {/* DG_WIRE_EMPLOYEE_MODAL_V127 */}
       <EmployeeOnboardingModal
         open={showEmployeeOnboardingModal}
         onClose={() => setShowEmployeeOnboardingModal(false)}
@@ -1279,5 +1277,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
           set__registryTick((n) => n + 1);
         }}
       />
+    </div>
+    </ConfidentialGuard>
   );
 }
