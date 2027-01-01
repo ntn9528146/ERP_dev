@@ -409,11 +409,13 @@ export default function StudentManagementPage() {
 
   // SCHOOL_LIVE_BUS_V99
   React.useEffect(() => {
+    // STUDENT_TENANT_SUB_V100
+    const sk = canonicalSchoolKey(currentSchoolName);
     return subscribeSchoolUpdates(() => {
       if (typeof fetchStudents === "function") {
         void fetchStudents();
       }
-    });
+    }, sk);
   }, []);
 
 

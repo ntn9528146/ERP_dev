@@ -190,10 +190,15 @@ export async function PATCH(request: Request) {
       const fullName = String(raw?.fullName || raw?.name || "").trim();
       if (!fullName && !admissionNo) continue;
 
+      // STRICT_TENANT_LOCK_V100: lookup scoped strictly to tenantSchool
+      const rowTenant = String(raw?.tenantSchool || tenantSchool).trim();
+      const existingById = raw?.id
+        ? await prisma.student.findUnique({ where: { id: String(raw.id) } }).catch(() => null)
+        : null;
       const existing =
-        (raw?.id ? await prisma.student.findUnique({ where: { id: String(raw.id) } }).catch(() => null) : null) ||
-        (admissionNo ? await prisma.student.findFirst({ where: { admissionNo } }) : null) ||
-        (studentCode ? await prisma.student.findFirst({ where: { studentCode } }) : null);
+        (existingById && String(existingById.tenantSchool || "").trim() === rowTenant ? existingById : null) ||
+        (admissionNo ? await prisma.student.findFirst({ where: { admissionNo, tenantSchool: rowTenant } }) : null) ||
+        (studentCode ? await prisma.student.findFirst({ where: { studentCode, tenantSchool: rowTenant } }) : null);
 
       const payload = {
         admissionNo: admissionNo || existing?.admissionNo || `JAIS-2026-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -229,7 +234,7 @@ export async function PATCH(request: Request) {
         transportMode: String(raw?.transportMode || existing?.transportMode || "School Bus Fleet"),
         busStopName: String(raw?.busStopName ?? existing?.busStopName ?? ""),
         feeStatus: String(raw?.feeStatus || existing?.feeStatus || "Due"),
-        tenantSchool: String(raw?.tenantSchool || existing?.tenantSchool || tenantSchool),
+        tenantSchool: existing ? existing.tenantSchool : rowTenant,
       };
 
       const row = existing

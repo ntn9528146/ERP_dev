@@ -31,12 +31,19 @@ export function broadcastSchoolUpdate(payload: {
   } catch {}
 }
 
-export function subscribeSchoolUpdates(onEvent: (detail: any) => void): () => void {
+// SCHOOL_BUS_TENANT_GUARD_V100
+export function subscribeSchoolUpdates(onEvent: (detail: any) => void, expectedSchoolKey?: string): () => void {
+  const norm = (v?: string) => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+  const isAllowed = (detail: any) => {
+    if (!expectedSchoolKey) return true;
+    const incoming = detail?.schoolKey || (typeof detail?.key === "string" ? detail.key.replace(/^devgyan_students_v1_/, "") : "");
+    return !incoming || norm(incoming) === norm(expectedSchoolKey);
+  };
   if (typeof window === "undefined") return () => {};
-  const onCustom = (e: Event) => onEvent((e as CustomEvent).detail || {});
+  const onCustom = (e: Event) => { const d = (e as CustomEvent).detail || {}; if (isAllowed(d)) onEvent(d); };
   const onStorage = (e: StorageEvent) => {
     if (e.key && e.key.startsWith("devgyan_students_v1_")) {
-      onEvent({ module: "students", key: e.key });
+      const d = { module: "students", key: e.key }; if (isAllowed(d)) onEvent(d);
     }
   };
   window.addEventListener("devgyan-students-updated", onCustom);
@@ -45,7 +52,7 @@ export function subscribeSchoolUpdates(onEvent: (detail: any) => void): () => vo
   let ch: BroadcastChannel | null = null;
   if (typeof BroadcastChannel !== "undefined") {
     ch = new BroadcastChannel(CHANNEL_NAME);
-    ch.onmessage = (ev) => onEvent(ev.data || {});
+    ch.onmessage = (ev) => { const d = ev.data || {}; if (isAllowed(d)) onEvent(d); };
   }
 
   return () => {
