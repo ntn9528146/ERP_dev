@@ -198,6 +198,35 @@ const __JAIS_DIRECT_ROSTER = [
   { id: "JAIS-STU-104", admissionNo: "JAIS-2026-104", fullName: "Kavya Rawat", name: "Kavya Rawat", grade: "Class 12", className: "Class 12", section: "A", rollNo: "04", guardianPhone: "+91 98765 41004", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
 ];
 
+
+// DOSSIER_LOCAL_MIRROR_V91
+function __mirrorStudentToLocalCache(record: any) {
+  if (typeof window === "undefined" || !record) return;
+  try {
+    const key = "devgyan_students_v1_jai-arihant-haldwani";
+    const raw = window.localStorage.getItem(key);
+    const list = raw ? JSON.parse(raw) : [];
+    const arr = Array.isArray(list) ? list : [];
+    const matchIdx = arr.findIndex(
+      (r: any) =>
+        (record.id && r?.id === record.id) ||
+        (record.admissionNo && r?.admissionNo === record.admissionNo)
+    );
+    const normalized = {
+      ...arr[matchIdx],
+      ...record,
+      name: record.fullName || record.name || arr[matchIdx]?.name || "Student",
+      className: record.grade || record.className || arr[matchIdx]?.className || "Class 10",
+      schoolId: "jai-arihant-haldwani",
+      tenantSchool: "Jai Arihant International School, Haldwani",
+    };
+    if (matchIdx >= 0) arr[matchIdx] = normalized;
+    else arr.unshift(normalized);
+    window.localStorage.setItem(key, JSON.stringify(arr));
+    window.dispatchEvent(new CustomEvent("devgyan-students-updated"));
+  } catch {}
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {

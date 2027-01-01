@@ -449,3 +449,25 @@ html[data-theme-mode="light"] button[class*="Holiday"]:not([data-schema-swatch="
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* devgyan-dossier-hover-v91 */
+html[data-theme-mode="light"] :is(
+  [role="dialog"] button:hover,
+  [role="dialog"] button:focus-visible,
+  div[class*="fixed"] button:hover,
+  div[class*="fixed"] button:focus-visible
+):not([data-schema-swatch="true"]) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme-mode="light"] :is(
+  [role="dialog"] [aria-selected="true"],
+  div[class*="fixed"] [data-selected="true"]
+):not([data-schema-swatch="true"]) {
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
