@@ -1,3 +1,5 @@
+// DG_STAFF_SECRET_TOKEN_V112
+import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../../lib/staffToken";
 "use client";
 
 import { issueMandatoryStaffToken, lookupInviteTokenForPrefill, readInviteTokens } from "../../lib/staffInviteTokens";
@@ -227,7 +229,8 @@ function FacultyWorkspaceScreen() {
       campus,
     };
     try {
-      window.localStorage.setItem("devgyan_faculty_profile_v1", JSON.stringify(payload));
+      window.(() => { try { const k = staffStoreKey(schoolId, schoolName); const cur = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(cur)) { cur.unshift({ secretToken: staffSecretToken, schoolId: normalizeSchoolId(schoolId, schoolName), canSelfUpdate: true, updatedAt: Date.now() }); localStorage.setItem(k, JSON.stringify(cur)); } } catch {} })();
+      localStorage.setItem("devgyan_faculty_profile_v1", JSON.stringify(payload));
       const existingSession = JSON.parse(window.localStorage.getItem("devgyan_session") || "{}");
       window.localStorage.setItem(
         "devgyan_session",

@@ -1,3 +1,5 @@
+// DG_STAFF_SECRET_TOKEN_V112
+import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../lib/staffToken";
 "use client";
 
 import React, { useState } from "react";
@@ -81,7 +83,8 @@ export default function EmployeeOnboardingModal({ isOpen, schoolName, onClose, o
         const key = `devgyan_staff_${schoolId}`;
         const prev = JSON.parse(localStorage.getItem(key) || "[]");
         const next = [saved, ...(Array.isArray(prev) ? prev.filter((x: any) => x.id !== saved.id) : [])];
-        localStorage.setItem(key, JSON.stringify(next));
+        (() => { try { const k = staffStoreKey(schoolId, schoolName); const cur = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(cur)) { cur.unshift({ secretToken: staffSecretToken, schoolId: normalizeSchoolId(schoolId, schoolName), canSelfUpdate: true, updatedAt: Date.now() }); localStorage.setItem(k, JSON.stringify(cur)); } } catch {} })();
+      localStorage.setItem(key, JSON.stringify(next));
         window.dispatchEvent(new CustomEvent("devgyan:staff-updated", { detail: { schoolId } }));
       } catch {}
       onCreated(saved);
