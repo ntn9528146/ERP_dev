@@ -29,26 +29,52 @@ function buildTenantWhere(tenantParam: string | null) {
 }
 
 export async function GET(request: Request) {
+  // SAFE_GET_STUDENTS_V101
   try {
     const { searchParams } = new URL(request.url);
-    const tenant = searchParams.get("tenant") || searchParams.get("schoolId");
-    const where = buildTenantWhere(tenant);
+    const tenantParam = String(searchParams.get("tenant") || searchParams.get("tenantSchool") || "").trim();
+    const schoolIdParam = String(searchParams.get("schoolId") || "").trim();
 
-    const students = await prisma.student.findMany({
-      where,
+    const rows = await prisma.student.findMany({
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ success: true, count: students.length, data: students });
-  } catch (error: any) {
+    const norm = (v: string) =>
+      String(v || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+    const targetKey = norm(schoolIdParam || tenantParam);
+    const filtered = targetKey
+      ? rows.filter((r: any) => {
+          const rk = norm(r?.tenantSchool || "");
+          return !rk || rk === targetKey || rk.includes(targetKey) || targetKey.includes(rk);
+        })
+      : rows;
+
+    return NextResponse.json({
+      success: true,
+      tenant: tenantParam || schoolIdParam || "all",
+      count: filtered.length,
+      data: filtered,
+    });
+  } catch (err: any) {
+    console.error("GET /api/students error:", err);
     return NextResponse.json(
-      { success: false, error: error?.message || "Failed to fetch students" },
+      {
+        success: false,
+        error: err?.message || "Database query failed on /api/students",
+        code: err?.code || "DB_ERROR",
+        data: [],
+      },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: Request) {
+  // SAFE_POST_TENANT_V101
   try {
     const body = await request.json();
     const studentCode = `DG-2026-${Math.floor(100 + Math.random() * 900)}`;
