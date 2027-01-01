@@ -29,23 +29,27 @@ function buildTenantWhere(tenantParam: string | null) {
 }
 
 export async function GET(request: Request) {
-  // SAFE_GET_STUDENTS_V101
+  // SAFE_GET_STUDENTS_V102
+  const { searchParams } = new URL(request.url);
+  const tenantParam = String(searchParams.get("tenant") || searchParams.get("tenantSchool") || "").trim();
+  const schoolIdParam = String(searchParams.get("schoolId") || "").trim();
+
+  const norm = (v: string) =>
+    String(v || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+  const targetKey = norm(schoolIdParam || tenantParam);
+
   try {
-    const { searchParams } = new URL(request.url);
-    const tenantParam = String(searchParams.get("tenant") || searchParams.get("tenantSchool") || "").trim();
-    const schoolIdParam = String(searchParams.get("schoolId") || "").trim();
+    let rows: any[] = [];
+    try {
+      rows = await prisma.student.findMany({ orderBy: { createdAt: "desc" } });
+    } catch {
+      rows = await prisma.student.findMany();
+    }
 
-    const rows = await prisma.student.findMany({
-      orderBy: { createdAt: "desc" },
-    });
-
-    const norm = (v: string) =>
-      String(v || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-
-    const targetKey = norm(schoolIdParam || tenantParam);
     const filtered = targetKey
       ? rows.filter((r: any) => {
           const rk = norm(r?.tenantSchool || "");
@@ -55,20 +59,24 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
+      dbConnected: true,
       tenant: tenantParam || schoolIdParam || "all",
       count: filtered.length,
       data: filtered,
     });
   } catch (err: any) {
-    console.error("GET /api/students error:", err);
+    console.error("GET /api/students DB error:", err);
     return NextResponse.json(
       {
         success: false,
+        dbConnected: false,
         error: err?.message || "Database query failed on /api/students",
         code: err?.code || "DB_ERROR",
+        tenant: tenantParam || schoolIdParam || "all",
+        count: 0,
         data: [],
       },
-      { status: 500 }
+      { status: 503 }
     );
   }
 }
