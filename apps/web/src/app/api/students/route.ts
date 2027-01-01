@@ -29,7 +29,7 @@ function buildTenantWhere(tenantParam: string | null) {
 }
 
 export async function GET(request: Request) {
-  // SAFE_GET_STUDENTS_V103
+  // SAFE_GET_STUDENTS_V104
   const { searchParams } = new URL(request.url);
   const tenantParam = String(searchParams.get("tenant") || searchParams.get("tenantSchool") || "").trim();
   const schoolIdParam = String(searchParams.get("schoolId") || "").trim();
@@ -76,47 +76,19 @@ export async function GET(request: Request) {
       data: filtered,
     });
   } catch (err: any) {
-    // Fallback to cloud snapshot files if Neon DB is temporarily 503/unreachable
-    try {
-      const fsMod = require("fs");
-      const pathMod = require("path");
-      const snapDir = pathMod.join(process.cwd(), ".dg_cloud_snapshots");
-      const snapshotRows: any[] = [];
-      if (fsMod.existsSync(snapDir)) {
-        for (const file of fsMod.readdirSync(snapDir)) {
-          if (!file.endsWith(".json")) continue;
-          const snap = JSON.parse(fsMod.readFileSync(pathMod.join(snapDir, file), "utf8"));
-          const entries = snap?.entries && typeof snap.entries === "object" ? snap.entries : {};
-          for (const [k, v] of Object.entries(entries)) {
-            if (!k.includes("student")) continue;
-            const parsed = typeof v === "string" ? JSON.parse(v) : v;
-            if (Array.isArray(parsed)) snapshotRows.push(...parsed);
-          }
-        }
-      }
-      const filteredSnap = applyFilters(snapshotRows);
-      return NextResponse.json({
-        success: true,
+    console.error("GET /api/students DB error:", err);
+    return NextResponse.json(
+      {
+        success: false,
         dbConnected: false,
-        fallback: "cloud_snapshot",
-        error: err?.message || "Database unavailable (503)",
+        error: err?.message || "Database query failed on /api/students",
         code: err?.code || "DB_503",
         tenant: allSchools ? "all" : tenantParam || schoolIdParam || "all",
-        count: filteredSnap.length,
-        data: filteredSnap,
-      });
-    } catch {
-      return NextResponse.json(
-        {
-          success: false,
-          dbConnected: false,
-          error: err?.message || "Database query failed on /api/students",
-          code: err?.code || "DB_503",
-          data: [],
-        },
-        { status: 503 }
-      );
-    }
+        count: 0,
+        data: [],
+      },
+      { status: 503 }
+    );
   }
 }
 

@@ -417,6 +417,22 @@ export default function StudentManagementPage() {
     return () => window.removeEventListener("devgyan-students-updated", hydrate);
   }, []);
 
+  // MOUNT_ROSTER_GUARD_V104
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const key = canonicalSchoolKey(currentSchoolName);
+      const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const base = Array.isArray(parsed) && parsed.length > 0 ? parsed : (typeof __JAIS_DIRECT_ROSTER !== "undefined" ? __JAIS_DIRECT_ROSTER : []);
+      const merged = typeof __applyEditOverlay === "function" ? __applyEditOverlay(base) : base;
+      if (Array.isArray(merged) && merged.length > 0 && typeof setStudents === "function") {
+        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : merged)) as any);
+      }
+    } catch {}
+  }, [currentSchoolName]);
+
+
   // SCHOOL_LIVE_BUS_V99
   React.useEffect(() => {
     // STUDENT_TENANT_SUB_V100
@@ -507,7 +523,8 @@ export default function StudentManagementPage() {
       setLoading(true);
       const res = await fetch(`/api/students?tenant=${encodeURIComponent(currentSchoolName)}&schoolId=${encodeURIComponent(canonicalSchoolKey(currentSchoolName))}`);
       const json = await res.json();
-      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+      // GUARD_EMPTY_API_V104
+        if (res.ok && json.success && Array.isArray(json.data) && json.data.length > 0) {
         setStudents(__applyEditOverlay(json.data) as any);
       } else {
         const key = canonicalSchoolKey(currentSchoolName);
