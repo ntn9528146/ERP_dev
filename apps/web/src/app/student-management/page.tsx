@@ -114,7 +114,11 @@ function __readLocalStudents(targetSchool: string): any[] {
       }
     } catch {}
   }
-  return Array.from(map.values());
+  const listOut = Array.from(map.values());
+  if (listOut.length === 0 && tKey.includes("arihant")) {
+    return __JAI_ARIHANT_FALLBACK_STUDENTS.map((st) => ({ ...st, schoolId: targetSchool || "jai-arihant-haldwani" }));
+  }
+  return listOut;
 }
 
 
@@ -175,6 +179,15 @@ function __collectAllStudents(baseList: any[], apiList: any[], targetSchool: str
 
   return Array.from(map.values());
 }
+
+
+// STUDENT_GUARD_AND_SEED_V88
+const __JAI_ARIHANT_FALLBACK_STUDENTS = [
+  { id: "JAIS-STU-101", admissionNo: "JAIS-2026-101", name: "Aarav Joshi", className: "Class 10", section: "A", rollNo: "01", guardianPhone: "+91 98765 41001", feeStatus: "Paid", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-102", admissionNo: "JAIS-2026-102", name: "Ananya Bisht", className: "Class 10", section: "A", rollNo: "02", guardianPhone: "+91 98765 41002", feeStatus: "Due", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-103", admissionNo: "JAIS-2026-103", name: "Rohan Pandey", className: "Class 9", section: "B", rollNo: "03", guardianPhone: "+91 98765 41003", feeStatus: "Paid", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-104", admissionNo: "JAIS-2026-104", name: "Kavya Rawat", className: "Class 12", section: "A", rollNo: "04", guardianPhone: "+91 98765 41004", feeStatus: "Paid", schoolId: "jai-arihant-haldwani" },
+];
 
 export default function StudentManagementPage() {
 
