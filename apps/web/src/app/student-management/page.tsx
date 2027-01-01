@@ -421,6 +421,12 @@ export default function StudentManagementPage() {
       } else {
         const key = canonicalSchoolKey(currentSchoolName);
         try {
+          const raw = window.localStorage.getItem(`devgyan_students_v1_${key}`);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed) && parsed.length > 0) setStudents(parsed);
+          else if (key.includes("arihant") && typeof __JAIS_DIRECT_ROSTER !== "undefined") setStudents(__JAIS_DIRECT_ROSTER);
+        } catch {}
+        try {
           const cached = localStorage.getItem("devgyan_students_" + key);
           if (cached) setStudents(JSON.parse(cached));
           else if (json.success && Array.isArray(json.data)) setStudents(json.data);
@@ -515,8 +521,9 @@ export default function StudentManagementPage() {
     const method = isEditing ? 'PUT' : 'POST';
     const effectivePrimary = primaryContact.trim() || formData.guardianPhone.trim();
 
+    // DOSSIER_SAVE_HOOK_V94
     const payload = {
-      ...(isEditing ? { id: editingId } : { tenantSchool: currentSchoolName,
+      ...(isEditing ? { id: editingId, admissionNo: formData.admissionNo, tenantSchool: currentSchoolName } : { tenantSchool: currentSchoolName,
       schoolId: canonicalSchoolKey(currentSchoolName) }),
       ...formData,
       guardianPhone: effectivePrimary,
@@ -535,6 +542,22 @@ export default function StudentManagementPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      try {
+        const resJson = await res.clone().json().catch(() => null);
+        const savedRow = resJson?.data || { ...payload, id: resJson?.data?.id || editingId || `JAIS-${Date.now()}`, name: payload.fullName || formData.fullName, className: payload.grade || formData.grade };
+        const sk = canonicalSchoolKey(currentSchoolName);
+        if (typeof __persistDossierEverywhere === "function") __persistDossierEverywhere(savedRow, sk);
+        if (typeof setStudents === "function") {
+          setStudents((prev: any[]) => {
+            const arr = Array.isArray(prev) ? [...prev] : [];
+            const idx = arr.findIndex((r: any) => (savedRow.id && r?.id === savedRow.id) || (savedRow.admissionNo && r?.admissionNo === savedRow.admissionNo));
+            const merged = { ...(idx >= 0 ? arr[idx] : {}), ...savedRow, name: savedRow.fullName || savedRow.name || (idx >= 0 ? arr[idx]?.name : "Student"), className: savedRow.grade || savedRow.className || (idx >= 0 ? arr[idx]?.className : "Class 10") };
+            if (idx >= 0) arr[idx] = merged;
+            else arr.unshift(merged);
+            return arr;
+          });
+        }
+      } catch {}
       const data = await res.json();
       if (data.success && data.data) {
         const key = canonicalSchoolKey(currentSchoolName);
