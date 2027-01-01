@@ -49,8 +49,8 @@ export function resolveStudentRecordAccess(params: {
     });
     if (match) {
       designation = String(match.designation || designation || role).trim();
-      department = String(match.dept || match.department || department).trim();
-      if (match.role) role = String(match.role).trim();
+      department = String((match as any).dept || match.department || department).trim();
+      if ((match as any).role) role = String((match as any).role).trim();
     }
   } catch {}
 
