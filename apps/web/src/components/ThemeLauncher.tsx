@@ -1,10 +1,9 @@
-// DG_THEME_LAUNCHER_V110
-import { applyThemeInstant, readThemeState } from "../lib/themeController";
 "use client";
 
 import React, { useEffect, useState } from "react";
 import ThemeSettingsModal from "@/components/ThemeSettingsModal";
 import { readStoredTheme, type ThemeConfig } from "@/lib/themeConfig";
+import { applyThemeInstant, readThemeState } from "../lib/themeController";
 
 export default function ThemeLauncher() {
   const [open, setOpen] = useState(false);
@@ -15,19 +14,7 @@ export default function ThemeLauncher() {
   useEffect(() => {
     const readSid = () => {
       try {
-        
-  useEffect(() => {
-    const onThemeChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ mode?: string; schema?: string }>).detail;
-      if (detail?.mode && detail?.schema) {
-        setTheme((prev) => ({ ...prev, mode: detail.mode as any, schema: detail.schema as any }));
-      }
-    };
-    window.addEventListener("devgyan-theme-change", onThemeChange);
-    return () => window.removeEventListener("devgyan-theme-change", onThemeChange);
-  }, []);
-
-  return (
+        return (
           localStorage.getItem("devgyan_active_school_id") ||
           localStorage.getItem("activeSchoolId") ||
           localStorage.getItem("schoolId") ||
@@ -39,19 +26,37 @@ export default function ThemeLauncher() {
     };
 
     setMounted(true);
+
     const refresh = () => {
       const sid = readSid();
       setSchoolId(sid);
       setTheme(readStoredTheme(sid));
     };
 
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode?: string; schema?: string }>).detail;
+      if (detail?.mode && detail?.schema) {
+        setTheme((prev) => ({
+          ...prev,
+          mode: detail.mode as ThemeConfig["mode"],
+          schema: detail.schema as ThemeConfig["schema"],
+        }));
+      } else {
+        refresh();
+      }
+    };
+
+    const onOpen = () => setOpen(true);
+
     refresh();
+    window.addEventListener("devgyan-theme-change", onThemeChange);
     window.addEventListener("devgyan:theme-changed", refresh);
     window.addEventListener("devgyan:school-changed", refresh);
     window.addEventListener("storage", refresh);
-    const onOpen = () => setOpen(true);
     window.addEventListener("devgyan:open-theme", onOpen);
+
     return () => {
+      window.removeEventListener("devgyan-theme-change", onThemeChange);
       window.removeEventListener("devgyan:theme-changed", refresh);
       window.removeEventListener("devgyan:school-changed", refresh);
       window.removeEventListener("storage", refresh);
@@ -64,7 +69,13 @@ export default function ThemeLauncher() {
       <button
         id="devgyan-theme-btn"
         type="button"
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); applyThemeInstant(readThemeState()); (() => setOpen(true))(e); }}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const current = readThemeState();
+          applyThemeInstant(current);
+          setOpen(true);
+        }}
         title="Theme Settings"
         style={{ borderColor: "var(--accent)" }}
         className="dg-theme-pill fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
