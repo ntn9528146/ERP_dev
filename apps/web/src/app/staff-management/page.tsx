@@ -1,5 +1,7 @@
 "use client";
 
+// DG_WIRE_EMPLOYEE_MODAL_V118
+import EmployeeOnboardingModal from "@/components/EmployeeOnboardingModal";
 // DG_DESIGNATION_RBAC_V115
 import { SCHOOL_DESIGNATIONS, buildDesignationToken, getDesignationSpec, normalizeSchoolScope } from "../../lib/schoolDesignationRbac";
 
@@ -602,6 +604,7 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 }
 
 function StaffManagementDirectory() {
+  const [showEmployeeOnboardingModal, setShowEmployeeOnboardingModal] = React.useState(false);
   const [selectedDesignation, setSelectedDesignation] = React.useState(SCHOOL_DESIGNATIONS[5].label);
   const [employeeUsername, setEmployeeUsername] = React.useState("");
   const [employeePassword, setEmployeePassword] = React.useState("");
@@ -1225,5 +1228,23 @@ const DEVGYAN_SEED_ACCOUNTS = [
       /></div>
     </div>
     </ConfidentialGuard>
+  
+      {/* DG_WIRE_EMPLOYEE_MODAL_V118 */}
+      <EmployeeOnboardingModal
+        open={showEmployeeOnboardingModal}
+        onClose={() => setShowEmployeeOnboardingModal(false)}
+        schoolId={schoolId}
+        schoolName={activeSchool?.name || "Jai Arihant International School, Haldwani"}
+        onSubmit={async (payload) => {
+          try {
+            await fetch("/api/staff", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+          } catch {}
+          set__registryTick((n) => n + 1);
+        }}
+      />
   );
 }
