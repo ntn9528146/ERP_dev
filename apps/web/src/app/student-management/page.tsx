@@ -1,6 +1,7 @@
 "use client";
 
 import { resolveStudentRecordAccess } from "../../lib/studentAccessGuard";
+import { subscribeSchoolUpdates, bulkUpsertStudentsDbFirst } from "../../lib/schoolLiveBus";
 import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import DossierUploadField, { UploadedDocItem } from "../../components/DossierUploadField";
 import AttendanceRegisterPanel from "@/components/AttendanceRegisterPanel";
@@ -405,6 +406,16 @@ export default function StudentManagementPage() {
     window.addEventListener("devgyan-students-updated", hydrate);
     return () => window.removeEventListener("devgyan-students-updated", hydrate);
   }, []);
+
+  // SCHOOL_LIVE_BUS_V99
+  React.useEffect(() => {
+    return subscribeSchoolUpdates(() => {
+      if (typeof fetchStudents === "function") {
+        void fetchStudents();
+      }
+    });
+  }, []);
+
 
   // DOSSIER_STATE_SYNC_V93
   React.useEffect(() => {

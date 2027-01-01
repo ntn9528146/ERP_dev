@@ -169,3 +169,82 @@ export async function PUT(request: Request) {
     );
   }
 }
+
+// BULK_UPSERT_V99
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const records = Array.isArray(body?.students) ? body.students : Array.isArray(body) ? body : [];
+    const tenantSchool = String(body?.tenantSchool || "Jai Arihant International School, Haldwani");
+
+    if (records.length === 0) {
+      return NextResponse.json({ success: false, error: "No student records provided for bulk sync." }, { status: 400 });
+    }
+
+    let upserted = 0;
+    const saved: any[] = [];
+
+    for (const raw of records.slice(0, 500)) {
+      const admissionNo = String(raw?.admissionNo || raw?.admission_no || "").trim();
+      const studentCode = String(raw?.studentCode || raw?.student_code || "").trim();
+      const fullName = String(raw?.fullName || raw?.name || "").trim();
+      if (!fullName && !admissionNo) continue;
+
+      const existing =
+        (raw?.id ? await prisma.student.findUnique({ where: { id: String(raw.id) } }).catch(() => null) : null) ||
+        (admissionNo ? await prisma.student.findFirst({ where: { admissionNo } }) : null) ||
+        (studentCode ? await prisma.student.findFirst({ where: { studentCode } }) : null);
+
+      const payload = {
+        admissionNo: admissionNo || existing?.admissionNo || `JAIS-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        studentCode: studentCode || existing?.studentCode || `DG-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        apaarId: raw?.apaarId ?? existing?.apaarId ?? null,
+        aadhaarNo: raw?.aadhaarNo ?? existing?.aadhaarNo ?? null,
+        fullName: fullName || existing?.fullName || "Student",
+        dateOfBirth: String(raw?.dateOfBirth || existing?.dateOfBirth || "2011-04-15"),
+        gender: String(raw?.gender || existing?.gender || "Male"),
+        bloodGroup: String(raw?.bloodGroup || existing?.bloodGroup || "B+"),
+        category: String(raw?.category || existing?.category || "General"),
+        grade: String(raw?.grade || raw?.className || existing?.grade || "Class 10"),
+        stream: String(raw?.stream || existing?.stream || "General"),
+        section: String(raw?.section || existing?.section || "A"),
+        rollNo: String(raw?.rollNo || existing?.rollNo || "01"),
+        enrolledSubjects: Array.isArray(raw?.enrolledSubjects)
+          ? raw.enrolledSubjects
+          : Array.isArray(existing?.enrolledSubjects)
+            ? existing.enrolledSubjects
+            : ["Core CBSE Subjects"],
+        fatherName: String(raw?.fatherName ?? existing?.fatherName ?? ""),
+        fatherOccupation: String(raw?.fatherOccupation ?? existing?.fatherOccupation ?? ""),
+        motherName: String(raw?.motherName ?? existing?.motherName ?? ""),
+        motherOccupation: String(raw?.motherOccupation ?? existing?.motherOccupation ?? ""),
+        guardianPhone: String(raw?.guardianPhone || raw?.phone || existing?.guardianPhone || ""),
+        guardianEmail: String(raw?.guardianEmail || raw?.email || existing?.guardianEmail || ""),
+        familyAnnualIncome: String(raw?.familyAnnualIncome ?? existing?.familyAnnualIncome ?? ""),
+        residentialAddress: String(raw?.residentialAddress ?? existing?.residentialAddress ?? ""),
+        city: String(raw?.city || existing?.city || "Haldwani"),
+        district: String(raw?.district || existing?.district || "Nainital"),
+        state: String(raw?.state || existing?.state || "Uttarakhand"),
+        pincode: String(raw?.pincode || existing?.pincode || "263139"),
+        transportMode: String(raw?.transportMode || existing?.transportMode || "School Bus Fleet"),
+        busStopName: String(raw?.busStopName ?? existing?.busStopName ?? ""),
+        feeStatus: String(raw?.feeStatus || existing?.feeStatus || "Due"),
+        tenantSchool: String(raw?.tenantSchool || existing?.tenantSchool || tenantSchool),
+      };
+
+      const row = existing
+        ? await prisma.student.update({ where: { id: existing.id }, data: payload })
+        : await prisma.student.create({ data: payload });
+
+      saved.push(row);
+      upserted += 1;
+    }
+
+    return NextResponse.json({ success: true, upserted, data: saved, persistedTo: "neon_postgresql" });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err?.message || "Bulk DB upsert failed" },
+      { status: 500 }
+    );
+  }
+}
