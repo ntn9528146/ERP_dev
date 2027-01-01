@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveStudentRecordAccess } from "../../lib/studentAccessGuard";
 import BulkAiIntakeModal from "../../components/BulkAiIntakeModal";
 import DossierUploadField, { UploadedDocItem } from "../../components/DossierUploadField";
 import AttendanceRegisterPanel from "@/components/AttendanceRegisterPanel";
