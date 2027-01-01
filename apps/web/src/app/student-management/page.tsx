@@ -248,6 +248,29 @@ export default function StudentManagementPage() {
   });
   const { activeSchool, currentUser } = useTenant();
   const [students, setStudents] = useState<FullStudent[]>([]);
+
+  // STUDENTS_STATE_HYDRATE_V90
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hydrate = () => {
+      try {
+        const key = "devgyan_students_v1_jai-arihant-haldwani";
+        const raw = window.localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const seed = Array.isArray(parsed) && parsed.length > 0 ? parsed : __JAIS_DIRECT_ROSTER;
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          window.localStorage.setItem(key, JSON.stringify(__JAIS_DIRECT_ROSTER));
+        }
+        if (typeof setStudents === "function") {
+          setStudents((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : seed));
+        }
+      } catch {}
+    };
+    hydrate();
+    window.addEventListener("devgyan-students-updated", hydrate);
+    return () => window.removeEventListener("devgyan-students-updated", hydrate);
+  }, []);
+
   const [showBulkAiIntake, setShowBulkAiIntake] = useState(false);
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
 
