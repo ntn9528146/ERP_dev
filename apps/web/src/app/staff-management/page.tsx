@@ -500,6 +500,23 @@ function FacultyWorkspaceScreen() {
 
       </div>
 <BulkAiIntakeModal open={showBulkAiIntake} onClose={() => setShowBulkAiIntake(false)} targetType="staff" schoolId={String(activeSchool?.id || activeSchool?.name || "default")} schoolName={String(activeSchool?.name || "Campus")} onCommitted={() => { window.location.reload(); }} />
+      {/* DG_WIRE_EMPLOYEE_MODAL_V120 */}
+      <EmployeeOnboardingModal
+        open={showEmployeeOnboardingModal}
+        onClose={() => setShowEmployeeOnboardingModal(false)}
+        schoolId={schoolId}
+        schoolName={activeSchool?.name || "Jai Arihant International School, Haldwani"}
+        onSubmit={async (payload) => {
+          try {
+            await fetch("/api/staff", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+          } catch {}
+          set__registryTick((n) => n + 1);
+        }}
+      />
     </div>
   );
 }
