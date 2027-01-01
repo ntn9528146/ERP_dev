@@ -72,20 +72,19 @@ export default function ThemeLauncher() {
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          const current = readThemeState();
-          applyThemeInstant(current);
+          applyThemeInstant(readThemeState());
           setOpen(true);
         }}
         title="Theme Settings"
-        style={{ borderColor: "var(--accent)" }}
-        className="dg-theme-pill fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+        style={{ borderColor: "var(--accent, #38bdf8)" }}
+        className="dg-theme-pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full border bg-slate-950/90 px-3.5 py-2 text-xs font-bold text-slate-100 shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
       >
         <span
-          style={{ backgroundColor: "var(--accent)" }}
+          style={{ backgroundColor: "var(--accent, #38bdf8)" }}
           className="h-3 w-3 rounded-full ring-2 ring-white/30"
         />
         <span>Theme</span>
-        <span suppressHydrationWarning className="hidden sm:inline text-[10px] font-mono uppercase opacity-75">
+        <span suppressHydrationWarning className="hidden font-mono text-[10px] uppercase opacity-80 sm:inline">
           {mounted ? `${theme.mode}/${theme.schema}` : "dark/base"}
         </span>
       </button>
