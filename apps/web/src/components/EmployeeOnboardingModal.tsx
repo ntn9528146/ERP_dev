@@ -1,3 +1,6 @@
+"use client";
+// DG_MODAL_DESIGNATION_TOKEN_V116
+import { SCHOOL_DESIGNATIONS, buildDesignationToken, getDesignationSpec, normalizeSchoolScope } from "../lib/schoolDesignationRbac";
 // DG_STAFF_SECRET_TOKEN_V112
 import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../lib/staffToken";
 "use client";
@@ -16,6 +19,20 @@ interface Props {
 }
 
 export default function EmployeeOnboardingModal({
+  const [selectedDesignation, setSelectedDesignation] = React.useState(SCHOOL_DESIGNATIONS[5].label);
+  const [staffSecretToken, setStaffSecretToken] = React.useState("");
+  const [tokenCopied, setTokenCopied] = React.useState(false);
+
+  // DG_MODAL_TOKEN_SYNC_V116
+  React.useEffect(() => {
+    const sid = normalizeSchoolScope((typeof schoolId !== "undefined" ? schoolId : "jai-arihant-haldwani"), (typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani"));
+    const built = buildDesignationToken({
+      schoolId: sid,
+      schoolName: typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani",
+      designation: selectedDesignation,
+    });
+    setStaffSecretToken((prev) => prev || built.token);
+  }, [selectedDesignation]);
  isOpen, schoolName, onClose, onCreated }: Props) {
   const [tab, setTab] = useState<"role" | "docs">("role");
   const [fullName, setFullName] = useState("");
@@ -127,7 +144,27 @@ export default function EmployeeOnboardingModal({
             </div>
             <div>
               <label className="block text-slate-300 mb-1">Designation *</label>
-              <input required value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+              <select
+    value={selectedDesignation}
+    onChange={(e) => {
+      const nextDes = e.target.value;
+      setSelectedDesignation(nextDes);
+      const built = buildDesignationToken({
+        schoolId: normalizeSchoolScope((typeof schoolId !== "undefined" ? schoolId : "jai-arihant-haldwani"), (typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani")),
+        schoolName: typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani",
+        designation: nextDes,
+      });
+      setStaffSecretToken(built.token);
+    }}
+    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900"
+  >
+    {SCHOOL_DESIGNATIONS.map((d) => (
+      <option key={d.code + "-" + d.label} value={d.label}>
+        {d.label} ({d.role})
+      </option>
+    ))}
+  </select>
+<input required value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
             </div>
             <div>
               <label className="block text-slate-300 mb-1">Phone Number *</label>
@@ -188,7 +225,45 @@ export default function EmployeeOnboardingModal({
 
           <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
             <button type="button" onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-slate-300">Cancel</button>
-            <button type="submit" disabled={saving} className="rounded-lg bg-cyan-500 px-4 py-2 font-bold text-slate-950">{saving ? "Saving..." : "Add Employee"}</button>
+            
+  {/* DG_MODAL_TOKEN_BOX_V116 */}
+  <div className="my-3 rounded-xl border border-amber-500/40 bg-amber-50/80 p-3 text-xs text-slate-900">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="font-semibold">Employee Secret Login Token (School-Scoped)</span>
+      <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+        {normalizeSchoolScope((typeof schoolId !== "undefined" ? schoolId : "jai-arihant-haldwani"), (typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani"))} • {getDesignationSpec(selectedDesignation).tier}
+      </span>
+    </div>
+    <div className="mt-2 flex items-center gap-2">
+      <input
+        type="text"
+        readOnly
+        value={staffSecretToken}
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-900"
+      />
+      <button
+        type="button"
+        onClick={() => {
+          const built = buildDesignationToken({
+            schoolId: normalizeSchoolScope((typeof schoolId !== "undefined" ? schoolId : "jai-arihant-haldwani"), (typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani")),
+            schoolName: typeof schoolName !== "undefined" ? schoolName : "Jai Arihant International School, Haldwani",
+            designation: selectedDesignation,
+          });
+          setStaffSecretToken(built.token);
+          setTokenCopied(true);
+          try { navigator.clipboard?.writeText(built.token); } catch {}
+        }}
+        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+      >
+        {tokenCopied ? "Copied & Rotated" : "Regenerate"}
+      </button>
+    </div>
+    <p className="mt-1 text-[11px] text-slate-600">
+      Authority: {getDesignationSpec(selectedDesignation).permissions.join(", ")} — Login ke baad employee apna username/password & profile khud update kar sakega.
+    </p>
+  </div>
+
+<button type="submit" disabled={saving} className="rounded-lg bg-cyan-500 px-4 py-2 font-bold text-slate-950">{saving ? "Saving..." : "Add Employee"}</button>
           </div>
         </form>
       </div>
