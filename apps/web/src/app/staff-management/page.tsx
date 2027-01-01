@@ -1,6 +1,7 @@
-// DG_STAFF_SECRET_TOKEN_V112
-import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../../lib/staffToken";
 "use client";
+
+import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../../lib/staffToken";
+// DG_STAFF_SECRET_TOKEN_V113
 
 import { issueMandatoryStaffToken, lookupInviteTokenForPrefill, readInviteTokens } from "../../lib/staffInviteTokens";
 import { canonicalSchoolKey } from "../../lib/schoolDirectorySync";
@@ -229,7 +230,19 @@ function FacultyWorkspaceScreen() {
       campus,
     };
     try {
-      window.(() => { try { const k = staffStoreKey(schoolId, schoolName); const cur = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(cur)) { cur.unshift({ secretToken: staffSecretToken, schoolId: normalizeSchoolId(schoolId, schoolName), canSelfUpdate: true, updatedAt: Date.now() }); localStorage.setItem(k, JSON.stringify(cur)); } } catch {} })();
+      try {
+        const k = staffStoreKey(activeSchool?.id, activeSchool?.name);
+        const cur = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(cur)) {
+          cur.unshift({
+            ...payload,
+            schoolId: normalizeSchoolId(activeSchool?.id, activeSchool?.name),
+            canSelfUpdate: true,
+            updatedAt: Date.now(),
+          });
+          localStorage.setItem(k, JSON.stringify(cur));
+        }
+      } catch {}
       localStorage.setItem("devgyan_faculty_profile_v1", JSON.stringify(payload));
       const existingSession = JSON.parse(window.localStorage.getItem("devgyan_session") || "{}");
       window.localStorage.setItem(
@@ -586,6 +599,7 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 }
 
 function StaffManagementDirectory() {
+  const [staffSecretToken, setStaffSecretToken] = React.useState("");
   const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
   const [mode, setMode] = React.useState<"FACULTY" | "ADMIN">("ADMIN");
   React.useEffect(() => { setMode(detectStaffWorkspaceMode()); }, []);
@@ -593,6 +607,12 @@ function StaffManagementDirectory() {
   const [searchTerm, setSearchTerm] = useState('');
   const [__registryTick, set__registryTick] = useState(0); // STAFF_LIVE_SYNC_V69
   const schoolId = canonicalSchoolKey(activeSchool?.name || activeSchool?.id);
+  // DG_AUTO_TOKEN_EFFECT_V113
+  React.useEffect(() => {
+    if (!staffSecretToken) {
+      setStaffSecretToken(generateSchoolStaffToken({ schoolId, schoolName: activeSchool?.name || schoolId, designation: tokenTargetRole }));
+    }
+  }, [schoolId, activeSchool?.name, tokenTargetRole, staffSecretToken]);
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const onSync = () => set__registryTick((n) => n + 1);
