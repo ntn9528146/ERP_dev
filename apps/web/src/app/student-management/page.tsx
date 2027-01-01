@@ -227,6 +227,44 @@ function __mirrorStudentToLocalCache(record: any) {
   } catch {}
 }
 
+
+// DOSSIER_SAVE_SYNC_V92
+function __persistDossierEverywhere(record: any, schoolKey = "jai-arihant-haldwani") {
+  if (typeof window === "undefined" || !record) return;
+  try {
+    const key = `devgyan_students_v1_${schoolKey}`;
+    const raw = window.localStorage.getItem(key);
+    const list = raw ? JSON.parse(raw) : [];
+    const arr = Array.isArray(list) ? [...list] : [];
+    const idx = arr.findIndex(
+      (r: any) =>
+        (record.id && r?.id === record.id) ||
+        (record.admissionNo && r?.admissionNo === record.admissionNo)
+    );
+    const merged = {
+      ...(idx >= 0 ? arr[idx] : {}),
+      ...record,
+      name: record.fullName || record.name || (idx >= 0 ? arr[idx]?.name : "Student"),
+      className: record.grade || record.className || (idx >= 0 ? arr[idx]?.className : "Class 10"),
+      schoolId: schoolKey,
+      tenantSchool: "Jai Arihant International School, Haldwani",
+    };
+    if (idx >= 0) arr[idx] = merged;
+    else arr.unshift(merged);
+    window.localStorage.setItem(key, JSON.stringify(arr));
+    window.dispatchEvent(new CustomEvent("devgyan-students-updated"));
+    void fetch("/api/cloud-sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tenant: schoolKey,
+        schoolName: "Jai Arihant International School, Haldwani",
+        entries: { [key]: JSON.stringify(arr) },
+      }),
+    }).catch(() => {});
+  } catch {}
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {

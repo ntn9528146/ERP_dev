@@ -471,3 +471,18 @@ html[data-theme-mode="light"] :is(
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* devgyan-table-header-v92 */
+html[data-theme-mode="light"] :is(
+  table thead,
+  table thead tr,
+  table thead th,
+  [role="table"] [role="rowgroup"]:first-child,
+  [role="table"] [role="columnheader"]
+) {
+  background-color: #f1f5f9 !important;
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}

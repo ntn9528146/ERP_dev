@@ -98,6 +98,7 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  // PUT_TRACE_V92
   try {
     const body = await request.json();
     const { id, ...updateData } = body;
@@ -160,7 +161,7 @@ export async function PUT(request: Request) {
             tenantSchool: dataPayload.tenantSchool || "Jai Arihant International School, Haldwani",
           },
         });
-    return NextResponse.json({ success: true, data: updated });
+    return NextResponse.json({ success: true, data: updated, persistedTo: existing ? "db_update" : "db_create" });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error?.message || "Failed to update student" },
