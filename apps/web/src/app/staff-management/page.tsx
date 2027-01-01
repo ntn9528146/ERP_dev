@@ -1,5 +1,8 @@
 "use client";
 
+// DG_DESIGNATION_RBAC_V115
+import { SCHOOL_DESIGNATIONS, buildDesignationToken, getDesignationSpec, normalizeSchoolScope } from "../../lib/schoolDesignationRbac";
+
 import { generateSchoolStaffToken, normalizeSchoolId, staffStoreKey } from "../../lib/staffToken";
 // DG_STAFF_SECRET_TOKEN_V113
 
@@ -599,6 +602,9 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 }
 
 function StaffManagementDirectory() {
+  const [selectedDesignation, setSelectedDesignation] = React.useState(SCHOOL_DESIGNATIONS[5].label);
+  const [employeeUsername, setEmployeeUsername] = React.useState("");
+  const [employeePassword, setEmployeePassword] = React.useState("");
   const [staffSecretToken, setStaffSecretToken] = React.useState("");
   const [showBulkAiIntake, setShowBulkAiIntake] = React.useState(false);
   const [mode, setMode] = React.useState<"FACULTY" | "ADMIN">("ADMIN");
@@ -619,12 +625,16 @@ function StaffManagementDirectory() {
   }, []);
     const [tokenTargetRole, setTokenTargetRole] = useState<(typeof ONBOARDABLE_POSTS)[number]>("TEACHER");
 
-  // DG_AUTO_TOKEN_EFFECT_V113
+  // DG_AUTO_TOKEN_EFFECT_V115
   React.useEffect(() => {
-    if (!staffSecretToken) {
-      setStaffSecretToken(generateSchoolStaffToken({ schoolId, schoolName: activeSchool?.name || schoolId, designation: tokenTargetRole }));
-    }
-  }, [schoolId, activeSchool?.name, tokenTargetRole, staffSecretToken]);
+    const built = buildDesignationToken({
+      schoolId,
+      schoolName: activeSchool?.name || schoolId,
+      designation: selectedDesignation,
+    });
+    setTokenTargetRole(built.spec.role as any);
+    setStaffSecretToken((prev) => prev || built.token);
+  }, [schoolId, activeSchool?.name, selectedDesignation]);
   const [issuedOneTimeTokens, setIssuedOneTimeTokens] = useState<Array<{ code: string; role: string; schoolId?: string; used: boolean; createdAt: string }>>([]);
 const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: string; email: string; staffId: string; token: string; schoolId: string; schoolName: string } | null>(null);
   const generateOnboardingSecretToken = (draft: { name: string; email: string; phone: string; designation: string; department: string; workload?: string; experience?: string; status?: "On Duty" | "On Leave" | "Relieved"; isClassTeacher?: boolean; classTeacherOf?: string; staffId?: string }) => {
