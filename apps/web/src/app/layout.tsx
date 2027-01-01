@@ -1,3 +1,4 @@
+import { attachThemeSyncListener } from "../lib/themeController";
 import './globals.css';
 import React from 'react';
 import { TenantProvider } from '../context/TenantContext';
@@ -23,6 +24,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (typeof window !== "undefined") { attachThemeSyncListener(); }
   return (
     <html lang="en" className="dark">
       <body className="bg-[#030712] text-white min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
