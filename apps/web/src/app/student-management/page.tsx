@@ -344,6 +344,35 @@ async function __fetchAllSchoolsByClass(classFilter: string) {
   return Array.isArray(json?.data) ? json.data : [];
 }
 
+
+// ROSTER_LOCK_V105
+function __readSchoolStudentsSafe(schoolName: string): any[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const key = typeof canonicalSchoolKey === "function" ? canonicalSchoolKey(schoolName) : "jai-arihant-haldwani";
+    const candidates = [
+      `devgyan_students_v1_${key}`,
+      "devgyan_students_v1_jai-arihant-haldwani",
+    ];
+    let rows: any[] = [];
+    for (const k of candidates) {
+      const raw = window.localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        rows = parsed;
+        break;
+      }
+    }
+    if (rows.length === 0 && typeof __JAIS_DIRECT_ROSTER !== "undefined" && String(key).includes("arihant")) {
+      rows = __JAIS_DIRECT_ROSTER;
+    }
+    return typeof __applyEditOverlay === "function" ? __applyEditOverlay(rows) : rows;
+  } catch {
+    return typeof __JAIS_DIRECT_ROSTER !== "undefined" ? __JAIS_DIRECT_ROSTER : [];
+  }
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {
@@ -431,6 +460,18 @@ export default function StudentManagementPage() {
       }
     } catch {}
   }, [currentSchoolName]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = window.setTimeout(() => {
+      const rows = __readSchoolStudentsSafe(currentSchoolName);
+      if (rows.length > 0 && typeof setStudents === "function") {
+        setStudents(((prev: any[]) => (Array.isArray(prev) && prev.length > 0 ? prev : rows)) as any);
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [currentSchoolName, loading]);
+
 
 
   // SCHOOL_LIVE_BUS_V99
@@ -543,6 +584,8 @@ export default function StudentManagementPage() {
         }
       }
     } catch (err) {
+        const fallbackRows = __readSchoolStudentsSafe(currentSchoolName);
+        if (fallbackRows.length > 0 && typeof setStudents === "function") setStudents(fallbackRows as any);
       console.error(err);
     } finally {
       setLoading(false);
