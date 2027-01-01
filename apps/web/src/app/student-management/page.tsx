@@ -189,7 +189,30 @@ const __JAI_ARIHANT_FALLBACK_STUDENTS = [
   { id: "JAIS-STU-104", admissionNo: "JAIS-2026-104", name: "Kavya Rawat", className: "Class 12", section: "A", rollNo: "04", guardianPhone: "+91 98765 41004", feeStatus: "Paid", schoolId: "jai-arihant-haldwani" },
 ];
 
+
+// STUDENT_DIRECT_HYDRATE_V89
+const __JAIS_DIRECT_ROSTER = [
+  { id: "JAIS-STU-101", admissionNo: "JAIS-2026-101", fullName: "Aarav Joshi", name: "Aarav Joshi", grade: "Class 10", className: "Class 10", section: "A", rollNo: "01", guardianPhone: "+91 98765 41001", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-102", admissionNo: "JAIS-2026-102", fullName: "Ananya Bisht", name: "Ananya Bisht", grade: "Class 10", className: "Class 10", section: "A", rollNo: "02", guardianPhone: "+91 98765 41002", feeStatus: "Due", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-103", admissionNo: "JAIS-2026-103", fullName: "Rohan Pandey", name: "Rohan Pandey", grade: "Class 9", className: "Class 9", section: "B", rollNo: "03", guardianPhone: "+91 98765 41003", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+  { id: "JAIS-STU-104", admissionNo: "JAIS-2026-104", fullName: "Kavya Rawat", name: "Kavya Rawat", grade: "Class 12", className: "Class 12", section: "A", rollNo: "04", guardianPhone: "+91 98765 41004", feeStatus: "Paid", tenantSchool: "Jai Arihant International School, Haldwani", schoolId: "jai-arihant-haldwani" },
+];
+
 export default function StudentManagementPage() {
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const key = "devgyan_students_v1_jai-arihant-haldwani";
+      const cur = window.localStorage.getItem(key);
+      const parsed = cur ? JSON.parse(cur) : [];
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        window.localStorage.setItem(key, JSON.stringify(__JAIS_DIRECT_ROSTER));
+        window.dispatchEvent(new CustomEvent("devgyan-students-updated"));
+      }
+    } catch {}
+  }, []);
+
 
   const [__dossierDocs, set__dossierDocs] = React.useState<{
     studentPhoto: UploadedDocItem | null;
@@ -535,7 +558,7 @@ export default function StudentManagementPage() {
                 {filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-gray-500 font-mono">
-                      No student records found under this class scope.
+                      No student records found under this class scope. (Verify /api/students?tenant=jai-arihant-haldwani)
                     </td>
                   </tr>
                 ) : (
