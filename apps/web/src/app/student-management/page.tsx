@@ -334,6 +334,16 @@ function __exportJaiArihantCache() {
   } catch {}
 }
 
+
+// ALL_SCHOOLS_CLASS_VIEW_V103
+async function __fetchAllSchoolsByClass(classFilter: string) {
+  const q = new URLSearchParams({ allSchools: "1" });
+  if (classFilter && classFilter !== "all") q.set("grade", classFilter);
+  const res = await fetch(`/api/students?${q.toString()}`, { cache: "no-store" });
+  const json = await res.json().catch(() => ({}));
+  return Array.isArray(json?.data) ? json.data : [];
+}
+
 export default function StudentManagementPage() {
 
   React.useEffect(() => {

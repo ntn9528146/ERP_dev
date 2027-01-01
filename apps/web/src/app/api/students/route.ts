@@ -29,10 +29,12 @@ function buildTenantWhere(tenantParam: string | null) {
 }
 
 export async function GET(request: Request) {
-  // SAFE_GET_STUDENTS_V102
+  // SAFE_GET_STUDENTS_V103
   const { searchParams } = new URL(request.url);
   const tenantParam = String(searchParams.get("tenant") || searchParams.get("tenantSchool") || "").trim();
   const schoolIdParam = String(searchParams.get("schoolId") || "").trim();
+  const gradeParam = String(searchParams.get("grade") || searchParams.get("className") || "").trim().toLowerCase();
+  const allSchools = searchParams.get("allSchools") === "1" || tenantParam.toLowerCase() === "all";
 
   const norm = (v: string) =>
     String(v || "")
@@ -40,7 +42,22 @@ export async function GET(request: Request) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
-  const targetKey = norm(schoolIdParam || tenantParam);
+  const targetKey = allSchools ? "" : norm(schoolIdParam || tenantParam);
+
+  const applyFilters = (rows: any[]) =>
+    rows.filter((r: any) => {
+      const tenantOk =
+        !targetKey ||
+        (() => {
+          const rk = norm(r?.tenantSchool || r?.schoolId || "");
+          return !rk || rk === targetKey || rk.includes(targetKey) || targetKey.includes(rk);
+        })();
+      const gradeOk =
+        !gradeParam ||
+        gradeParam === "all" ||
+        String(r?.grade || r?.className || "").toLowerCase().includes(gradeParam);
+      return tenantOk && gradeOk;
+    });
 
   try {
     let rows: any[] = [];
@@ -50,34 +67,56 @@ export async function GET(request: Request) {
       rows = await prisma.student.findMany();
     }
 
-    const filtered = targetKey
-      ? rows.filter((r: any) => {
-          const rk = norm(r?.tenantSchool || "");
-          return !rk || rk === targetKey || rk.includes(targetKey) || targetKey.includes(rk);
-        })
-      : rows;
-
+    const filtered = applyFilters(rows);
     return NextResponse.json({
       success: true,
       dbConnected: true,
-      tenant: tenantParam || schoolIdParam || "all",
+      tenant: allSchools ? "all" : tenantParam || schoolIdParam || "all",
       count: filtered.length,
       data: filtered,
     });
   } catch (err: any) {
-    console.error("GET /api/students DB error:", err);
-    return NextResponse.json(
-      {
-        success: false,
+    // Fallback to cloud snapshot files if Neon DB is temporarily 503/unreachable
+    try {
+      const fsMod = require("fs");
+      const pathMod = require("path");
+      const snapDir = pathMod.join(process.cwd(), ".dg_cloud_snapshots");
+      const snapshotRows: any[] = [];
+      if (fsMod.existsSync(snapDir)) {
+        for (const file of fsMod.readdirSync(snapDir)) {
+          if (!file.endsWith(".json")) continue;
+          const snap = JSON.parse(fsMod.readFileSync(pathMod.join(snapDir, file), "utf8"));
+          const entries = snap?.entries && typeof snap.entries === "object" ? snap.entries : {};
+          for (const [k, v] of Object.entries(entries)) {
+            if (!k.includes("student")) continue;
+            const parsed = typeof v === "string" ? JSON.parse(v) : v;
+            if (Array.isArray(parsed)) snapshotRows.push(...parsed);
+          }
+        }
+      }
+      const filteredSnap = applyFilters(snapshotRows);
+      return NextResponse.json({
+        success: true,
         dbConnected: false,
-        error: err?.message || "Database query failed on /api/students",
-        code: err?.code || "DB_ERROR",
-        tenant: tenantParam || schoolIdParam || "all",
-        count: 0,
-        data: [],
-      },
-      { status: 503 }
-    );
+        fallback: "cloud_snapshot",
+        error: err?.message || "Database unavailable (503)",
+        code: err?.code || "DB_503",
+        tenant: allSchools ? "all" : tenantParam || schoolIdParam || "all",
+        count: filteredSnap.length,
+        data: filteredSnap,
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          dbConnected: false,
+          error: err?.message || "Database query failed on /api/students",
+          code: err?.code || "DB_503",
+          data: [],
+        },
+        { status: 503 }
+      );
+    }
   }
 }
 
