@@ -1,5 +1,30 @@
 "use client";
 
+// DG_COMPULSORY_TOKEN_SETUP_V148
+type VerifiedTokenInvite = {
+  token: string;
+  role?: string;
+  schoolId?: string;
+  schoolName?: string;
+  staffId?: string;
+  name?: string;
+  email?: string;
+  designation?: string;
+  department?: string;
+  draft?: Record<string, any>;
+};
+
+function persistActivatedEmployeeSession(user: Record<string, any>, remember: boolean) {
+  if (typeof window === "undefined") return;
+  const payload = JSON.stringify({ ...user, authenticatedAt: Date.now() });
+  window.localStorage.setItem("devgyan_session", payload);
+  window.localStorage.setItem("devgyan_user", payload);
+  window.localStorage.setItem("erp_user", payload);
+  if (remember) {
+    window.localStorage.setItem("devgyan_remember_user", payload);
+  }
+}
+
 import { activateStaffCredentialsWithToken, lookupInviteTokenForPrefill, verifyStaffPasswordLogin } from "../../lib/staffInviteTokens";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -589,5 +614,146 @@ export default function LoginPage() {
         </div>
       )}
     </div>
+  );
+}
+
+
+// DG_COMPULSORY_TOKEN_SETUP_V148
+function CompulsoryTokenSignupCard({
+  invite,
+  rememberDevice,
+  onCompleted,
+  onCancel,
+}: {
+  invite: VerifiedTokenInvite;
+  rememberDevice: boolean;
+  onCompleted: () => void;
+  onCancel: () => void;
+}) {
+  const draft = invite.draft || {};
+  const [username, setUsername] = React.useState(
+    String(draft.username || invite.email?.split("@")[0] || "").replace(/[^a-zA-Z0-9._-]/g, "").toLowerCase()
+  );
+  const [password, setPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [errorMsg, setErrorMsg] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
+
+  const handleActivate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    if (username.trim().length < 3) {
+      setErrorMsg("Username kam se kam 3 characters ka hona compulsory hai.");
+      return;
+    }
+    if (password.length < 6) {
+      setErrorMsg("Password kam se kam 6 characters ka hona compulsory hai.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMsg("Password aur Confirm Password match nahi kar rahe.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/staff/token-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ACTIVATE_CREDENTIALS",
+          token: invite.token,
+          username: username.trim(),
+          password,
+          profile: {
+            ...draft,
+            name: invite.name || draft.name || username.trim(),
+            email: invite.email || draft.email || "",
+            designation: invite.designation || draft.designation || "Teacher / Faculty",
+            department: invite.department || draft.department || "Computer Science & AI",
+            schoolId: invite.schoolId || "jai-arihant-haldwani",
+            schoolName: invite.schoolName || "Jai Arihant International School, Haldwani",
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        setErrorMsg(data?.error || "Credential activation failed.");
+        setSubmitting(false);
+        return;
+      }
+      persistActivatedEmployeeSession(data.user || { ...invite, username: username.trim() }, rememberDevice);
+      onCompleted();
+    } catch {
+      setErrorMsg("Network error while saving username & password.");
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleActivate} className="mt-4 rounded-xl border border-slate-300 bg-white p-4 space-y-3 text-left">
+      <div className="text-xs font-bold text-slate-900">
+        Complete First-Time Employee Profile Setup (Mandatory)
+      </div>
+      <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700 space-y-0.5">
+        <div><span className="font-semibold">Name:</span> {invite.name || draft.name || "Assigned Staff"}</div>
+        <div><span className="font-semibold">School:</span> {invite.schoolName || invite.schoolId || "Jai Arihant International School, Haldwani"}</div>
+        <div><span className="font-semibold">Post / Dept:</span> {invite.designation || draft.designation || "Teacher"} • {invite.department || draft.department || "Academic"}</div>
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-1">Create Username *</label>
+        <input
+          type="text"
+          required
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="e.g. gauravi.pgt"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+        />
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-1">Create Password *</label>
+        <input
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Min 6 characters"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+        />
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-slate-800 mb-1">Confirm Password *</label>
+        <input
+          type="password"
+          required
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="Re-enter password"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+        />
+      </div>
+      {errorMsg ? (
+        <div role="alert" className="rounded-lg border border-red-600 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+          {errorMsg}
+        </div>
+      ) : null}
+      <div className="flex gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700"
+        >
+          Back
+        </button>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="flex-1 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+        >
+          {submitting ? "Saving Credentials..." : "Save Username & Password & Enter Workspace"}
+        </button>
+      </div>
+    </form>
   );
 }

@@ -1,85 +1,201 @@
+import fs from "fs";
+import path from "path";
+import crypto from "crypto";
 
-// DG_TOKEN_AUTH_V144
-export function __normToken(v: unknown): string {
+type InviteRecord = {
+  token: string;
+  code?: string;
+  role?: string;
+  schoolId?: string;
+  schoolName?: string;
+  staffId?: string;
+  name?: string;
+  email?: string;
+  designation?: string;
+  department?: string;
+  used?: boolean;
+  activated?: boolean;
+  username?: string;
+  passwordHash?: string;
+  draft?: Record<string, unknown>;
+  registeredAt?: string;
+  activatedAt?: string;
+};
+
+function storeFilePath(): string {
+  return path.join(process.cwd(), "src/data/staff-invite-store.json");
+}
+
+function readStore(): InviteRecord[] {
+  try {
+    const p = storeFilePath();
+    if (!fs.existsSync(p)) return [];
+    const parsed = JSON.parse(fs.readFileSync(p, "utf8") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStore(list: InviteRecord[]): void {
+  const p = storeFilePath();
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(list.slice(0, 1000), null, 2), "utf8");
+}
+
+function normCode(v: unknown): string {
   return String(v || "").trim().toUpperCase();
 }
 
-import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-import { getDesignationSpec, normalizeSchoolScope } from "@/lib/schoolDesignationRbac";
-
-function readStaffRecords(): any[] {
-  const candidates = [
-    path.join(process.cwd(), "src/data/staff-store.json"),
-    path.join(process.cwd(), "apps/web/src/data/staff-store.json"),
-  ];
-  for (const filePath of candidates) {
-    if (!fs.existsSync(filePath)) continue;
-    try {
-      const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
-      if (Array.isArray(parsed)) return parsed;
-      if (Array.isArray(parsed?.staff)) return parsed.staff;
-    } catch {}
-  }
-  return [];
+function hashPassword(pw: string): string {
+  return crypto.createHash("sha256").update(pw).digest("hex");
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const token = String(body?.secretToken || body?.token || "").trim().toUpperCase();
-    const schoolId = normalizeSchoolScope(body?.schoolId, body?.tenantSchool);
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const code = normCode(url.searchParams.get("token") || url.searchParams.get("code"));
+  const list = readStore();
+  if (!code) {
+    return Response.json({ ok: true, count: list.length });
+  }
+  const hit = list.find((x) => normCode(x.token || x.code) === code);
+  if (!hit) {
+    return Response.json({ ok: false, error: "Unrecognized Security Token." }, { status: 404 });
+  }
+  return Response.json({
+    ok: true,
+    invite: {
+      token: normCode(hit.token || hit.code),
+      role: hit.role || "TEACHER",
+      schoolId: hit.schoolId || "",
+      schoolName: hit.schoolName || "",
+      staffId: hit.staffId || "",
+      name: hit.name || "",
+      email: hit.email || "",
+      designation: hit.designation || "",
+      department: hit.department || "",
+      activated: Boolean(hit.activated),
+      username: hit.username || "",
+      draft: hit.draft || {},
+    },
+  });
+}
 
-    if (!token) {
-      return NextResponse.json({ success: false, error: "Secret token is required." }, { status: 400 });
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const action = String(body?.action || "VERIFY_TOKEN").toUpperCase();
+  const list = readStore();
+
+  if (action === "REGISTER_INVITE" && body?.invite) {
+    const code = normCode(body.invite.token || body.invite.code);
+    if (!code) {
+      return Response.json({ ok: false, error: "Token code is required." }, { status: 400 });
     }
+    const existing = list.find((x) => normCode(x.token || x.code) === code);
+    const merged: InviteRecord = {
+      ...(existing || {}),
+      ...body.invite,
+      token: code,
+      code,
+      registeredAt: existing?.registeredAt || new Date().toISOString(),
+    };
+    const filtered = list.filter((x) => normCode(x.token || x.code) !== code);
+    filtered.unshift(merged);
+    writeStore(filtered);
+    return Response.json({ ok: true, registered: true, token: code, invite: merged });
+  }
 
-    const rows = readStaffRecords();
-    const matched = rows.find((r: any) => {
-      const rToken = String(r?.secretToken || r?.accessToken || r?.inviteToken || "").trim().toUpperCase();
-      const rSchool = normalizeSchoolScope(r?.schoolId, r?.tenantSchool);
-      return rToken === token && rSchool === schoolId;
+  const code = normCode(body?.token || body?.code);
+  if (!code) {
+    return Response.json({ ok: false, error: "Secret token is required." }, { status: 400 });
+  }
+
+  const idx = list.findIndex((x) => normCode(x.token || x.code) === code);
+  const record = idx >= 0 ? list[idx] : null;
+
+  if (action === "VERIFY_TOKEN") {
+    // Allow DG-prefixed institutional invite format fallback if client registered in localStorage
+    if (!record && !/^DG-[A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+$/.test(code)) {
+      return Response.json({ ok: false, error: "Unrecognized Security Token." }, { status: 404 });
+    }
+    const inv = record || {
+      token: code,
+      role: "TEACHER",
+      schoolId: "jai-arihant-haldwani",
+      schoolName: "Jai Arihant International School, Haldwani",
+      activated: false,
+    };
+    return Response.json({
+      ok: true,
+      requiresCredentialSetup: !Boolean(inv.activated && inv.username && inv.passwordHash),
+      invite: {
+        token: code,
+        role: inv.role || "TEACHER",
+        schoolId: inv.schoolId || "jai-arihant-haldwani",
+        schoolName: inv.schoolName || "Jai Arihant International School, Haldwani",
+        staffId: inv.staffId || "",
+        name: inv.name || "",
+        email: inv.email || "",
+        designation: inv.designation || "",
+        department: inv.department || "",
+        username: inv.username || "",
+        draft: inv.draft || {},
+      },
     });
+  }
 
-    const spec = getDesignationSpec(matched?.designation || body?.designation);
-
-    if (!matched) {
-      return NextResponse.json(
-        {
-          success: false,
-          schoolId,
-          error: "Token does not match this school campus. Verify schoolId & token.",
-        },
-        { status: 401 }
+  if (action === "ACTIVATE_CREDENTIALS") {
+    const username = String(body?.username || "").trim();
+    const password = String(body?.password || "");
+    if (username.length < 3 || password.length < 6) {
+      return Response.json(
+        { ok: false, error: "Username (min 3 chars) and password (min 6 chars) are mandatory." },
+        { status: 400 }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      schoolId,
-      tenantSchool: matched.tenantSchool || "Jai Arihant International School, Haldwani",
-      allowCredentialSetup: true,
-      requiresPasswordSetup: !matched.passwordHash && !matched.passwordConfigured,
-      staff: {
-        id: matched.id,
-        fullName: matched.fullName || matched.name || "",
-        username: matched.username || "",
-        designation: matched.designation || spec.label,
-        role: spec.role,
-        authorityTier: spec.tier,
-        permissions: spec.permissions,
-        department: matched.department || "",
-        phone: matched.phone || "",
-        email: matched.email || "",
-        schoolId,
-        canSelfUpdate: true,
+    const updated: InviteRecord = {
+      ...(record || {
+        token: code,
+        code,
+        role: "TEACHER",
+        schoolId: "jai-arihant-haldwani",
+        schoolName: "Jai Arihant International School, Haldwani",
+      }),
+      token: code,
+      code,
+      username,
+      passwordHash: hashPassword(password),
+      activated: true,
+      used: true,
+      activatedAt: new Date().toISOString(),
+      draft: {
+        ...((record?.draft as Record<string, unknown>) || {}),
+        ...(body?.profile && typeof body.profile === "object" ? body.profile : {}),
+        username,
+      },
+    };
+
+    const nextList = list.filter((x) => normCode(x.token || x.code) !== code);
+    nextList.unshift(updated);
+    writeStore(nextList);
+
+    return Response.json({
+      ok: true,
+      activated: true,
+      user: {
+        username: updated.username,
+        name: updated.name || (updated.draft as any)?.name || updated.username,
+        email: updated.email || (updated.draft as any)?.email || "",
+        role: updated.role || "TEACHER",
+        designation: updated.designation || (updated.draft as any)?.designation || "Teacher / Faculty",
+        department: updated.department || (updated.draft as any)?.department || "Computer Science & AI",
+        schoolId: updated.schoolId || "jai-arihant-haldwani",
+        schoolName: updated.schoolName || "Jai Arihant International School, Haldwani",
+        staffId: updated.staffId || "",
       },
     });
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: err?.message || "Token authentication failed." },
-      { status: 500 }
-    );
   }
+
+  return Response.json({ ok: false, error: "Unsupported token action." }, { status: 400 });
 }
