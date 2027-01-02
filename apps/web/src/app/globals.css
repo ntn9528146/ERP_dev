@@ -520,3 +520,11 @@ html[data-theme="light"] body {
 
 /* DG_HIDE_TOP_THEME_V144 */
 button[title="Theme Settings"]:not(#devgyan-theme-btn) { display: none !important; }
+
+/* DG_HIDE_TOP_THEME_V145 */
+body > button:not(#devgyan-theme-btn),
+header ~ button:not(#devgyan-theme-btn),
+.fixed.top-2.left-2:has(> span),
+button.fixed.top-4.left-4:not(#devgyan-theme-btn) {
+  display: none !important;
+}

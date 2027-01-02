@@ -1259,7 +1259,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
                 email: formData?.email || "",
                 phone: formData?.phone || primaryPhone || "",
                 designation: selectedDesignation,
-                dept: (typeof selectedDept === 'string' && selectedDept) ? selectedDept : (dossierDept || CBSE_SCHOOL_DEPARTMENTS[0]) || "",
+                department: (typeof selectedDept === 'string' && selectedDept) ? selectedDept : (dossierDept || CBSE_SCHOOL_DEPARTMENTS[0]) || "",
                 workload: formData?.workload,
                 experience: formData?.exp,
                 status: formData?.status,
