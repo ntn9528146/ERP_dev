@@ -528,3 +528,29 @@ header ~ button:not(#devgyan-theme-btn),
 button.fixed.top-4.left-4:not(#devgyan-theme-btn) {
   display: none !important;
 }
+
+/* DG_LIGHT_ALERT_CONTRAST_V146 */
+html[data-theme="light"] [role="alert"],
+html[data-theme="light"] .bg-red-950,
+html[data-theme="light"] .bg-red-900\/40,
+html[data-theme="light"] .bg-rose-950,
+html[data-theme="light"] [class*="bg-red-9"],
+html[data-theme="light"] [class*="bg-rose-9"] {
+  background-color: #fef2f2 !important;
+  color: #7f1d1d !important;
+  border-color: #dc2626 !important;
+}
+
+html[data-theme="light"] [role="alert"] *,
+html[data-theme="light"] .bg-red-950 *,
+html[data-theme="light"] .bg-rose-950 * {
+  color: #7f1d1d !important;
+}
+
+/* Hide stray top-left Theme button on /login and other routes */
+html body > div > button:first-child:not(#devgyan-theme-btn),
+html body > button:first-child:not(#devgyan-theme-btn),
+[data-theme-launcher="legacy"],
+.theme-toggle-legacy {
+  display: none !important;
+}
