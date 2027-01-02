@@ -36,11 +36,6 @@ async function verifyStaffInviteTokenRemote(rawToken: string) {
     body: JSON.stringify({ action: "VERIFY_TOKEN", token }),
   });
   const data = await res.json().catch(() => ({}));
-          // DG_WIRE_TOKEN_VERIFY_V151
-          if (data?.ok && data?.requiresCredentialSetup) {
-            setPendingTokenInvite(data.invite || { token: String(token || "").trim().toUpperCase() });
-            return;
-          }
           if (data?.ok && data?.user) {
             persistActivatedEmployeeSession(data.user, rememberTokenDevice);
             window.location.href = "/staff-management";
