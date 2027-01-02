@@ -25,6 +25,24 @@ function persistActivatedEmployeeSession(user: Record<string, any>, remember: bo
   }
 }
 
+
+// DG_WIRE_TOKEN_SETUP_V149
+async function verifyStaffInviteTokenRemote(rawToken: string) {
+  const token = String(rawToken || "").trim().toUpperCase();
+  if (!token) return { ok: false, error: "Secret token is required." };
+  const res = await fetch("/api/staff/token-auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "VERIFY_TOKEN", token }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.ok) {
+    return { ok: false, error: data?.error || "Unrecognized Security Token." };
+  }
+  return { ok: true, data };
+}
+
+
 import { activateStaffCredentialsWithToken, lookupInviteTokenForPrefill, verifyStaffPasswordLogin } from "../../lib/staffInviteTokens";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -49,6 +67,8 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export default function LoginPage() {
+  const [pendingTokenInvite, setPendingTokenInvite] = React.useState<VerifiedTokenInvite | null>(null);
+  const [rememberTokenDevice, setRememberTokenDevice] = React.useState<boolean>(true);
 
   // TOKEN_ACTIVATION_STATE_V87
   const [__inviteMode, set__inviteMode] = React.useState(false);
