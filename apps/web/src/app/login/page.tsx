@@ -15,6 +15,7 @@ type VerifiedTokenInvite = {
 };
 
 function persistActivatedEmployeeSession(user: Record<string, any>, remember: boolean) {
+  // DG_SYNC_ACTIVATED_POOL_V162
   if (typeof window === "undefined") return;
   const payload = JSON.stringify({ ...user, authenticatedAt: Date.now() });
   window.localStorage.setItem("devgyan_session", payload);
@@ -23,6 +24,15 @@ function persistActivatedEmployeeSession(user: Record<string, any>, remember: bo
   if (remember) {
     window.localStorage.setItem("devgyan_remember_user", payload);
   }
+  try {
+    const poolRaw = window.localStorage.getItem("devgyan_activated_staff_users") || "[]";
+    const pool = JSON.parse(poolRaw);
+    const list = Array.isArray(pool) ? pool : [];
+    const key = String(user?.username || user?.email || "").trim().toLowerCase();
+    const filtered = list.filter((x: any) => String(x?.username || x?.email || "").trim().toLowerCase() !== key);
+    filtered.unshift({ ...user, activatedAt: Date.now() });
+    window.localStorage.setItem("devgyan_activated_staff_users", JSON.stringify(filtered.slice(0, 200)));
+  } catch {}
 }
 
 // DG_WIRE_TOKEN_SETUP_V149
@@ -758,7 +768,7 @@ function CompulsoryTokenSignupCard({
         setSubmitting(false);
         return;
       }
-      persistActivatedEmployeeSession(data.user || { ...invite, username: username.trim() }, rememberDevice);
+      persistActivatedEmployeeSession({ ...(data.user || invite), username: username.trim(), password }, rememberDevice);
       onCompleted();
     } catch {
       setErrorMsg("Network error while saving username & password.");
