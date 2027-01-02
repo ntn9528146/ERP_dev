@@ -1,0 +1,19 @@
+[
+  {
+    "token": "DG-JAH-PGT-Z42KHY",
+    "code": "DG-JAH-PGT-Z42KHY",
+    "username": "Narendra123",
+    "passwordHash": "8588310a98676af6e22563c1559e1ae20f85950792bdcd0c8f334867c54581cd",
+    "name": "Narendra",
+    "email": "narendra@jaiarihant.edu.in",
+    "role": "TEACHER",
+    "designation": "Teacher / Faculty",
+    "department": "Academic",
+    "schoolId": "jai-arihant-haldwani",
+    "schoolName": "Jai Arihant International School, Haldwani",
+    "activated": true,
+    "used": true,
+    "registeredAt": "2027-01-02T16:34:52.255Z",
+    "activatedAt": "2027-01-02T16:34:52.256Z"
+  }
+]
