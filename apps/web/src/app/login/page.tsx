@@ -709,6 +709,9 @@ function CompulsoryTokenSignupCard({
   );
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
+  // DG_PW_TOGGLE_V161
+  const [showSetupPassword, setShowSetupPassword] = React.useState(false);
+  const [showSetupConfirm, setShowSetupConfirm] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
 
@@ -786,29 +789,52 @@ function CompulsoryTokenSignupCard({
       </div>
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-1">Create Password *</label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Min 6 characters"
-          minLength={6}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-        />
+        <div className="relative flex items-center">
+          <input
+            type={showSetupPassword ? "text" : "password"}
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Min 6 characters"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-xs text-slate-900"
+          />
+          <button
+            type="button"
+            onClick={() => setShowSetupPassword((v) => !v)}
+            aria-label={showSetupPassword ? "Hide password" : "Show password"}
+            title={showSetupPassword ? "Hide password" : "Show password"}
+            className="absolute right-2.5 text-slate-500 hover:text-slate-900"
+          >
+            <EyeIcon open={showSetupPassword} />
+          </button>
+        </div>
         {password.length > 0 && password.length < 6 ? (
           <p className="mt-1 text-[11px] font-medium text-red-700">At least 6 characters ka password enter karein ({password.length}/6).</p>
         ) : null}
       </div>
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-1">Confirm Password *</label>
-        <input
-          type="password"
-          required
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="Re-enter password"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-        />
+        <div className="relative flex items-center">
+          <input
+            type={showSetupConfirm ? "text" : "password"}
+            required
+            minLength={6}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Re-enter password"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-xs text-slate-900"
+          />
+          <button
+            type="button"
+            onClick={() => setShowSetupConfirm((v) => !v)}
+            aria-label={showSetupConfirm ? "Hide confirm password" : "Show confirm password"}
+            title={showSetupConfirm ? "Hide confirm password" : "Show confirm password"}
+            className="absolute right-2.5 text-slate-500 hover:text-slate-900"
+          >
+            <EyeIcon open={showSetupConfirm} />
+          </button>
+        </div>
       </div>
       {errorMsg ? (
         <div role="alert" className="rounded-lg border border-red-600 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
