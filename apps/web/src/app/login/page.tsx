@@ -15,6 +15,27 @@ type VerifiedTokenInvite = {
 };
 
 function persistActivatedEmployeeSession(user: Record<string, any>, remember: boolean) {
+  // DG_SESSION_SHAPE_V180
+  try {
+    const u = arguments[0] || {};
+    const sid = String(u.schoolId || "jai-arihant-haldwani");
+    const norm = {
+      ...u,
+      id: u.id || u.username || u.email || "staff-user",
+      username: u.username || "",
+      name: u.name || u.username || "Assigned Staff",
+      role: u.role || "TEACHER",
+      schoolId: sid,
+      schoolName: u.schoolName || "Jai Arihant International School, Haldwani",
+      authenticated: true,
+    };
+    const raw = JSON.stringify(norm);
+    window.localStorage.setItem("devgyan_session", raw);
+    window.localStorage.setItem("devgyan_user", raw);
+    window.localStorage.setItem("devgyan_user_session", raw);
+    window.localStorage.setItem("erp_user", raw);
+    window.localStorage.setItem("devgyan_session_profile_v1_" + sid, raw);
+  } catch {}
   // DG_SYNC_ACTIVATED_POOL_V162
   if (typeof window === "undefined") return;
   const payload = JSON.stringify({ ...user, authenticatedAt: Date.now() });
