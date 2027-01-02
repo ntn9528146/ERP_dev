@@ -398,7 +398,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {currentUser?.name || currentUser?.name || 'My Profile'}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {formData?.name || "Assigned Staff"} • {String(formData?.schoolId || "jai-arihant-haldwani")}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -601,6 +601,40 @@ const [__teacherSession, set__teacherSession] = React.useState<{
 
   // STAFF_INVITE_TOKEN_HOOK_V79
   return <StaffManagementDirectory />;
+}
+
+
+// DG_ONBOARDING_EDIT_PROFILE_V182: Post-based editable fields & school-scoped options
+const SCHOOL_CAMPUS_OPTIONS: Record<string, { schoolName: string; wings: string[] }> = {
+  "jai-arihant-haldwani": {
+    schoolName: "Jai Arihant International School, Haldwani",
+    wings: [
+      "Computer Science & AI",
+      "Information Technology (CBSE 402)",
+      "Mathematics & Computing",
+      "Science Department",
+      "Robotics & ATL Lab",
+      "Administration",
+      "Accounts & Finance",
+      "Transport & Fleet Operations",
+    ],
+  },
+};
+
+function getEditableFieldsForRole(roleRaw: string) {
+  const role = String(roleRaw || "TEACHER").toUpperCase();
+  const isLeadership = ["ADMIN", "PRINCIPAL", "DIRECTOR", "SUPER_ADMIN"].includes(role);
+  const isOps = ["ACCOUNTS", "TRANSPORT", "SUPPORT", "SECURITY"].includes(role);
+  return {
+    role,
+    isLeadership,
+    canEditDepartment: isLeadership || role === "TEACHER" || role === "FACULTY",
+    canEditWorkload: isLeadership || role === "TEACHER" || role === "FACULTY",
+    canEditDesignation: isLeadership,
+    canEditStatus: isLeadership || isOps,
+    canEditContacts: true,
+    canEditDocuments: true,
+  };
 }
 
 function StaffManagementDirectory() {
