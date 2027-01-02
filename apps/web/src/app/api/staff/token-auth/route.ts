@@ -56,73 +56,7 @@ export async function GET(req: Request) {
   const code = normCode(url.searchParams.get("token") || url.searchParams.get("code"));
   const list = readStore();
 
-  // DG_LOGIN_CREDENTIALS_TOP_V165
-  if (action === "LOGIN_CREDENTIALS") {
-    const id = String(body?.identifier || body?.username || body?.email || "").trim().toLowerCase();
-    const pw = String(body?.password || "");
-    if (!id || !pw) {
-      return Response.json({ ok: false, error: "Username/email and password are required." }, { status: 400 });
-    }
-    const pwHash = hashPassword(pw);
-    const hit = list.find(
-      (x) =>
-        x.activated &&
-        x.passwordHash === pwHash &&
-        [x.username, x.email, (x.draft as any)?.username, (x.draft as any)?.email]
-          .filter(Boolean)
-          .some((v) => String(v).trim().toLowerCase() === id)
-    );
-    if (!hit) {
-      return Response.json({ ok: false, error: "Invalid login credentials. Please check your ID and password." }, { status: 401 });
-    }
-    return Response.json({
-      ok: true,
-      user: {
-        username: hit.username || id,
-        name: hit.name || (hit.draft as any)?.name || hit.username || id,
-        email: hit.email || (hit.draft as any)?.email || "",
-        role: hit.role || "TEACHER",
-        designation: hit.designation || (hit.draft as any)?.designation || "Teacher / Faculty",
-        department: hit.department || (hit.draft as any)?.department || "Computer Science & AI",
-        schoolId: hit.schoolId || "jai-arihant-haldwani",
-        schoolName: hit.schoolName || "Jai Arihant International School, Haldwani",
-        staffId: hit.staffId || "",
-      },
-    });
-  }
-
-  if (!code) {
-    return Response.json({ ok: true, count: list.length });
-  }
-  const hit = list.find((x) => normCode(x.token || x.code) === code);
-  if (!hit) {
-    return Response.json({ ok: false, error: "Unrecognized Security Token." }, { status: 404 });
-  }
-  return Response.json({
-    ok: true,
-    invite: {
-      token: normCode(hit.token || hit.code),
-      role: hit.role || "TEACHER",
-      schoolId: hit.schoolId || "",
-      schoolName: hit.schoolName || "",
-      staffId: hit.staffId || "",
-      name: hit.name || "",
-      email: hit.email || "",
-      designation: hit.designation || "",
-      department: hit.department || "",
-      activated: Boolean(hit.activated),
-      username: hit.username || "",
-      draft: hit.draft || {},
-    },
-  });
-}
-
-export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
-  const action = String(body?.action || "VERIFY_TOKEN").toUpperCase();
-  const list = readStore();
-
-  if (action === "REGISTER_INVITE" && body?.invite) {
+  
     const code = normCode(body.invite.token || body.invite.code);
     if (!code) {
       return Response.json({ ok: false, error: "Token code is required." }, { status: 400 });
