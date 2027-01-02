@@ -96,6 +96,11 @@ export default function LoginPage() {
 
   const handleActivateToken = (e: React.FormEvent) => {
     e.preventDefault();
+    // DG_MIN6_V160
+    if (__invitePassword.trim().length < 6) {
+      set__inviteStatus("At least 6 characters ka password enter karna compulsory hai.");
+      return;
+    }
     const res = activateStaffCredentialsWithToken({
       identifier: __inviteId || __invitePrefill?.email || "",
       token: __inviteToken,
@@ -586,6 +591,7 @@ export default function LoginPage() {
                 value={__invitePassword}
                 onChange={(e) => set__invitePassword(e.target.value)}
                 placeholder="Create Password (min 6 chars)"
+                minLength={6}
                 className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
               />
             </div>
@@ -786,8 +792,12 @@ function CompulsoryTokenSignupCard({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Min 6 characters"
+          minLength={6}
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
         />
+        {password.length > 0 && password.length < 6 ? (
+          <p className="mt-1 text-[11px] font-medium text-red-700">At least 6 characters ka password enter karein ({password.length}/6).</p>
+        ) : null}
       </div>
       <div>
         <label className="block text-xs font-semibold text-slate-800 mb-1">Confirm Password *</label>
@@ -815,7 +825,7 @@ function CompulsoryTokenSignupCard({
         </button>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || password.length < 6 || password !== confirmPassword}
           className="flex-1 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
         >
           {submitting ? "Saving Credentials..." : "Save Username & Password & Enter Workspace"}

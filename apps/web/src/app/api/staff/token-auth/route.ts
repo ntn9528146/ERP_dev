@@ -181,7 +181,7 @@ export async function POST(req: Request) {
   if (action === "ACTIVATE_CREDENTIALS") {
     const username = String(body?.username || "").trim();
     const password = String(body?.password || "");
-    if (username.length < 3 || password.length < 6) {
+    if (username.length < 3 || password.trim().length < 6) {
       return Response.json(
         { ok: false, error: "Username (min 3 chars) and password (min 6 chars) are mandatory." },
         { status: 400 }
