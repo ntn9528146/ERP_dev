@@ -55,6 +55,42 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = normCode(url.searchParams.get("token") || url.searchParams.get("code"));
   const list = readStore();
+
+  // DG_LOGIN_CREDENTIALS_TOP_V165
+  if (action === "LOGIN_CREDENTIALS") {
+    const id = String(body?.identifier || body?.username || body?.email || "").trim().toLowerCase();
+    const pw = String(body?.password || "");
+    if (!id || !pw) {
+      return Response.json({ ok: false, error: "Username/email and password are required." }, { status: 400 });
+    }
+    const pwHash = hashPassword(pw);
+    const hit = list.find(
+      (x) =>
+        x.activated &&
+        x.passwordHash === pwHash &&
+        [x.username, x.email, (x.draft as any)?.username, (x.draft as any)?.email]
+          .filter(Boolean)
+          .some((v) => String(v).trim().toLowerCase() === id)
+    );
+    if (!hit) {
+      return Response.json({ ok: false, error: "Invalid login credentials. Please check your ID and password." }, { status: 401 });
+    }
+    return Response.json({
+      ok: true,
+      user: {
+        username: hit.username || id,
+        name: hit.name || (hit.draft as any)?.name || hit.username || id,
+        email: hit.email || (hit.draft as any)?.email || "",
+        role: hit.role || "TEACHER",
+        designation: hit.designation || (hit.draft as any)?.designation || "Teacher / Faculty",
+        department: hit.department || (hit.draft as any)?.department || "Computer Science & AI",
+        schoolId: hit.schoolId || "jai-arihant-haldwani",
+        schoolName: hit.schoolName || "Jai Arihant International School, Haldwani",
+        staffId: hit.staffId || "",
+      },
+    });
+  }
+
   if (!code) {
     return Response.json({ ok: true, count: list.length });
   }
@@ -144,41 +180,7 @@ export async function POST(req: Request) {
     });
   }
 
-  if (action === "LOGIN_CREDENTIALS") {
-    const id = String(body?.identifier || body?.username || body?.email || "").trim().toLowerCase();
-    const pw = String(body?.password || "");
-    if (!id || !pw) {
-      return Response.json({ ok: false, error: "Username/email and password are required." }, { status: 400 });
-    }
-    const pwHash = hashPassword(pw);
-    const hit = list.find(
-      (x) =>
-        x.activated &&
-        x.passwordHash === pwHash &&
-        [x.username, x.email, (x.draft as any)?.username, (x.draft as any)?.email]
-          .filter(Boolean)
-          .some((v) => String(v).trim().toLowerCase() === id)
-    );
-    if (!hit) {
-      return Response.json({ ok: false, error: "Invalid login credentials. Please check your ID and password." }, { status: 401 });
-    }
-    return Response.json({
-      ok: true,
-      user: {
-        username: hit.username || id,
-        name: hit.name || (hit.draft as any)?.name || hit.username || id,
-        email: hit.email || (hit.draft as any)?.email || "",
-        role: hit.role || "TEACHER",
-        designation: hit.designation || (hit.draft as any)?.designation || "Teacher / Faculty",
-        department: hit.department || (hit.draft as any)?.department || "Computer Science & AI",
-        schoolId: hit.schoolId || "jai-arihant-haldwani",
-        schoolName: hit.schoolName || "Jai Arihant International School, Haldwani",
-        staffId: hit.staffId || "",
-      },
-    });
-  }
-
-  if (action === "ACTIVATE_CREDENTIALS") {
+    if (action === "ACTIVATE_CREDENTIALS") {
     const username = String(body?.username || "").trim();
     const password = String(body?.password || "");
     if (username.length < 3 || password.trim().length < 6) {
