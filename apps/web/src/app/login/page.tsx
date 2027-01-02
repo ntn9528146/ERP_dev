@@ -25,7 +25,6 @@ function persistActivatedEmployeeSession(user: Record<string, any>, remember: bo
   }
 }
 
-
 // DG_WIRE_TOKEN_SETUP_V149
 async function verifyStaffInviteTokenRemote(rawToken: string) {
   const token = String(rawToken || "").trim().toUpperCase();
@@ -36,9 +35,7 @@ async function verifyStaffInviteTokenRemote(rawToken: string) {
     body: JSON.stringify({ action: "VERIFY_TOKEN", token }),
   });
   const data = await res.json().catch(() => ({}));
-          if (data?.ok && data?.user) {
-            persistActivatedEmployeeSession(data.user, rememberTokenDevice);
-            window.location.href = "/staff-management";
+
             return;
           }
   if (!res.ok || !data?.ok) {
@@ -46,7 +43,6 @@ async function verifyStaffInviteTokenRemote(rawToken: string) {
   }
   return { ok: true, data };
 }
-
 
 import { activateStaffCredentialsWithToken, lookupInviteTokenForPrefill, verifyStaffPasswordLogin } from "../../lib/staffInviteTokens";
 import React, { useState, useEffect } from 'react';
@@ -641,7 +637,6 @@ export default function LoginPage() {
     </div>
   );
 }
-
 
 // DG_COMPULSORY_TOKEN_SETUP_V148
 function CompulsoryTokenSignupCard({
