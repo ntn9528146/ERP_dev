@@ -554,3 +554,19 @@ html body > button:first-child:not(#devgyan-theme-btn),
 .theme-toggle-legacy {
   display: none !important;
 }
+
+/* DG_LOGIN_ALERT_HARD_FIX_V147 */
+body:not([data-theme="dark"]) [class*="border-red"],
+body:not([data-theme="dark"]) [class*="border-rose"],
+[data-theme="light"] [class*="border-red"],
+[data-theme="light"] [class*="border-rose"] {
+  background-color: #fef2f2 !important;
+  color: #7f1d1d !important;
+  border-color: #dc2626 !important;
+}
+body:not([data-theme="dark"]) [class*="border-red"] *,
+body:not([data-theme="dark"]) [class*="border-rose"] *,
+[data-theme="light"] [class*="border-red"] *,
+[data-theme="light"] [class*="border-rose"] * {
+  color: #7f1d1d !important;
+}
