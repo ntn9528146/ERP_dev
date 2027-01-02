@@ -975,148 +975,25 @@ const DEVGYAN_SEED_ACCOUNTS = [
                 className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400 flex-1"
               />
               <select
-  value={selectedDept}
-  onChange={(e) => setSelectedDept(e.target.value)}
-  className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400"
->
-                  <option value="All">All Departments</option>
-                  <option value="Computer Science & AI">Computer Science & AI</option>
-                  <option value="Information Technology (CBSE 402)">Information Technology (CBSE 402)</option>
-                  <option value="Mathematics & Computing">Mathematics & Computing</option>
-                  <option value="Science Department">Science Department</option>
-                  <option value="Physics & Applied Science">Physics & Applied Science</option>
-                  <option value="Chemistry">Chemistry</option>
-                  <option value="Biology & Biotech">Biology & Biotech</option>
-                  <option value="English & Languages">English & Languages</option>
-                  <option value="Hindi & Sanskrit">Hindi & Sanskrit</option>
-                  <option value="Social Science & Humanities">Social Science & Humanities</option>
-                  <option value="Commerce & Economics">Commerce & Economics</option>
-                  <option value="Physical Education & Sports">Physical Education & Sports</option>
-                  <option value="Robotics & Embedded Systems">Robotics & Embedded Systems</option>
-                  <option value="Robotics & ATL Lab">Robotics & ATL Lab</option>
-                  <option value="Fine Arts & Music">Fine Arts & Music</option>
-                  <option value="Library & Resource Centre">Library & Resource Centre</option>
-                  <option value="Administration">Administration</option>
-                  <option value="Executive Management">Executive Management</option>
-                  <option value="Accounts & Finance">Accounts & Finance</option>
-                  <option value="Admissions & Front Office">Admissions & Front Office</option>
-                  <option value="Examination & ERP Cell">Examination & ERP Cell</option>
-                  <option value="Transport & Fleet Operations">Transport & Fleet Operations</option>
-                  <option value="Security & Campus Safety">Security & Campus Safety</option>
-                  <option value="Support & Sanitation">Support & Sanitation</option>
-                </select>
-            </div>
-            <div className="text-xs text-gray-400 font-mono">
-              Staff Count: <strong className="text-cyan-400">{filteredStaff.length}</strong> members
-            </div>
-          </div>
-
-          {/* Staff Table */}
-          <div className="overflow-x-auto rounded-xl border border-gray-800 bg-[#0B1120]">
-            <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-[#030712] text-gray-400 uppercase font-mono border-b border-gray-800 text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Faculty ID</th>
-                  <th className="py-3 px-4">Name & Designation</th>
-                  <th className="py-3 px-4">Department</th>
-                  <th className="py-3 px-4">Contact Details</th>
-                  <th className="py-3 px-4">Workload</th>
-                  <th className="py-3 px-4">Experience</th>
-                  <th className="py-3 px-4">Status</th>
-                  {canManageStaff && <th className="py-3 px-4 text-center">Action</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-800/60 font-medium">
-                {filteredStaff.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="py-8 text-center text-gray-500 font-mono">
-                      No staff records found for this campus.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredStaff.map((f) => (
-                    <tr key={f.id} className="hover:bg-gray-800/30">
-                      <td className="py-3 px-4 font-mono text-cyan-400 font-bold">{f.id}</td>
-                      <td className="py-3 px-4">
-                        <div className="text-white font-semibold">{f.name}</div>
-                        <div className="text-[10px] text-gray-400">{f.designation}</div>
-                      </td>
-                      <td className="py-3 px-4 text-gray-300">{f.dept}</td>
-                      <td className="py-3 px-4 font-mono">
-                        <div className="text-cyan-400">{f.email || 'N/A'}</div>
-                        <div className="text-gray-500 text-[10px]">{f.phone}</div>
-                      </td>
-                      <td className="py-3 px-4 text-gray-300 font-mono">{f.workload}</td>
-                      <td className="py-3 px-4 text-gray-300">{f.exp}</td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          ● {f.status}
-                        </span>
-                      </td>
-                      {canManageStaff && (
-                        <td className="py-3 px-4 text-center">
-                          <button
-                            onClick={() => handleOpenEdit(f)}
-                            className="px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 text-[11px] font-semibold border border-gray-700"
-                          >
-                            ✏️ Edit Staff
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Modal for Add / Edit Staff */}
-          {showModal && (
-            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-[#0B1120] border border-gray-800 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
-                <div className="flex justify-between items-center border-b border-gray-800 pb-3">
-                  <h3 className="text-base font-bold text-white">
-                    {isEditing ? `Edit Staff: ${formData.name}` : `Onboard Staff into ${activeSchool.name}`}
-                  </h3>
-                  <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white">✕</button>
-                </div>
-
-                <form onSubmit={handleSaveStaff} className="space-y-3 text-xs">
-                  <div>
-                    <label className="block text-gray-300 font-semibold mb-1">Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ramesh Kumar"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-gray-300 font-semibold mb-1">Designation *</label>
-                      <select
-      value={selectedDesignation}
-      onChange={(e) => {
-        const nextDes = e.target.value;
-        setSelectedDesignation(nextDes);
-        const built = buildDesignationToken({
-          schoolId,
-          schoolName: activeSchool?.name || "Jai Arihant International School, Haldwani",
-          designation: nextDes,
-        });
-        setStaffSecretToken(built.token);
-      }}
-      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900"
-    >
-      {SCHOOL_DESIGNATIONS.map((d) => (
-        <option key={d.code + "-" + d.label} value={d.label}>
-          {d.label} ({d.role})
-        </option>
-      ))}
-    </select> setFormData({ ...formData, designation: e.target.value })}
+        value={selectedDesignation}
+        onChange={(e) => {
+          const nextDes = e.target.value;
+          setSelectedDesignation(nextDes);
+          const built = buildDesignationToken({
+            schoolId,
+            schoolName: activeSchool?.name || "Jai Arihant International School, Haldwani",
+            designation: nextDes,
+          });
+          setStaffSecretToken(built.token);
+        }}
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900"
+      >
+        {SCHOOL_DESIGNATIONS.map((d) => (
+          <option key={`${d.code}-${d.label}`} value={d.label}>
+            {d.label} ({d.role})
+          </option>
+        ))}
+      </select> setFormData({ ...formData, designation: e.target.value })}
                         className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white"
                       />
                     </div>
