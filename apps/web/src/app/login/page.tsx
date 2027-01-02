@@ -267,6 +267,27 @@ export default function LoginPage() {
       return;
     }
 
+    // DG_PRIMARY_TOKEN_AUTH_V171: verify against persistent token-auth store first
+    try {
+      const apiRes = await fetch("/api/staff/token-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "LOGIN_CREDENTIALS",
+          identifier: identifier.trim(),
+          password,
+        }),
+      });
+      const apiData = await apiRes.json().catch(() => ({}));
+      if (apiRes.ok && apiData?.ok && apiData?.user) {
+        persistActivatedEmployeeSession(apiData.user, rememberMe);
+        window.dispatchEvent(new Event("storage"));
+        setLoading(false);
+        window.location.replace("/staff-management");
+        return;
+      }
+    } catch {}
+
     const res = loginUser(identifier, password);
     if (res.success) {
       setLoading(false);
