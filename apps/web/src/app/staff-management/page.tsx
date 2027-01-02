@@ -1277,7 +1277,6 @@ const DEVGYAN_SEED_ACCOUNTS = [
               set__registryTick((n) => n + 1);
             }}
           />
-        ) : null}
       </div>
     </ConfidentialGuard>
   );

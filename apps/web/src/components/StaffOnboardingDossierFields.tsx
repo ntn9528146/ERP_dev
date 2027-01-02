@@ -178,7 +178,7 @@ export const StaffOnboardingDossierFields: React.FC<Props> = ({
             <div className="min-w-0">
               <label className="block text-xs font-medium text-slate-300 mb-1.5">Department *</label>
               <select
-                value={department}
+                value={department ?? ""}
                 onChange={(e) => onDepartmentChange(e.target.value)}
                 className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500"
               >
@@ -205,7 +205,7 @@ export const StaffOnboardingDossierFields: React.FC<Props> = ({
               <div className="space-y-1">
                 <span className="block text-[11px] text-slate-400">Assigned Class Teacher Of</span>
                 <select
-                  value={classTeacherOf}
+                  value={classTeacherOf ?? ""}
                   onChange={(e) => onClassTeacherOfChange(e.target.value)}
                   className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
                 >
@@ -225,7 +225,7 @@ export const StaffOnboardingDossierFields: React.FC<Props> = ({
             </label>
             <input
               type="tel"
-              value={secondaryPhone}
+              value={secondaryPhone ?? ""}
               onChange={(e) => onSecondaryPhoneChange(e.target.value)}
               placeholder="+91 97XXXXXXXX"
               className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500"
@@ -233,7 +233,7 @@ export const StaffOnboardingDossierFields: React.FC<Props> = ({
             {!hideDuplicateDepartmentAndPrimaryPhone && (
               <input
                 type="tel"
-                value={primaryPhone}
+                value={primaryPhone ?? ""}
                 onChange={(e) => onPrimaryPhoneChange(e.target.value)}
                 placeholder="+91 98XXXXXXXX"
                 className="mt-2 w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500"
