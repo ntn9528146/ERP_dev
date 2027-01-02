@@ -136,6 +136,9 @@ export async function POST(req: Request) {
         schoolId: hit.schoolId || "jai-arihant-haldwani",
         schoolName: hit.schoolName || "Jai Arihant International School, Haldwani",
         staffId: hit.staffId || "",
+        draft: hit.draft || {},
+        token: hit.token || hit.code || "",
+        // DG_RETURN_DRAFT_V181
       },
     });
   }
