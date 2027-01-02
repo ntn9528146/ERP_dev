@@ -35,7 +35,6 @@ async function verifyStaffInviteTokenRemote(rawToken: string) {
     body: JSON.stringify({ action: "VERIFY_TOKEN", token }),
   });
   const data = await res.json().catch(() => ({}));
-  }
   if (!res.ok || !data?.ok) {
     return { ok: false, error: data?.error || "Unrecognized Security Token." };
   }
