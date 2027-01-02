@@ -500,23 +500,6 @@ function FacultyWorkspaceScreen() {
 
       </div>
 <BulkAiIntakeModal open={showBulkAiIntake} onClose={() => setShowBulkAiIntake(false)} targetType="staff" schoolId={String(activeSchool?.id || activeSchool?.name || "default")} schoolName={String(activeSchool?.name || "Campus")} onCommitted={() => { window.location.reload(); }} />
-      {/* DG_WIRE_EMPLOYEE_MODAL_V120 */}
-      <EmployeeOnboardingModal
-        open={showEmployeeOnboardingModal}
-        onClose={() => setShowEmployeeOnboardingModal(false)}
-        schoolId={schoolId}
-        schoolName={activeSchool?.name || "Jai Arihant International School, Haldwani"}
-        onSubmit={async (payload) => {
-          try {
-            await fetch("/api/staff", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-            });
-          } catch {}
-          set__registryTick((n) => n + 1);
-        }}
-      />
     </div>
   );
 }
@@ -1096,12 +1079,29 @@ const DEVGYAN_SEED_ACCOUNTS = [
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-gray-300 font-semibold mb-1">Designation *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. PGT CS, Accountant, Sweeper"
-                        value={formData.designation}
-                        onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                      <select
+  value={selectedDesignation}
+  onChange={(e) => {
+    const nextDes = e.target.value;
+    setSelectedDesignation(nextDes);
+    const built = buildDesignationToken({
+      schoolId,
+      schoolName: activeSchool?.name || "Jai Arihant International School, Haldwani",
+      designation: nextDes,
+    });
+    setStaffSecretToken(built.token);
+    if (typeof setFormData === "function") {
+      setFormData((prev: any) => ({ ...prev, designation: nextDes, role: built.spec.role }));
+    }
+  }}
+  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-white"
+>
+  {SCHOOL_DESIGNATIONS.map((d) => (
+    <option key={`${d.code}-${d.label}`} value={d.label}>
+      {d.label} ({d.role} • Tier {d.tier})
+    </option>
+  ))}
+</select> setFormData({ ...formData, designation: e.target.value })}
                         className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white"
                       />
                     </div>
