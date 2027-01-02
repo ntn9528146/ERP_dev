@@ -253,12 +253,28 @@ export default function LoginPage() {
     }
 
     const res = loginUser(identifier, password);
-    setLoading(false);
     if (res.success) {
+      setLoading(false);
       router.replace("/staff-management");
-    } else {
-      setErrorMessage(res.message || 'Invalid credentials.');
+      return;
     }
+    // DG_CRED_FALLBACK_V158: check token-activated staff credentials
+    try {
+      const apiRes = await fetch("/api/staff/token-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "LOGIN_CREDENTIALS", identifier: identifier.trim(), password }),
+      });
+      const apiData = await apiRes.json().catch(() => ({}));
+      if (apiRes.ok && apiData?.ok && apiData?.user) {
+        persistActivatedEmployeeSession(apiData.user, rememberMe);
+        setLoading(false);
+        router.replace("/staff-management");
+        return;
+      }
+    } catch {}
+    setLoading(false);
+    setErrorMessage(res.message || 'Invalid login credentials. Please check your ID and password.');
   };
 
   const handleInitiateGoogleAuth = () => {
