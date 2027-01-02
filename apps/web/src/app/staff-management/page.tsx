@@ -1,5 +1,5 @@
 "use client";
-
+import { canEditEmployeeField, LOCKED_EMPLOYEE_FIELDS } from "../../lib/staffFieldAccess";
 // DG_WIRE_EMPLOYEE_MODAL_V118
 import EmployeeOnboardingModal from "@/components/EmployeeOnboardingModal";
 // DG_DESIGNATION_RBAC_V115
@@ -1221,6 +1221,50 @@ const DEVGYAN_SEED_ACCOUNTS = [
             hideDuplicateDepartmentAndPrimaryPhone={true}
           />
         </div>
+    {/* DG_SECRET_TOKEN_STRIP_V138 */}
+    <div className="col-span-full rounded-xl border border-cyan-500/30 bg-slate-950/90 p-3 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-cyan-300">School-Locked Secret Onboarding Token</span>
+        <button
+          type="button"
+          onClick={() => {
+            const built = buildDesignationToken({
+              schoolId,
+              schoolName: activeSchool?.name || "Jai Arihant International School, Haldwani",
+              designation: selectedDesignation,
+            });
+            setStaffSecretToken(built.token);
+            if (typeof generateOnboardingSecretToken === "function") {
+              generateOnboardingSecretToken({
+                name: formData?.name || "",
+                email: formData?.email || "",
+                phone: formData?.phone || primaryPhone || "",
+                designation: selectedDesignation,
+                department: dossierDept || selectedDept || "",
+                workload: formData?.workload,
+                experience: formData?.exp,
+                status: formData?.status,
+                isClassTeacher,
+                classTeacherOf,
+              });
+            }
+          }}
+          className="rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-cyan-500"
+        >
+          Generate / Regenerate Token
+        </button>
+      </div>
+      <input
+        type="text"
+        readOnly
+        value={staffSecretToken}
+        className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 font-mono text-xs text-emerald-300"
+      />
+      <p className="text-[11px] text-slate-400">
+        Signup par ye form snapshot save hoga. Teacher/Staff self-edit mein post, role, salary aur school lock rahenge; same-school leadership sab kuch edit kar sakti hai.
+      </p>
+    </div>
+  
 
         <div className="flex justify-end gap-2 pt-2 border-t border-gray-800">
                     <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 rounded-lg bg-gray-800">
