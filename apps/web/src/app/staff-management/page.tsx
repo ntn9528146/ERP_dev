@@ -1274,11 +1274,10 @@ const DEVGYAN_SEED_ACCOUNTS = [
               body: JSON.stringify(payload),
             });
           } catch {}
-          set__registryTick((n) => n + 1);
-        }}
-      />
-    </div>
-    </ConfidentialGuard>
+              set__registryTick((n) => n + 1);
+            }}
+          />
+        ) : null}
       </div>
     </ConfidentialGuard>
   );
