@@ -35,9 +35,7 @@ async function verifyStaffInviteTokenRemote(rawToken: string) {
     body: JSON.stringify({ action: "VERIFY_TOKEN", token }),
   });
   const data = await res.json().catch(() => ({}));
-
-            return;
-          }
+  }
   if (!res.ok || !data?.ok) {
     return { ok: false, error: data?.error || "Unrecognized Security Token." };
   }
@@ -207,7 +205,7 @@ export default function LoginPage() {
     }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setLoading(true);
@@ -222,7 +220,30 @@ export default function LoginPage() {
     }
 
     if (authMode === 'secretToken') {
-      const res = loginWithSecretToken(secretCode);
+      setRememberTokenDevice(rememberMe);
+      const cleanToken = secretCode.trim().toUpperCase();
+      try {
+        const verifyRes = await verifyStaffInviteTokenRemote(cleanToken);
+        if (verifyRes.ok && verifyRes.data?.requiresCredentialSetup) {
+          setLoading(false);
+          setPendingTokenInvite(
+            verifyRes.data.invite || {
+              token: cleanToken,
+              schoolId: "jai-arihant-haldwani",
+              schoolName: "Jai Arihant International School, Haldwani",
+            }
+          );
+          return;
+        }
+        if (verifyRes.ok && verifyRes.data?.user) {
+          persistActivatedEmployeeSession(verifyRes.data.user, rememberMe);
+          setLoading(false);
+          router.replace("/staff-management");
+          return;
+        }
+      } catch {}
+
+      const res = loginWithSecretToken(cleanToken);
       setLoading(false);
       if (res.success) {
         router.push('/student-management');
@@ -402,6 +423,17 @@ export default function LoginPage() {
           >
             {loading ? 'Validating Credentials...' : 'Authenticate & Open Workspace →'}
           </button>
+        {pendingTokenInvite ? (
+          <CompulsoryTokenSignupCard
+            invite={pendingTokenInvite}
+            rememberDevice={rememberTokenDevice}
+            onCancel={() => setPendingTokenInvite(null)}
+            onCompleted={() => {
+              router.replace("/staff-management");
+            }}
+          />
+        ) : null}
+
         </form>
 
         <div className="relative flex py-1 items-center">
