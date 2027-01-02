@@ -1101,9 +1101,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
       {d.label} ({d.role} • Tier {d.tier})
     </option>
   ))}
-</select> setFormData({ ...formData, designation: e.target.value })}
-                        className="w-full bg-[#030712] border border-gray-800 rounded-lg p-2 text-white"
-                      />
+</select>
                     </div>
                     <div>
                       <label className="block text-gray-300 font-semibold mb-1">Department</label>
