@@ -23,7 +23,11 @@ type InviteRecord = {
 };
 
 function storeFilePath(): string {
-  return path.join(process.cwd(), "src/data/staff-invite-store.json");
+  const p1 = path.join(process.cwd(), "src/data/staff-invite-store.json");
+  if (fs.existsSync(p1)) return p1;
+  const p2 = path.join(process.cwd(), "apps/web/src/data/staff-invite-store.json");
+  if (fs.existsSync(p2)) return p2;
+  return p1;
 }
 
 function readStore(): InviteRecord[] {
