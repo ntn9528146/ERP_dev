@@ -56,15 +56,96 @@ export async function GET(req: Request) {
   const code = normCode(url.searchParams.get("token") || url.searchParams.get("code"));
   const list = readStore();
 
-  
-    const code = normCode(body.invite.token || body.invite.code);
+  if (!code) {
+    return Response.json({ ok: true, count: list.length });
+  }
+
+  const record = list.find((x) => normCode(x.token || x.code) === code);
+  if (!record) {
+    return Response.json({ ok: false, error: "Token not found." }, { status: 404 });
+  }
+
+  return Response.json({
+    ok: true,
+    invite: {
+      token: code,
+      role: record.role || "TEACHER",
+      schoolId: record.schoolId || "jai-arihant-haldwani",
+      schoolName: record.schoolName || "Jai Arihant International School, Haldwani",
+      staffId: record.staffId || "",
+      name: record.name || "",
+      email: record.email || "",
+      designation: record.designation || "",
+      department: record.department || "",
+      username: record.username || "",
+      activated: Boolean(record.activated),
+      draft: record.draft || {},
+    },
+  });
+}
+
+export async function POST(req: Request) {
+  let body: any = {};
+  try {
+    body = await req.json();
+  } catch {
+    body = {};
+  }
+
+  const action = String(body?.action || "").trim().toUpperCase();
+  const list = readStore();
+
+  // 1. Credentials login against activated staff records (runs before secret token guard)
+  if (action === "LOGIN_CREDENTIALS") {
+    const id = String(body?.identifier || body?.username || body?.email || "").trim().toLowerCase();
+    const pw = String(body?.password || "");
+    if (!id || !pw) {
+      return Response.json(
+        { ok: false, error: "Username/email and password are required." },
+        { status: 400 }
+      );
+    }
+    const pwHash = hashPassword(pw);
+    const hit = list.find(
+      (x) =>
+        x.activated &&
+        x.passwordHash === pwHash &&
+        [x.username, x.email, (x.draft as any)?.username, (x.draft as any)?.email]
+          .filter(Boolean)
+          .some((v) => String(v).trim().toLowerCase() === id)
+    );
+    if (!hit) {
+      return Response.json(
+        { ok: false, error: "Invalid login credentials. Please check your ID and password." },
+        { status: 401 }
+      );
+    }
+    return Response.json({
+      ok: true,
+      user: {
+        username: hit.username || id,
+        name: hit.name || (hit.draft as any)?.name || hit.username || id,
+        email: hit.email || (hit.draft as any)?.email || "",
+        role: hit.role || "TEACHER",
+        designation: hit.designation || (hit.draft as any)?.designation || "Teacher / Faculty",
+        department: hit.department || (hit.draft as any)?.department || "Computer Science & AI",
+        schoolId: hit.schoolId || "jai-arihant-haldwani",
+        schoolName: hit.schoolName || "Jai Arihant International School, Haldwani",
+        staffId: hit.staffId || "",
+      },
+    });
+  }
+
+  // 2. Register invite from onboarding
+  if (action === "REGISTER_INVITE" || (body?.invite && typeof body.invite === "object")) {
+    const code = normCode(body?.invite?.token || body?.invite?.code || body?.token || body?.code);
     if (!code) {
       return Response.json({ ok: false, error: "Token code is required." }, { status: 400 });
     }
     const existing = list.find((x) => normCode(x.token || x.code) === code);
     const merged: InviteRecord = {
       ...(existing || {}),
-      ...body.invite,
+      ...(body.invite || {}),
       token: code,
       code,
       registeredAt: existing?.registeredAt || new Date().toISOString(),
@@ -75,6 +156,7 @@ export async function GET(req: Request) {
     return Response.json({ ok: true, registered: true, token: code, invite: merged });
   }
 
+  // 3. Token-guarded actions
   const code = normCode(body?.token || body?.code);
   if (!code) {
     return Response.json({ ok: false, error: "Secret token is required." }, { status: 400 });
@@ -84,7 +166,6 @@ export async function GET(req: Request) {
   const record = idx >= 0 ? list[idx] : null;
 
   if (action === "VERIFY_TOKEN") {
-    // Allow DG-prefixed institutional invite format fallback if client registered in localStorage
     if (!record && !/^DG-[A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+$/.test(code)) {
       return Response.json({ ok: false, error: "Unrecognized Security Token." }, { status: 404 });
     }
@@ -114,7 +195,7 @@ export async function GET(req: Request) {
     });
   }
 
-    if (action === "ACTIVATE_CREDENTIALS") {
+  if (action === "ACTIVATE_CREDENTIALS") {
     const username = String(body?.username || "").trim();
     const password = String(body?.password || "");
     if (username.length < 3 || password.trim().length < 6) {
