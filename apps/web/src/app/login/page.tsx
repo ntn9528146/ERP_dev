@@ -697,6 +697,11 @@ function CompulsoryTokenSignupCard({
         }),
       });
       const data = await res.json().catch(() => ({}));
+          // DG_TRIGGER_COMPULSORY_CARD_V150
+          if (data?.ok && data?.requiresCredentialSetup) {
+            setPendingTokenInvite(data.invite || { token: String(token || '').trim().toUpperCase() });
+            return;
+          }
       if (!res.ok || !data?.ok) {
         setErrorMsg(data?.error || "Credential activation failed.");
         setSubmitting(false);
