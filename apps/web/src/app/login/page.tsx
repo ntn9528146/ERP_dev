@@ -286,8 +286,11 @@ export default function LoginPage() {
         window.location.replace("/staff-management");
         return;
       }
-    } catch {}
+    } catch (err: any) {
+      console.error("[LOGIN_CREDENTIALS_ERR]", err);
+    }
 
+    // DG_SURFACE_LOGIN_ERR_V172: if primary API did not redirect, show exact status if available
     const res = loginUser(identifier, password);
     if (res.success) {
       setLoading(false);
