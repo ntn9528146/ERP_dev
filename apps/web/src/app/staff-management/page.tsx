@@ -398,7 +398,7 @@ function FacultyWorkspaceScreen() {
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-white">Edit My Profile: {formData?.name || "Assigned Staff"} • {String(formData?.schoolId || "jai-arihant-haldwani")}</h2>
+                  <h2 className="text-base font-bold text-white">Edit My Profile: {userName || "Assigned Staff"} • {String(activeSchool?.id || "jai-arihant-haldwani")}</h2>
                   <p className="text-xs text-slate-400">Update all registration details, department & documents</p>
                 </div>
                 <button
@@ -437,11 +437,95 @@ function FacultyWorkspaceScreen() {
 
               {profileTab === "DETAILS" ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {/* DG_POST_SCOPED_EDIT_V183 */}
+                  <div className="sm:col-span-2 rounded-xl border border-slate-800 bg-slate-950/80 p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div>
+                      <span className="text-slate-400">School Scope: </span>
+                      <span className="font-semibold text-sky-300">{campus}</span>
+                      <span className="text-slate-500"> ({String(activeSchool?.id || "jai-arihant-haldwani")})</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400">Post / Role: </span>
+                      <span className="font-semibold text-amber-300">{designation}</span>
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-slate-400 mb-1">Full Name *</label>
                     <input
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Email ID</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Phone Number</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Department / Wing (School-Scoped)</label>
+                    <select
+                      value={department}
+                      disabled={!getEditableFieldsForRole(designation).canEditDepartment}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white disabled:opacity-60"
+                    >
+                      {(SCHOOL_CAMPUS_OPTIONS[String(activeSchool?.id || "jai-arihant-haldwani")]?.wings || DEPARTMENTS).map((w) => (
+                        <option key={w} value={w}>{w}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Qualification</label>
+                    <input
+                      value={qualification}
+                      onChange={(e) => setQualification(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Workload</label>
+                    <input
+                      value={workload}
+                      disabled={!getEditableFieldsForRole(designation).canEditWorkload}
+                      onChange={(e) => setWorkload(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white disabled:opacity-60"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Experience</label>
+                    <input
+                      value={experience}
+                      onChange={(e) => setExperience(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-400 mb-1">Emergency Contact</label>
+                    <input
+                      value={emergencyContact}
+                      onChange={(e) => setEmergencyContact(e.target.value)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-slate-400 mb-1">Residential Address</label>
+                    <input
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
                       className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
                     />
                   </div>
