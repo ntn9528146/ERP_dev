@@ -280,7 +280,6 @@ export default function LoginPage() {
       });
       const apiData = await apiRes.json().catch(() => ({}));
       if (apiRes.ok && apiData?.ok && apiData?.user) {
-        setError("");
         persistActivatedEmployeeSession(apiData.user, rememberMe);
         window.dispatchEvent(new Event("storage"));
         setLoading(false);
