@@ -273,6 +273,23 @@ export default function LoginPage() {
       router.replace("/staff-management");
       return;
     }
+    // DG_LOCAL_POOL_LOGIN_V163
+    try {
+      const pool = JSON.parse(window.localStorage.getItem("devgyan_activated_staff_users") || "[]");
+      const idNorm = identifier.trim().toLowerCase();
+      const hit = Array.isArray(pool)
+        ? pool.find((u: any) =>
+            [u?.username, u?.email].filter(Boolean).some((v: string) => String(v).trim().toLowerCase() === idNorm) &&
+            String(u?.password || "") === password
+          )
+        : null;
+      if (hit) {
+        persistActivatedEmployeeSession(hit, rememberMe);
+        setLoading(false);
+        router.replace("/staff-management");
+        return;
+      }
+    } catch {}
     // DG_CRED_FALLBACK_V158: check token-activated staff credentials
     try {
       const apiRes = await fetch("/api/staff/token-auth", {
