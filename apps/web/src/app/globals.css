@@ -487,34 +487,36 @@ html[data-theme-mode="light"] :is(
   border-color: #cbd5e1 !important;
 }
 
-/* DG_INSTANT_THEME_V108 */
+/* DG_SCOPED_THEME_V128 */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --dg-bg: #040914;
+  --dg-surface: #0b1324;
+  --dg-text: #f8fafc;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --dg-bg: #f8fafc;
+  --dg-surface: #ffffff;
+  --dg-text: #0f172a;
+}
 html[data-theme="dark"] body {
-  background-color: var(--dg-bg, #0b1120) !important;
-  color: var(--dg-text, #f8fafc) !important;
+  background-color: var(--dg-bg);
+  color: var(--dg-text);
 }
 html[data-theme="light"] body {
-  background-color: var(--dg-bg, #f8fafc) !important;
-  color: var(--dg-text, #0f172a) !important;
+  background-color: var(--dg-bg);
+  color: var(--dg-text);
 }
-html[data-color-schema] .bg-emerald-600,
-html[data-color-schema] .bg-teal-600,
-html[data-color-schema] .bg-amber-600,
-html[data-color-schema] .bg-orange-600 {
-  background-color: var(--dg-accent, #0f766e) !important;
-}
-html[data-color-schema] .hover\:bg-emerald-500:hover,
-html[data-color-schema] .hover\:bg-teal-500:hover {
-  background-color: var(--dg-accent-hover, #0d9488) !important;
-}
-html[data-color-schema] .border-emerald-500,
-html[data-color-schema] .ring-emerald-500 {
-  border-color: var(--dg-accent, #0f766e) !important;
-  --tw-ring-color: var(--dg-accent-ring, rgba(20,184,166,0.35)) !important;
-}
-html[data-theme="dark"] .bg-white,
-html[data-theme="dark"] .bg-slate-50,
-html[data-theme="dark"] .bg-gray-50 {
-  background-color: var(--dg-surface, #111827) !important;
-  color: var(--dg-text, #f8fafc) !important;
+.dg-theme-pill {
+  position: fixed !important;
+  bottom: 1rem !important;
+  right: 1rem !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 60 !important;
 }
 
+
+/* DG_HIDE_TOP_THEME_V144 */
+button[title="Theme Settings"]:not(#devgyan-theme-btn) { display: none !important; }

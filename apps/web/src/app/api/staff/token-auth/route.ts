@@ -1,3 +1,9 @@
+
+// DG_TOKEN_AUTH_V144
+export function __normToken(v: unknown): string {
+  return String(v || "").trim().toUpperCase();
+}
+
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";

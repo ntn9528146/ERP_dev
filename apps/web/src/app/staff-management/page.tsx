@@ -652,6 +652,13 @@ const [lastGeneratedInvite, setLastGeneratedInvite] = React.useState<{ name: str
       draft: { ...draft, schoolId, schoolName: activeSchool?.name || schoolId },
     });
     setLastGeneratedInvite({ name: issued.name, email: issued.email, staffId: issued.staffId, token: issued.token, schoolId: issued.schoolId, schoolName: issued.schoolName });
+    try {
+      fetch("/api/staff/token-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "REGISTER_INVITE", invite: issued }),
+      }).catch(() => {});
+    } catch {}
     return issued;
   };
 const [dossierDept, setDossierDept] = useState<string>(CBSE_SCHOOL_DEPARTMENTS[0]);
@@ -958,7 +965,14 @@ const DEVGYAN_SEED_ACCOUNTS = [
               />
               <select
   value={selectedDept}
-  onChange={(e) => setSelectedDept(e.target.value)}
+  onChange={(e) => {
+    const nextDept = e.target.value;
+    setSelectedDept(nextDept);
+    if (typeof setDossierDept === "function") setDossierDept(nextDept);
+    if (typeof setFormData === "function") {
+      setFormData((prev: any) => ({ ...prev, department: nextDept, dept: nextDept }));
+    }
+  }}
   className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400"
 >
                   <option value="All">All Departments</option>
@@ -1107,7 +1121,14 @@ const DEVGYAN_SEED_ACCOUNTS = [
                       <label className="block text-gray-300 font-semibold mb-1">Department</label>
                       <select
   value={selectedDept}
-  onChange={(e) => setSelectedDept(e.target.value)}
+  onChange={(e) => {
+    const nextDept = e.target.value;
+    setSelectedDept(nextDept);
+    if (typeof setDossierDept === "function") setDossierDept(nextDept);
+    if (typeof setFormData === "function") {
+      setFormData((prev: any) => ({ ...prev, department: nextDept, dept: nextDept }));
+    }
+  }}
   className="bg-[#030712] border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-cyan-400"
 >
                   <option value="Computer Science & AI">Computer Science & AI</option>
@@ -1238,7 +1259,7 @@ const DEVGYAN_SEED_ACCOUNTS = [
                 email: formData?.email || "",
                 phone: formData?.phone || primaryPhone || "",
                 designation: selectedDesignation,
-                department: dossierDept || selectedDept || "",
+                dept: (typeof selectedDept === 'string' && selectedDept) ? selectedDept : (dossierDept || CBSE_SCHOOL_DEPARTMENTS[0]) || "",
                 workload: formData?.workload,
                 experience: formData?.exp,
                 status: formData?.status,
