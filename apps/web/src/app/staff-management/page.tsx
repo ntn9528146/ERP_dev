@@ -1,4 +1,5 @@
 "use client";
+// DG_INLINE_TOKEN_MODAL_V129
 
 // DG_WIRE_EMPLOYEE_MODAL_V118
 import EmployeeOnboardingModal from "@/components/EmployeeOnboardingModal";
@@ -1277,6 +1278,25 @@ const DEVGYAN_SEED_ACCOUNTS = [
           set__registryTick((n) => n + 1);
         }}
       />
+      {/* DG_INLINE_TOKEN_MODAL_V129 */}
+      {showEmployeeOnboardingModal ? (
+        <EmployeeOnboardingModal
+          open={showEmployeeOnboardingModal}
+          onClose={() => setShowEmployeeOnboardingModal(false)}
+          schoolId={schoolId}
+          schoolName={activeSchool?.name || "Jai Arihant International School, Haldwani"}
+          onSubmit={async (payload) => {
+            try {
+              await fetch("/api/staff", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              });
+            } catch {}
+            set__registryTick((n) => n + 1);
+          }}
+        />
+      ) : null}
     </div>
     </ConfidentialGuard>
   );
